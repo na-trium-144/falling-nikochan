@@ -339,11 +339,19 @@ export default function EmbeddedPlay() {
   }, [getCurrentTimeSec, chartPlaying, checkChartEnd, endSecPassed, ytFinish]);
 
   // Initialize chart data via method call
+  const initAbortController = useRef<AbortController | null>(null);
   const initChart = useCallback((cidParam: string, lvParam: number) => {
     if (!cidParam) {
       notifyHost("onError", "Missing cid parameter");
       return;
     }
+    if (initAbortController.current) {
+      initAbortController.current.abort();
+    }
+
+    const abortController = new AbortController();
+    const abortSignal = abortController.signal;
+    initAbortController.current = abortController;
 
     // TODO: playページと同様にETag不一致をエラーにする?
     // その場合、embed-play 内で一致をチェックするだけでは意味がなく、呼び出し元からETagを渡すようにするべき?
@@ -351,9 +359,11 @@ export default function EmbeddedPlay() {
       .get(`/api/brief/${cidParam}`)
       .notFound(markAsExpected)
       .res(async (res) => {
-        const brief = v.parse(ChartBriefSchema(), await res.json());
-        setBrief(brief);
-        setYtId(brief.ytId);
+        if (!abortSignal.aborted) {
+          const brief = v.parse(ChartBriefSchema(), await res.json());
+          setBrief(brief);
+          setYtId(brief.ytId);
+        }
       })
       .catch((e) => {
         e = captureAndWrap(e, { cid: cidParam });
@@ -365,7 +375,9 @@ export default function EmbeddedPlay() {
       .get()
       .notFound(markAsExpected)
       .arrayBuffer((buf) => {
-        setChartSeq(msgpack.decode(buf) as ChartSeqData);
+        if (!abortSignal.aborted) {
+          setChartSeq(msgpack.decode(buf) as ChartSeqData);
+        }
       })
       .catch((err) => {
         err = captureAndWrap(err, { cid: cidParam });
