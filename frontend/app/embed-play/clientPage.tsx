@@ -366,8 +366,10 @@ export default function EmbeddedPlay() {
         }
       })
       .catch((e) => {
-        e = captureAndWrap(e, { cid: cidParam });
-        notifyHost("onError", String(e));
+        if (!abortSignal.aborted) {
+          e = captureAndWrap(e, { cid: cidParam });
+          notifyHost("onError", String(e));
+        }
       });
     fetchBackend()
       .url(`/api/seqFile/${cidParam}/${lvParam}`)
@@ -380,8 +382,10 @@ export default function EmbeddedPlay() {
         }
       })
       .catch((err) => {
-        err = captureAndWrap(err, { cid: cidParam });
-        notifyHost("onError", String(err));
+        if (!abortSignal.aborted) {
+          err = captureAndWrap(err, { cid: cidParam });
+          notifyHost("onError", String(err));
+        }
       });
   }, []);
 
