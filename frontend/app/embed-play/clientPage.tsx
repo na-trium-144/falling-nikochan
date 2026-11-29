@@ -17,6 +17,7 @@ import {
   bonusMax,
   ChartBrief,
   CidSchema,
+  ChartBriefSchema,
 } from "@falling-nikochan/chart";
 import * as msgpack from "@msgpack/msgpack";
 import { useYouTubeSync } from "@/play/youtubeSync";
@@ -28,6 +29,8 @@ import {
   ScoreData,
 } from "./message";
 import * as v from "valibot";
+import { captureAndWrap, fetchBackend } from "@/common/fetch";
+import { markAsExpected } from "@/common/apiError";
 
 // Extend window for bridge
 declare global {
@@ -404,30 +407,30 @@ export default function EmbeddedPlay() {
       return;
     }
 
-    // Fetch brief
-    fetch(`https://nikochan.utcode.net/api/brief/${cidParam}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Brief fetch failed: ${res.status}`);
-        return res.json();
+    // TODO: playページと同様にETag不一致をエラーにする?
+    // その場合、embed-play 内で一致をチェックするだけでは意味がなく、呼び出し元からETagを渡すようにするべき?
+    fetchBackend()
+      .get(`/api/brief/${cidParam}`)
+      .notFound(markAsExpected)
+      .res(async (res) => {
+        const brief = v.parse(ChartBriefSchema(), await res.json());
+        setBrief(brief);
+        setYtId(brief.ytId);
       })
-      .then((briefData: ChartBrief) => {
-        setBrief(briefData);
-        setYtId(briefData.ytId);
-
-        // Fetch seqFile
-        return fetch(
-          `https://nikochan.utcode.net/api/seqFile/${cidParam}/${lvParam}`
-        );
-      })
-      .then((res) => {
-        if (!res.ok) throw new Error(`SeqFile fetch failed: ${res.status}`);
-        return res.arrayBuffer();
-      })
-      .then((buf) => {
-        const decoded = msgpack.decode(new Uint8Array(buf)) as ChartSeqData;
-        setChartSeq(decoded);
+      .catch((e) => {
+        e = captureAndWrap(e, { cid: cidParam });
+        notifyHost("onError", String(e));
+      });
+    fetchBackend()
+      .url(`/api/seqFile/${cidParam}/${lvParam}`)
+      // .headers({ "X-If-Match": `"${session.brief.etag}"` })
+      .get()
+      .notFound(markAsExpected)
+      .arrayBuffer((buf) => {
+        setChartSeq(msgpack.decode(buf) as ChartSeqData);
       })
       .catch((err) => {
+        err = captureAndWrap(err, { cid: cidParam });
         notifyHost("onError", String(err));
       });
   }, []);
