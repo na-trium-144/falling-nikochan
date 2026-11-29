@@ -489,7 +489,9 @@ export default function EmbeddedPlay() {
             ytOnError(e);
             notifyHost("onError", String(e));
           }}
-          fixedSide={embedStyle.youtube?.height ? "height" : "width"}
+          fixedSide={
+            embedStyle.youtube?.height !== undefined ? "height" : "width"
+          }
         />
       )}
     </div>
