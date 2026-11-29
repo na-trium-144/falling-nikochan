@@ -1,5 +1,9 @@
 export interface NikochanEmbedCommands {
   /**
+   * Set display style of the page.
+   */
+  style(style: EmbedStyle): void;
+  /**
    * Initialize chart data
    *
    * @param cid - chart id
@@ -47,6 +51,29 @@ export interface NikochanEmbedEvents {
    */
   onFinish: ScoreData;
   onError: string;
+}
+
+export interface EmbedStyle {
+  /**
+   * Background color of the page
+   *
+   * @defaultValue transparent
+   */
+  background?: string;
+  /**
+   * Position and the size of youtube embed.
+   * Number (in px) or string that represent length in CSS.
+   *
+   * @defaultValue { top: 0, right: 0, width: "33vw" }
+   */
+  youtube?: {
+    top?: number | string;
+    bottom?: number | string;
+    left?: number | string;
+    right?: number | string;
+    width?: number | string;
+    height?: number | string;
+  };
 }
 
 export interface ScoreData {

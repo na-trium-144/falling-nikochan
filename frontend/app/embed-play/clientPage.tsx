@@ -20,6 +20,7 @@ import {
 import * as msgpack from "@msgpack/msgpack";
 import { useYouTubeSync } from "@/play/youtubeSync";
 import {
+  EmbedStyle,
   JudgeEvent,
   NikochanEmbedCommands,
   NikochanEmbedEvents,
@@ -66,12 +67,7 @@ function notifyHost<Handler extends keyof NikochanEmbedEvents>(
 }
 
 export default function EmbeddedPlay() {
-  useLayoutEffect(() => {
-    const bgColor = new URLSearchParams(location.search).get("background");
-    if (bgColor) {
-      document.body.style.background = "#" + bgColor;
-    }
-  }, []);
+  const [embedStyle, setEmbedStyle] = useState<EmbedStyle>({});
 
   // Chart data
   const [chartSeq, setChartSeq] = useState<ChartSeqData | null>(null);
@@ -445,6 +441,10 @@ export default function EmbeddedPlay() {
   useEffect(() => {
     const firstInit = !window.nikochanEmbed;
     const embed = {
+      style(style: EmbedStyle) {
+        setEmbedStyle(style);
+        document.body.style.background = style.background ?? "transparent";
+      },
       init(cid: string, lvIndex: number) {
         initChart(cid, lvIndex);
       },
@@ -492,17 +492,22 @@ export default function EmbeddedPlay() {
   }, [initChart, ytStart, ytStop, setYtVolume]);
 
   return (
-    <div className="absolute top-0 right-0 w-[30vw] z-1">
-      <FlexYouTube
-        id={ytId}
-        control={false}
-        ytPlayer={ytPlayer}
-        onReady={ytOnReady}
-        onStart={ytOnStart}
-        onStop={ytOnStop}
-        onError={ytOnError}
-        fixedSide="width"
-      />
+    <div
+      className="absolute z-1"
+      style={embedStyle.youtube ?? { top: 0, right: 0, width: "33vw" }}
+    >
+      {ytId && (
+        <FlexYouTube
+          id={ytId}
+          control={false}
+          ytPlayer={ytPlayer}
+          onReady={ytOnReady}
+          onStart={ytOnStart}
+          onStop={ytOnStop}
+          onError={ytOnError}
+          fixedSide={embedStyle.youtube?.height ? "height" : "width"}
+        />
+      )}
     </div>
   );
 }
