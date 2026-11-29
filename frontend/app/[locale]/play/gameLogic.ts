@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   okBaseScore,
-  bonusMax,
   baseScoreRate,
   chainScoreRate,
   bigScoreRate,
@@ -12,6 +11,9 @@ import {
   Judge,
   HitCandidate,
   JudgeOptions,
+  ScoreState,
+  emptyScoreState,
+  updateScoreFromJudge,
 } from "@falling-nikochan/chart";
 import { SEType } from "@/common/se";
 import { OffsetEstimator } from "./offsetEstimator";
@@ -35,16 +37,13 @@ export default function useGameLogic(
   // リセットのたびに新しいインスタンスにする
   const [judge, setJudge] = useState<Judge>(new Judge([]));
 
-  // good, ok, bad, missの個数
-  const [judgeCount, setJudgeCount] = useState<
-    [number, number, number, number, number]
-  >([0, 0, 0, 0, 0]);
+  const [scoreState, setScoreState] = useState<ScoreState>(emptyScoreState());
+  const { judgeCount, bonusSum, bigCount, bigMiss, chain, maxChain } =
+    scoreState;
+
   const judgeScore = judgeCount[0] * 1 + judgeCount[1] * okBaseScore;
-  const [bonus, setBonus] = useState<number>(0); // 1 + 2 + ... + 100 + 100 + ...
-  const [bigCount, setBigCount] = useState<number>(0);
-  const [bigMiss, setBigMiss] = useState<number>(0);
   const baseScore = (judgeScore / (judge.notesTotal || 1)) * baseScoreRate;
-  const chainScore = (bonus / (judge.bonusTotal || 1)) * chainScoreRate;
+  const chainScore = (bonusSum / (judge.bonusTotal || 1)) * chainScoreRate;
   const bigScore = (bigCount / (judge.bigTotal || 1)) * bigScoreRate;
   const score = baseScore + chainScore + bigScore;
   const hitCountByType = useRef<Record<number, number>>({});
@@ -53,9 +52,6 @@ export default function useGameLogic(
   const chartEnd =
     judgeCount.reduce((sum, j) => sum + j, 0) == judge.notesTotal &&
     bigCount + bigMiss == judge.bigTotal;
-
-  const [chain, setChain] = useState<number>(0);
-  const [maxChain, setMaxChain] = useState<number>(0);
 
   const lateTimes = useRef<number[]>([]);
   const timeOfsEstimator = useRef<OffsetEstimator | null>(null);
@@ -128,31 +124,9 @@ export default function useGameLogic(
   // scoreとchainを更新
   const onJudge = useCallback(
     (c: HitCandidate, now: number, bigHit: boolean, thisChain: number) => {
-      if (bigHit) {
-        if (c.judge <= 2) {
-          setBigCount((big) => big + 1);
-        } else {
-          setBigMiss((big) => big + 1);
-        }
-      } else {
-        // c.judge = 1 ~ 4
-        if (c.judge <= 2) {
-          setBonus((bonus) => bonus + Math.min(thisChain, bonusMax));
-        }
-        setChain(thisChain);
-        setMaxChain((max) => Math.max(max, thisChain));
-        setJudgeCount((judgeCount) => {
-          judgeCount = judgeCount.slice() as [
-            number,
-            number,
-            number,
-            number,
-            number,
-          ];
-          judgeCount[c.judge - 1]++;
-          return judgeCount;
-        });
-      }
+      setScoreState((s) => {
+        return updateScoreFromJudge(s, c, bigHit, thisChain);
+      });
       if (c.judge > 0 && c.judge <= 2) {
         setNotesDone((notesDone) => {
           // 同じ時刻の完了した音符の個数を数える
@@ -313,12 +287,7 @@ export default function useGameLogic(
     (notes: NoteInGame[], now: number) => {
       // note.done などを書き換えるため、元データを壊さないようdeepcopy
       setNotesDone([]);
-      setJudgeCount([0, 0, 0, 0, 0]);
-      setChain(0);
-      setMaxChain(0);
-      setBonus(0);
-      setBigCount(0);
-      setBigMiss(0);
+      setScoreState(emptyScoreState());
       hitCountByType.current = {};
       setHitType(null);
       initTimeOfsEstimator();

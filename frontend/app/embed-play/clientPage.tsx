@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FlexYouTube, YouTubePlayer } from "@/common/youtube.js";
 import {
   ChartSeqData,
@@ -14,10 +8,12 @@ import {
   JudgeOptions,
   HitCandidate,
   NoteInGame,
-  bonusMax,
   ChartBrief,
   CidSchema,
   ChartBriefSchema,
+  ScoreState,
+  emptyScoreState,
+  updateScoreFromJudge,
 } from "@falling-nikochan/chart";
 import * as msgpack from "@msgpack/msgpack";
 import { useYouTubeSync } from "@/play/youtubeSync";
@@ -96,22 +92,22 @@ export default function EmbeddedPlay() {
   const {
     // playState,
     chartPlaying,
-    showStopped,
-    showResult,
-    userBegin,
-    setUserBegin,
+    // showStopped,
+    // showResult,
+    // userBegin,
+    // setUserBegin,
     playbackRate,
-    setPlaybackRate,
-    changePlaybackRate,
-    minActualPlaybackRate,
-    rawStartTimeStamp,
-    filteredStartTimeStamp,
+    // setPlaybackRate,
+    // changePlaybackRate,
+    // minActualPlaybackRate,
+    // rawStartTimeStamp,
+    // filteredStartTimeStamp,
     getCurrentTimeSec,
     start: ytStart,
     stop: ytStop,
     finish: ytFinish,
     ytReady,
-    ytError,
+    // ytError,
     endSecPassed,
     onStart: ytOnStart,
     onStop: ytOnStop,
@@ -144,16 +140,11 @@ export default function EmbeddedPlay() {
         document.body.focus();
       },
       onFinish() {
-        const s = scoreState.current;
         const result: ScoreData = {
-          judgeCount: [s.goodCount, s.okCount, s.badCount, s.missCount],
-          notesTotal: s.notesTotal,
-          bigCount: s.bigCount,
-          bigMiss: s.bigMiss,
-          bigTotal: s.bigTotal,
-          bonusSum: s.bonusSum,
-          bonusTotal: s.bonusTotal,
-          chain: s.chain,
+          ...scoreState.current,
+          notesTotal: judgeRef.current!.notesTotal,
+          bigTotal: judgeRef.current!.bigTotal,
+          bonusTotal: judgeRef.current!.bonusTotal,
         };
         notifyHost("onFinish", result);
       },
@@ -164,19 +155,7 @@ export default function EmbeddedPlay() {
 
   const judgeRef = useRef<Judge | null>(null);
   const notesRef = useRef<NoteInGame[]>([]);
-  const scoreState = useRef({
-    goodCount: 0,
-    okCount: 0,
-    badCount: 0,
-    missCount: 0,
-    chain: 0,
-    bigCount: 0,
-    bigMiss: 0,
-    bigTotal: 0,
-    notesTotal: 0,
-    bonusTotal: 0,
-    bonusSum: 0,
-  });
+  const scoreState = useRef<ScoreState>(emptyScoreState());
   const animFrameRef = useRef<number | null>(null);
   const timeUpdateThrottle = useRef<number>(0);
   const playStartedAt = useRef<number | null>(null);
@@ -187,44 +166,18 @@ export default function EmbeddedPlay() {
       bigHit: boolean,
       thisChain: number
     ) => {
-      const s = scoreState.current;
-
-      if (bigHit) {
-        if (candidate.judge <= 2) {
-          s.bigCount++;
-        } else {
-          s.bigMiss++;
-        }
-      } else {
-        s.chain = thisChain;
-        switch (candidate.judge) {
-          case 1:
-            s.goodCount++;
-            s.bonusSum += Math.min(s.chain, bonusMax);
-            break;
-          case 2:
-            s.okCount++;
-            s.bonusSum += Math.min(s.chain, bonusMax);
-            break;
-          case 3:
-            s.badCount++;
-            break;
-          case 4:
-          case 5:
-            s.missCount++;
-            break;
-        }
-      }
+      scoreState.current = updateScoreFromJudge(
+        scoreState.current,
+        candidate,
+        bigHit,
+        thisChain
+      );
 
       const score: ScoreData = {
-        judgeCount: [s.goodCount, s.okCount, s.badCount, s.missCount],
-        notesTotal: s.notesTotal,
-        bigCount: s.bigCount,
-        bigMiss: s.bigMiss,
-        bigTotal: s.bigTotal,
-        bonusSum: s.bonusSum,
-        bonusTotal: s.bonusTotal,
-        chain: s.chain,
+        ...scoreState.current,
+        notesTotal: judgeRef.current!.notesTotal,
+        bigTotal: judgeRef.current!.bigTotal,
+        bonusTotal: judgeRef.current!.bonusTotal,
       };
 
       const event: JudgeEvent = {
@@ -269,10 +222,11 @@ export default function EmbeddedPlay() {
   // Check for game end
   const checkChartEnd = useCallback(() => {
     const s = scoreState.current;
-    const judgeCount = [s.goodCount, s.okCount, s.badCount, s.missCount];
     return (
-      judgeCount.reduce((sum, j) => sum + j, 0) == s.notesTotal &&
-      s.bigCount + s.bigMiss == s.bigTotal
+      judgeRef.current &&
+      s.judgeCount.reduce((sum, j) => sum + j, 0) ==
+        judgeRef.current.notesTotal &&
+      s.bigCount + s.bigMiss == judgeRef.current.bigTotal
     );
   }, []);
 
@@ -282,23 +236,7 @@ export default function EmbeddedPlay() {
       if (!chartSeq) return;
 
       // Reset scoring state
-      scoreState.current = {
-        goodCount: 0,
-        okCount: 0,
-        badCount: 0,
-        missCount: 0,
-        chain: 0,
-        bigCount: 0,
-        bigMiss: 0,
-        bigTotal: chartSeq.notes.filter((n: any) => n.big).length,
-        notesTotal: chartSeq.notes.length,
-        bonusTotal:
-          chartSeq.notes.length < bonusMax
-            ? (chartSeq.notes.length * (chartSeq.notes.length + 1)) / 2
-            : (bonusMax * (bonusMax + 1)) / 2 +
-              bonusMax * (chartSeq.notes.length - bonusMax),
-        bonusSum: 0,
-      };
+      scoreState.current = emptyScoreState();
 
       // Create notes for game
       const notes: NoteInGame[] = chartSeq.notes.map((n: any) => ({
@@ -318,7 +256,7 @@ export default function EmbeddedPlay() {
 
       judgeRef.current = new Judge(notes, judgeOpts, now);
     },
-    [chartSeq, onJudge]
+    [chartSeq, onJudge, playbackRate]
   );
 
   useEffect(() => {
@@ -530,7 +468,10 @@ export default function EmbeddedPlay() {
           onReady={ytOnReady}
           onStart={ytOnStart}
           onStop={ytOnStop}
-          onError={ytOnError}
+          onError={(e) => {
+            ytOnError(e);
+            notifyHost("onError", String(e));
+          }}
           fixedSide={embedStyle.youtube?.height ? "height" : "width"}
         />
       )}

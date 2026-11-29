@@ -77,7 +77,7 @@ export interface EmbedStyle {
 }
 
 export interface ScoreData {
-  judgeCount: [number, number, number, number]; // [good, ok, bad, miss]
+  judgeCount: [number, number, number, number, number]; // [good, ok, bad, miss]
   notesTotal: number;
   bigCount: number;
   bigMiss: number;
@@ -85,6 +85,7 @@ export interface ScoreData {
   bonusSum: number;
   bonusTotal: number;
   chain: number;
+  maxChain: number;
 }
 
 export interface JudgeEvent {
