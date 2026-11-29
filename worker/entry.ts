@@ -621,10 +621,20 @@ app
       if (
         !c.req.path.includes(".") ||
         c.req.path.endsWith(".txt") ||
-        c.req.path === "/favicon.ico"
+        c.req.path === "/favicon.ico" ||
+        c.req.path.startsWith("/og-") ||
+        c.req.path.startsWith("/embed-play/docs/") ||
+        [
+          "/sw.js",
+          "/buildVer.json",
+          "/resultBuildKey.json",
+          "/nextFiles.txt",
+          "/staticFiles.tar.gz",
+        ].includes(c.req.path)
       ) {
         // キャッシュされた古いバージョンのページが読み込まれる問題を避けるために
         // htmlとtxtについてはキャッシュよりも最新バージョンのfetchを優先する
+        // その他listStaticFilesで除外されているファイルも同様 (assetsは v= クエリで切り替えるので除く)
         // 1秒のタイムアウトを設け、fetchできなければキャッシュから返す
         const abortController = new AbortController();
         const timeout = setTimeout(() => abortController.abort(), 1000);

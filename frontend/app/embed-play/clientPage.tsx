@@ -1,33 +1,5 @@
 "use client";
 
-/**
- * Embedded Play Page for WebView/IFrame integration.
- *
- * This page runs the game logic (Judge, timing, scoring) inside the WebView or IFrame.
- *
- * Input (touch/keyboard) is handled but nothing will be displayed in this page.
- *
- * URL: /embed-play
- *   Query patameters:
- *     ?background=00FFFF  set background color (without # )
- *
- * Host → Web (control commands only, no input):
- *   window.nikochanEmbed.init(cid, lvIndex)
- *   window.nikochanEmbed.start()
- *   window.nikochanEmbed.stop()
- *   window.nikochanEmbed.setVolume(volume)
- *
- * Web → Host (via flutter_inappwebview / postMessage):
- *   onLoaded
- *   onReady
- *   onStart
- *   onStop
- *   onTimeUpdate
- *   onJudge
- *   onFinish
- *   onError
- */
-
 import {
   useCallback,
   useEffect,
@@ -47,48 +19,28 @@ import {
 } from "@falling-nikochan/chart";
 import * as msgpack from "@msgpack/msgpack";
 import { useYouTubeSync } from "@/play/youtubeSync";
+import {
+  JudgeEvent,
+  NikochanEmbedCommands,
+  NikochanEmbedEvents,
+  ScoreData,
+} from "./message";
 
 // Extend window for bridge
 declare global {
   interface Window {
-    nikochanEmbed: NikochanEmbed;
+    nikochanEmbed: NikochanEmbedCommands;
     flutter_inappwebview?: {
       callHandler(name: string, ...args: any[]): Promise<any>;
     };
   }
 }
 
-interface NikochanEmbed {
-  init(cid: string, lvIndex: number): void;
-  start(): void;
-  stop(): void;
-  setVolume(volume: number): void;
-}
-
-export interface ScoreData {
-  judgeCount: [number, number, number, number]; // [good, ok, bad, miss]
-  notesTotal: number;
-  bigCount: number;
-  bigMiss: number;
-  bigTotal: number;
-  bonusSum: number;
-  bonusTotal: number;
-  chain: number;
-}
-
-export type FinishData = ScoreData;
-
-interface JudgeEvent {
-  noteId: number;
-  judge: 1 | 2 | 3 | 4 | 5;
-  late: number;
-  bigHit: boolean;
-  thisChain: number;
-  score: ScoreData;
-}
-
 // Helper to send to Host (supports both native flutter_inappwebview and Web postMessage)
-function notifyHost(handlerName: string, data: any) {
+function notifyHost<Handler extends keyof NikochanEmbedEvents>(
+  handlerName: Handler,
+  data: NikochanEmbedEvents[Handler]
+) {
   // Native WebView bridge
   if (
     typeof window !== "undefined" &&
@@ -110,7 +62,7 @@ function notifyHost(handlerName: string, data: any) {
     window.postMessage(payload, "*");
   }
 
-  console.log(`[Embed Bridge] ${handlerName}:`, data);
+  // console.log(`[Embed Bridge] ${handlerName}:`, data);
 }
 
 export default function EmbeddedPlay() {
@@ -192,7 +144,7 @@ export default function EmbeddedPlay() {
       },
       onFinish() {
         const s = scoreState.current;
-        const result: FinishData = {
+        const result: ScoreData = {
           judgeCount: [s.goodCount, s.okCount, s.badCount, s.missCount],
           notesTotal: s.notesTotal,
           bigCount: s.bigCount,
@@ -492,50 +444,44 @@ export default function EmbeddedPlay() {
   // Set up the bridge on window (Host → Web control commands)
   useEffect(() => {
     const firstInit = !window.nikochanEmbed;
-    window.nikochanEmbed = {
+    const embed = {
       init(cid: string, lvIndex: number) {
         initChart(cid, lvIndex);
       },
       start: ytStart,
       stop: ytStop,
       setVolume: setYtVolume,
-    };
+    } satisfies NikochanEmbedCommands;
+    window.nikochanEmbed = embed;
     if (firstInit) {
+      console.log(
+        `${window.location.href} loaded. See ${window.location.origin}/embed-play/docs/ for usage.`
+      );
       notifyHost("onLoaded", null);
     }
-  }, [initChart, ytStart, ytStop, setYtVolume]);
 
-  // Listen for control commands from parent window (Host iframe via postMessage)
-  useEffect(() => {
-    const handleCommandMessage = (event: MessageEvent) => {
-      let msg = event.data;
-      if (typeof msg === "string") {
+    const handleCommandMessage = ({ data }: MessageEvent) => {
+      if (typeof data === "string") {
         try {
-          msg = JSON.parse(msg);
+          data = JSON.parse(data);
         } catch {
           // Ignore invalid JSON
         }
       }
       if (
-        msg &&
-        typeof msg === "object" &&
-        msg.type === "nikochanEmbed" &&
-        msg.action
+        data &&
+        typeof data === "object" &&
+        data.type === "nikochanEmbed" &&
+        data.action
       ) {
-        const action = msg.action;
-        const args = msg.args || [];
-        const embed = window.nikochanEmbed;
-        if (!embed) {
-          if (action === "init") {
-            (window as any)._pendingInit = [args[0], Number(args[1] ?? 0)];
-          }
-          return;
+        const { action, args } = data;
+        if (action in embed) {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type, prefer-spread
+          (embed[action as keyof NikochanEmbedCommands] as Function).apply(
+            null,
+            args ?? []
+          );
         }
-
-        if (action === "init") embed.init(args[0], Number(args[1] ?? 0));
-        else if (action === "start") embed.start();
-        else if (action === "stop") embed.stop();
-        else if (action === "setVolume") embed.setVolume(args[0]);
       }
     };
 
@@ -543,7 +489,7 @@ export default function EmbeddedPlay() {
     return () => {
       window.removeEventListener("message", handleCommandMessage);
     };
-  }, []);
+  }, [initChart, ytStart, ytStop, setYtVolume]);
 
   return (
     <div className="absolute top-0 right-0 w-[30vw] z-1">
