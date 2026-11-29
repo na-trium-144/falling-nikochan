@@ -440,11 +440,16 @@ export default function EmbeddedPlay() {
       ) {
         const { action, args } = data;
         if (action in embed) {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type, prefer-spread
-          (embed[action as keyof NikochanEmbedCommands] as Function).apply(
-            null,
-            args ?? []
-          );
+          try {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type, prefer-spread
+            (embed[action as keyof NikochanEmbedCommands] as Function).apply(
+              null,
+              args ?? []
+            );
+          } catch (e) {
+            console.error(e);
+            notifyHost("onError", String(e));
+          }
         }
       }
     };
