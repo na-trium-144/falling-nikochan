@@ -119,36 +119,7 @@ export default function EmbeddedPlay() {
     ytEnd,
     chartSeq?.offset ?? 0,
     offsetPlusLatency,
-    ytVolume,
-    {
-      onStart() {
-        if (chartSeq) {
-          const now =
-            (ytPlayer.current?.getCurrentTime?.() ?? -Infinity) -
-            chartSeq.offset -
-            offsetPlusLatency * playbackRate;
-          initJudge(now);
-          playStartedAt.current = null;
-          timeUpdateThrottle.current = 0;
-          document.body.focus();
-          notifyHost("onStart", null);
-        }
-      },
-      onStop() {
-        playStartedAt.current = null;
-        notifyHost("onStop", null);
-        document.body.focus();
-      },
-      onFinish() {
-        const result: ScoreData = {
-          ...scoreState.current,
-          notesTotal: judgeRef.current!.notesTotal,
-          bigTotal: judgeRef.current!.bigTotal,
-          bonusTotal: judgeRef.current!.bonusTotal,
-        };
-        notifyHost("onFinish", result);
-      },
-    }
+    ytVolume
   );
 
   // not using useGameLogic()
@@ -259,6 +230,45 @@ export default function EmbeddedPlay() {
     [chartSeq, onJudge, playbackRate]
   );
 
+  /**
+   * YouTubeが実際に再生開始した時(onStart)、YouTubeSyncのonStart()と同時に呼ぶ。
+   */
+  const handleStart = useCallback(() => {
+    if (chartSeq) {
+      const now =
+        (ytPlayer.current?.getCurrentTime?.() ?? -Infinity) -
+        chartSeq.offset -
+        offsetPlusLatency * playbackRate;
+      initJudge(now);
+      playStartedAt.current = null;
+      timeUpdateThrottle.current = 0;
+      document.body.focus();
+      notifyHost("onStart", null);
+    }
+  }, [chartSeq, initJudge, offsetPlusLatency, playbackRate]);
+  /**
+   * 停止ボタンを押した時YouTubeSyncのstop()と同時に呼ぶ。
+   * YouTubeが実際に停止した時(onStart)にもYouTubeSyncのonStop()と同時に呼ぶ。
+   */
+  const handleStop = useCallback(() => {
+    playStartedAt.current = null;
+    notifyHost("onStop", null);
+    document.body.focus();
+  }, []);
+  /**
+   * 譜面が終了した時YouTubeSyncのfinish()と同時に呼ぶ。
+   * YouTubeが実際に停止した時(onStart)にもYouTubeSyncのonStop()と同時に呼ぶ。
+   */
+  const handleFinish = useCallback(() => {
+    const result: ScoreData = {
+      ...scoreState.current,
+      notesTotal: judgeRef.current!.notesTotal,
+      bigTotal: judgeRef.current!.bigTotal,
+      bonusTotal: judgeRef.current!.bonusTotal,
+    };
+    notifyHost("onFinish", result);
+  }, []);
+
   useEffect(() => {
     document.body.focus();
   }, []);
@@ -330,13 +340,21 @@ export default function EmbeddedPlay() {
       }
       if (chartEndedAt !== null && now - chartEndedAt > 1) {
         ytFinish();
+        handleFinish();
       }
     };
     animFrameRef.current = requestAnimationFrame(loop);
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [getCurrentTimeSec, chartPlaying, checkChartEnd, endSecPassed, ytFinish]);
+  }, [
+    getCurrentTimeSec,
+    chartPlaying,
+    checkChartEnd,
+    endSecPassed,
+    ytFinish,
+    handleFinish,
+  ]);
 
   // Initialize chart data via method call
   const initAbortController = useRef<AbortController | null>(null);
@@ -426,8 +444,13 @@ export default function EmbeddedPlay() {
           ...v.parse(v.tuple([CidSchema(), v.number()]), [cid, lvIndex])
         );
       },
-      start: ytStart,
-      stop: ytStop,
+      start: () => {
+        ytStart();
+      },
+      stop: () => {
+        ytStop();
+        handleStop();
+      },
       setVolume: (volume: number) => {
         setYtVolume(v.parse(v.number(), volume));
       },
@@ -474,7 +497,7 @@ export default function EmbeddedPlay() {
     return () => {
       window.removeEventListener("message", handleCommandMessage);
     };
-  }, [initChart, ytStart, ytStop, setYtVolume]);
+  }, [initChart, ytStart, ytStop, setYtVolume, handleStop]);
 
   return (
     <div
@@ -487,8 +510,19 @@ export default function EmbeddedPlay() {
           control={false}
           ytPlayer={ytPlayer}
           onReady={ytOnReady}
-          onStart={ytOnStart}
-          onStop={ytOnStop}
+          onStart={() => {
+            ytOnStart();
+            handleStart();
+          }}
+          onStop={() => {
+            const res = ytOnStop();
+            if (res === "finished") {
+              handleFinish();
+            }
+            if (res === "stopped") {
+              handleStop();
+            }
+          }}
           onError={(e) => {
             ytOnError(e);
             notifyHost("onError", String(e));

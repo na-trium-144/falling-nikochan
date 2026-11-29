@@ -7,24 +7,8 @@ export function useYouTubeSync(
   ytEndSec: number,
   offset: number,
   userOffsetPlusLatency: number,
-  ytVolume: number,
-  callbacks?: {
-    // start() を呼び、実際にyoutubeの動画がスタートした時
-    onStart?: () => void;
-    // stop() を呼ぶか、youtubeの動画が停止した時
-    onStop?: () => void;
-    // finish() を呼ぶか、youtubeの動画が最後まで再生された時
-    onFinish?: () => void;
-    // いずれもsetPlayState()と同時にそれぞれ呼ぶ
-  }
+  ytVolume: number
 ) {
-  const cbOnStart = useRef<(() => void) | undefined>(undefined);
-  const cbOnStop = useRef<(() => void) | undefined>(undefined);
-  const cbOnFinish = useRef<(() => void) | undefined>(undefined);
-  cbOnStart.current = callbacks?.onStart;
-  cbOnStop.current = callbacks?.onStop;
-  cbOnFinish.current = callbacks?.onFinish;
-
   const [playState, setPlayState] = useState<
     "playing" | "stopped" | "finished" | null
   >(null);
@@ -171,14 +155,12 @@ export function useYouTubeSync(
     if (playState === "playing") {
       setPlayState("stopped");
       fadeout();
-      cbOnStop.current?.();
     }
   }, [playState, fadeout]);
   const finish = useCallback(() => {
     if (playState === "playing") {
       setPlayState("finished");
       fadeout();
-      cbOnFinish.current?.();
     }
   }, [playState, fadeout]);
 
@@ -208,21 +190,21 @@ export function useYouTubeSync(
     filteredStartTimeStamp.current = perfStarted.current = null;
     setMinActualPlaybackRate((minActualPlaybackRateRef.current = playbackRate));
     sampleTimestamps.current = [];
-    cbOnStart.current?.();
   }, [ytVolume, playbackRate, ytPlayer]);
   const onStop = useCallback(() => {
     console.log("stop ->", ytPlayer.current?.getPlayerState?.());
+    let ret: "finished" | "stopped" | null = null;
     switch (ytPlayer.current?.getPlayerState?.()) {
       case 0:
         if (chartPlaying) {
           setPlayState("finished");
-          cbOnFinish.current?.();
+          ret = "finished";
         }
         break;
       case 2:
         if (chartPlaying) {
           setPlayState("stopped");
-          cbOnStop.current?.();
+          ret = "stopped";
         }
         // ytPlayer.current?.seekTo(begin, true);
         break;
@@ -230,6 +212,7 @@ export function useYouTubeSync(
     filteredStartTimeStamp.current = perfStarted.current = null;
     // setMinActualPlaybackRate(minActualPlaybackRateRef.current = playbackRate);
     sampleTimestamps.current = [];
+    return ret;
   }, [chartPlaying, ytPlayer]);
   const onError = useCallback((ec: number) => {
     setYtError(ec);

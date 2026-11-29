@@ -292,6 +292,7 @@ export default function useGameLogic(
       setHitType(null);
       initTimeOfsEstimator();
       setJudge(new Judge(notes, judgeOpts, now));
+      lateTimes.current = [];
     },
     [initTimeOfsEstimator, judgeOpts]
   );

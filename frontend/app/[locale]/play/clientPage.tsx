@@ -465,183 +465,7 @@ function Play(props: Props) {
     ytEnd,
     chartSeq?.offset ?? 0,
     offsetPlusLatency,
-    ytVolume,
-    {
-      onStop() {
-        ref.current?.focus();
-      },
-      onStart() {
-        if (chartSeq) {
-          initOldBestScore();
-          setShowReady(false);
-          setCloseReadyAnim(false);
-          if (readyTimeout.current !== null) {
-            clearInterval(readyTimeout.current);
-            readyTimeout.current = null;
-          }
-          setLoadingAfterReady(false);
-          setNeedManualStart(false);
-          setWasAutoPlay(auto);
-          // setOldPlaybackRate(playbackRate);
-          setOldUserBegin(userBegin);
-          // setChartStarted(true);
-          setExitable(null);
-          const now =
-            (ytPlayer.current?.getCurrentTime?.() ?? -Infinity) -
-            chartSeq.offset -
-            offsetPlusLatency * playbackRate;
-          resetNotesAll(
-            chartSeq.notes.map((n) => ({
-              ...n,
-              done: 0,
-              bigDone: false,
-            })),
-            now
-          );
-          lateTimes.current = [];
-        }
-      },
-      onFinish() {
-        const newResultDate = new Date();
-        if (
-          cid &&
-          !auto &&
-          userBegin === null &&
-          minActualPlaybackRate === 1 &&
-          lvIndex !== undefined &&
-          chartBrief?.levels.at(lvIndex)
-        ) {
-          fetchBackend()
-            .get(`/api/record/${cid}`)
-            .json((record) =>
-              v
-                .parse(v.array(RecordGetSummarySchema()), record)
-                .find((r) => r.lvHash === chartBrief!.levels[lvIndex]?.hash)
-            )
-            .catch((e: unknown) => captureAndWrap(e, { cid }))
-            .then((record) => setRecord(record));
-        }
-        setResultDate(newResultDate);
-        setExitable((ex) =>
-          Math.max(
-            ex || 0,
-            performance.now() + resultAnimDelays.reduce((a, b) => a + b, 0)
-          )
-        );
-
-        if (cid && chartBrief?.levels.at(lvIndex)) {
-          if (oldUserBegin === null && minActualPlaybackRate === 1) {
-            // こっちはautoは含む
-            let factor: number | null = null;
-            try {
-              factor = updateRecordFactor(
-                cid,
-                chartBrief.levels[lvIndex].hash,
-                auto
-              );
-            } catch (e) {
-              console.error(e);
-              // ignore errors from updateRecordFactor
-            }
-            if (
-              factor !== null &&
-              resultSessionPrivateKey instanceof Uint8Array &&
-              resultSessionToken
-            ) {
-              const record = createRecordPost(
-                newResultDate,
-                chartBrief.levels.at(lvIndex)!,
-                baseScore,
-                chainScore,
-                bigScore,
-                score,
-                // judgeCount.slice(0, 4) as [number, number, number, number],
-                // bigCount,
-                // hitType,
-                // minActualPlaybackRate,
-                // cid,
-                auto,
-                editing,
-                factor,
-                fesParam ?? undefined
-              );
-              sendRecord(
-                cid,
-                record,
-                resultSessionPrivateKey,
-                resultSessionToken
-              );
-            }
-          }
-          if (!wasAutoPlay && oldUserBegin === null) {
-            // こっちはplaybackRate変更を含む
-            const resultSerialized = serializeResultParams(
-              newResultDate,
-              chartBrief.levels.at(lvIndex)!,
-              baseScore,
-              chainScore,
-              bigScore,
-              score,
-              judgeCount.slice(0, 4) as [number, number, number, number],
-              bigCount,
-              hitType,
-              minActualPlaybackRate,
-              cid
-            );
-            // sessionTokenがない場合でもbestScoreだけ先に保存する
-            if (
-              score > bestScoreState &&
-              // cid &&
-              // !auto &&
-              // userBegin === null &&
-              // chartBrief?.levels.at(lvIndex) &&
-              minActualPlaybackRate === 1
-            ) {
-              setBestScore(
-                cid,
-                chartBrief.levels[lvIndex].hash,
-                resultSerialized,
-                undefined
-              );
-              reloadBestScore();
-            }
-            if (
-              resultSessionPrivateKey instanceof Uint8Array &&
-              resultSessionToken
-            ) {
-              sendResultSerialized(
-                resultSerialized,
-                resultSessionPrivateKey,
-                resultSessionToken,
-                (sign) => {
-                  setResultSerialized(resultSerialized);
-                  setResultSign(sign);
-                  if (
-                    score > bestScoreState &&
-                    // cid &&
-                    // !auto &&
-                    // userBegin === null &&
-                    // chartBrief?.levels.at(lvIndex) &&
-                    minActualPlaybackRate === 1
-                  ) {
-                    setBestScore(
-                      cid,
-                      chartBrief.levels[lvIndex].hash,
-                      resultSerialized,
-                      sign
-                    );
-                    // reloadBestScore();
-                  }
-                },
-                (e) => {
-                  setResultSign(e);
-                }
-              );
-            }
-          }
-        }
-      },
-    }
+    ytVolume
   );
 
   const { flashRef, flash } = useFlash();
@@ -700,6 +524,222 @@ function Play(props: Props) {
   const [needManualStart, setNeedManualStart] = useState<boolean>(false);
 
   const [resultDate, setResultDate] = useState<Date>();
+  const [resultSerialized, setResultSerialized] = useState<string | undefined>(
+    undefined
+  );
+  const [resultSign, setResultSign] = useState<string | Error | undefined>(
+    undefined
+  );
+
+  /**
+   * YouTubeが実際に再生開始した時(onStart)、YouTubeSyncのonStart()と同時に呼ぶ。
+   */
+  const handleStarted = useCallback(() => {
+    if (chartSeq) {
+      initOldBestScore();
+      setShowReady(false);
+      setCloseReadyAnim(false);
+      if (readyTimeout.current !== null) {
+        clearInterval(readyTimeout.current);
+        readyTimeout.current = null;
+      }
+      setLoadingAfterReady(false);
+      setNeedManualStart(false);
+      setWasAutoPlay(auto);
+      // setOldPlaybackRate(playbackRate);
+      setOldUserBegin(userBegin);
+      // setChartStarted(true);
+      setExitable(null);
+      const now =
+        (ytPlayer.current?.getCurrentTime?.() ?? -Infinity) -
+        chartSeq.offset -
+        offsetPlusLatency * playbackRate;
+      resetNotesAll(
+        chartSeq.notes.map((n) => ({
+          ...n,
+          done: 0,
+          bigDone: false,
+        })),
+        now
+      );
+    }
+  }, [
+    auto,
+    chartSeq,
+    initOldBestScore,
+    offsetPlusLatency,
+    playbackRate,
+    resetNotesAll,
+    userBegin,
+  ]);
+  /**
+   * 停止ボタンを押した時YouTubeSyncのstop()と同時に呼ぶ。
+   * YouTubeが実際に停止した時(onStart)にもYouTubeSyncのonStop()と同時に呼ぶ。
+   */
+  const handleStopped = useCallback(() => {
+    ref.current?.focus();
+  }, []);
+  /**
+   * 譜面が終了した時YouTubeSyncのfinish()と同時に呼ぶ。
+   * YouTubeが実際に停止した時(onStart)にもYouTubeSyncのonStop()と同時に呼ぶ。
+   */
+  const handleFinished = useCallback(() => {
+    const newResultDate = new Date();
+    if (
+      cid &&
+      !auto &&
+      userBegin === null &&
+      minActualPlaybackRate === 1 &&
+      lvIndex !== undefined &&
+      chartBrief?.levels.at(lvIndex)
+    ) {
+      fetchBackend()
+        .get(`/api/record/${cid}`)
+        .json((record) =>
+          v
+            .parse(v.array(RecordGetSummarySchema()), record)
+            .find((r) => r.lvHash === chartBrief!.levels[lvIndex]?.hash)
+        )
+        .catch((e: unknown) => captureAndWrap(e, { cid }))
+        .then((record) => setRecord(record));
+    }
+    setResultDate(newResultDate);
+    setExitable((ex) =>
+      Math.max(
+        ex || 0,
+        performance.now() + resultAnimDelays.reduce((a, b) => a + b, 0)
+      )
+    );
+
+    if (cid && chartBrief?.levels.at(lvIndex)) {
+      if (oldUserBegin === null && minActualPlaybackRate === 1) {
+        // こっちはautoは含む
+        let factor: number | null = null;
+        try {
+          factor = updateRecordFactor(
+            cid,
+            chartBrief.levels[lvIndex].hash,
+            auto
+          );
+        } catch (e) {
+          console.error(e);
+          // ignore errors from updateRecordFactor
+        }
+        if (
+          factor !== null &&
+          resultSessionPrivateKey instanceof Uint8Array &&
+          resultSessionToken
+        ) {
+          const record = createRecordPost(
+            newResultDate,
+            chartBrief.levels.at(lvIndex)!,
+            baseScore,
+            chainScore,
+            bigScore,
+            score,
+            // judgeCount.slice(0, 4) as [number, number, number, number],
+            // bigCount,
+            // hitType,
+            // minActualPlaybackRate,
+            // cid,
+            auto,
+            editing,
+            factor,
+            fesParam ?? undefined
+          );
+          sendRecord(cid, record, resultSessionPrivateKey, resultSessionToken);
+        }
+      }
+      if (!wasAutoPlay && oldUserBegin === null) {
+        // こっちはplaybackRate変更を含む
+        const resultSerialized = serializeResultParams(
+          newResultDate,
+          chartBrief.levels.at(lvIndex)!,
+          baseScore,
+          chainScore,
+          bigScore,
+          score,
+          judgeCount.slice(0, 4) as [number, number, number, number],
+          bigCount,
+          hitType,
+          minActualPlaybackRate,
+          cid
+        );
+        // sessionTokenがない場合でもbestScoreだけ先に保存する
+        if (
+          score > bestScoreState &&
+          // cid &&
+          // !auto &&
+          // userBegin === null &&
+          // chartBrief?.levels.at(lvIndex) &&
+          minActualPlaybackRate === 1
+        ) {
+          setBestScore(
+            cid,
+            chartBrief.levels[lvIndex].hash,
+            resultSerialized,
+            undefined
+          );
+          reloadBestScore();
+        }
+        if (
+          resultSessionPrivateKey instanceof Uint8Array &&
+          resultSessionToken
+        ) {
+          sendResultSerialized(
+            resultSerialized,
+            resultSessionPrivateKey,
+            resultSessionToken,
+            (sign) => {
+              setResultSerialized(resultSerialized);
+              setResultSign(sign);
+              if (
+                score > bestScoreState &&
+                // cid &&
+                // !auto &&
+                // userBegin === null &&
+                // chartBrief?.levels.at(lvIndex) &&
+                minActualPlaybackRate === 1
+              ) {
+                setBestScore(
+                  cid,
+                  chartBrief.levels[lvIndex].hash,
+                  resultSerialized,
+                  sign
+                );
+                // reloadBestScore();
+              }
+            },
+            (e) => {
+              setResultSign(e);
+            }
+          );
+        }
+      }
+    }
+  }, [
+    auto,
+    baseScore,
+    bestScoreState,
+    bigCount,
+    bigScore,
+    chainScore,
+    chartBrief,
+    cid,
+    editing,
+    fesParam,
+    hitType,
+    judgeCount,
+    lvIndex,
+    minActualPlaybackRate,
+    oldUserBegin,
+    reloadBestScore,
+    resultSessionPrivateKey,
+    resultSessionToken,
+    score,
+    userBegin,
+    wasAutoPlay,
+  ]);
 
   const reset = useCallback(() => setShowReady(true), []);
   const start = useCallback(() => {
@@ -723,8 +763,9 @@ function Play(props: Props) {
     if (chartPlaying) {
       setExitable((ex) => Math.max(ex || 0, performance.now() + 1000));
       ytStop();
+      handleStopped();
     }
-  }, [chartPlaying, ytStop]);
+  }, [chartPlaying, ytStop, handleStopped]);
   const exit = useCallback(() => {
     // router.replace(`/share/${cid}`);
     if (isStandalone() || isInsideFrame()) {
@@ -843,20 +884,15 @@ function Play(props: Props) {
     te,
   ]);
 
-  const [resultSerialized, setResultSerialized] = useState<string | undefined>(
-    undefined
-  );
-  const [resultSign, setResultSign] = useState<string | Error | undefined>(
-    undefined
-  );
   useEffect(() => {
     if (chartPlaying && chartEnd && endSecPassed) {
       const t = setTimeout(() => {
         ytFinish();
+        handleFinished();
       }, 1000);
       return () => clearTimeout(t);
     }
-  }, [chartPlaying, chartEnd, endSecPassed, ytFinish]);
+  }, [chartPlaying, chartEnd, endSecPassed, ytFinish, handleFinished]);
 
   useEffect(() => {
     const disableMenu = (e: Event) => {
@@ -995,8 +1031,19 @@ function Play(props: Props) {
             ytPlayer={ytPlayer}
             chartBrief={chartBrief}
             onReady={ytOnReady}
-            onStart={ytOnStart}
-            onStop={ytOnStop}
+            onStart={() => {
+              ytOnStart();
+              handleStarted();
+            }}
+            onStop={() => {
+              const res = ytOnStop();
+              if (res === "finished") {
+                handleFinished();
+              }
+              if (res === "stopped") {
+                handleStopped();
+              }
+            }}
             onError={ytOnError}
             onPlaybackRateChange={setPlaybackRate}
             ytVolume={ytVolume}
