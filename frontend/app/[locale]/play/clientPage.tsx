@@ -780,6 +780,7 @@ function Play(props: Props) {
       }
       setExitable(performance.now());
       setShowLoading(false);
+      setShowReady(true);
       setTimeout(() => requestAnimationFrame(() => setOpenReadyAnim(true)));
       resetNotesAll(
         chartSeq.notes.map((n) => ({
