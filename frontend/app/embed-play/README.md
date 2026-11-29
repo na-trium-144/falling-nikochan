@@ -1,4 +1,6 @@
-Embedded Play Page for WebView/IFrame integration.
+Headless game engine to be used inside WebView / IFrame.
+
+This API is not stable and may undergo breaking changes without notice.
 
 The page runs the game logic (Judge, timing, scoring) inside the WebView or IFrame.
 Input (touch/keyboard) is handled but nothing will be displayed in the page.
