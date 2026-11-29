@@ -99,7 +99,7 @@ if (existsSync("public/embed-play/docs/index.html")) {
     "public/embed-play/docs/index.html",
     "utf-8"
   )
-    .replace(/(\s)(src|href)="(?!http|#)/g, '$1$2="/embed-play/docs/')
-    .replace(/data-base="/g, 'data-base="/embed-play/docs/');
+    .replace(/(\s)(src|href)="(?!http|#|\/embed-play\/docs\/)/g, '$1$2="/embed-play/docs/')
+    .replace(/data-base="(?!\/embed-play\/docs\/)/g, 'data-base="/embed-play/docs/');
   writeFileSync("public/embed-play/docs/index.html", embedDocsIndex, "utf-8");
 }
