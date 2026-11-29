@@ -16,6 +16,7 @@ import {
   NoteInGame,
   bonusMax,
   ChartBrief,
+  CidSchema,
 } from "@falling-nikochan/chart";
 import * as msgpack from "@msgpack/msgpack";
 import { useYouTubeSync } from "@/play/youtubeSync";
@@ -26,6 +27,7 @@ import {
   NikochanEmbedEvents,
   ScoreData,
 } from "./message";
+import * as v from "valibot";
 
 // Extend window for bridge
 declare global {
@@ -441,16 +443,37 @@ export default function EmbeddedPlay() {
   useEffect(() => {
     const firstInit = !window.nikochanEmbed;
     const embed = {
-      style(style: EmbedStyle) {
-        setEmbedStyle(style);
-        document.body.style.background = style.background ?? "transparent";
+      style(style: unknown) {
+        const parsedStyle = v.parse(
+          v.object({
+            background: v.optional(v.string()),
+            youtube: v.optional(
+              v.object({
+                top: v.optional(v.union([v.number(), v.string()])),
+                bottom: v.optional(v.union([v.number(), v.string()])),
+                left: v.optional(v.union([v.number(), v.string()])),
+                right: v.optional(v.union([v.number(), v.string()])),
+                width: v.optional(v.union([v.number(), v.string()])),
+                height: v.optional(v.union([v.number(), v.string()])),
+              })
+            ),
+          }),
+          style
+        );
+        setEmbedStyle(parsedStyle);
+        document.body.style.background =
+          parsedStyle.background ?? "transparent";
       },
       init(cid: string, lvIndex: number) {
-        initChart(cid, lvIndex);
+        initChart(
+          ...v.parse(v.tuple([CidSchema(), v.number()]), [cid, lvIndex])
+        );
       },
       start: ytStart,
       stop: ytStop,
-      setVolume: setYtVolume,
+      setVolume: (volume: number) => {
+        setYtVolume(v.parse(v.number(), volume));
+      },
     } satisfies NikochanEmbedCommands;
     window.nikochanEmbed = embed;
     if (firstInit) {
