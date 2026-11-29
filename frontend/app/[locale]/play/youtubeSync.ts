@@ -160,12 +160,12 @@ export function useYouTubeSync(
           ytPlayer.current?.setVolume?.(((10 - i) * ytVolume) / 10);
         }, i * 100)
       );
-      fadeoutTimeouts.current.push(
-        setTimeout(() => {
-          ytPlayer.current?.pauseVideo?.();
-        }, 1000)
-      );
     }
+    fadeoutTimeouts.current.push(
+      setTimeout(() => {
+        ytPlayer.current?.pauseVideo?.();
+      }, 1000)
+    );
   }, [ytPlayer, ytVolume]);
   const stop = useCallback(() => {
     if (playState === "playing") {
