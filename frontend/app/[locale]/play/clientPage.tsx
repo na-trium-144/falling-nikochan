@@ -4,15 +4,6 @@
 playページの隠しオプションとしてのクエリパラメーターはqueryOptions.tsを参照
 */
 
-const exampleResult = {
-  baseScore100: 777,
-  chainScore100: 2000,
-  bigScore100: 123,
-  score100: 2900,
-  judgeCount: [11, 22, 33, 44],
-  bigCount: 55,
-} as const;
-
 import clsx from "clsx/lite";
 import { useCallback, useEffect, useRef, useState } from "react";
 import FallingWindow from "./fallingWindow.js";
@@ -538,7 +529,7 @@ function Play(props: Props) {
           )
         );
 
-        if (cid && chartBrief?.levels.at(lvIndex) && !queryOptions.result) {
+        if (cid && chartBrief?.levels.at(lvIndex)) {
           if (oldUserBegin === null && minActualPlaybackRate === 1) {
             // こっちはautoは含む
             let factor: number | null = null;
@@ -789,9 +780,6 @@ function Play(props: Props) {
       }
       setExitable(performance.now());
       setShowLoading(false);
-      if (!queryOptions.result) {
-        setShowReady(true);
-      }
       setTimeout(() => requestAnimationFrame(() => setOpenReadyAnim(true)));
       resetNotesAll(
         chartSeq.notes.map((n) => ({
@@ -829,7 +817,6 @@ function Play(props: Props) {
     initDone,
     errorMsg,
     resetNotesAll,
-    queryOptions.result,
   ]);
   useEffect(() => {
     if (!errorMsg) {
@@ -867,8 +854,6 @@ function Play(props: Props) {
         ytFinish();
       }, 1000);
       return () => clearTimeout(t);
-      // } else if (queryOptions.result) {
-      // setShowResult(true);
     }
   }, [chartPlaying, chartEnd, endSecPassed, ytFinish]);
 
@@ -1285,27 +1270,11 @@ function Play(props: Props) {
               }
               largeResult={largeResult}
               record={record}
-              baseScore100={
-                queryOptions.result
-                  ? exampleResult.baseScore100
-                  : Math.floor(baseScore * 100)
-              }
-              chainScore100={
-                queryOptions.result
-                  ? exampleResult.chainScore100
-                  : Math.floor(chainScore * 100)
-              }
-              bigScore100={
-                queryOptions.result
-                  ? exampleResult.bigScore100
-                  : Math.floor(bigScore * 100)
-              }
-              score100={
-                queryOptions.result
-                  ? exampleResult.score100
-                  : Math.floor(score * 100)
-              }
-              bigCount={queryOptions.result ? exampleResult.bigCount : bigCount}
+              baseScore100={Math.floor(baseScore * 100)}
+              chainScore100={Math.floor(chainScore * 100)}
+              bigScore100={Math.floor(bigScore * 100)}
+              score100={Math.floor(score * 100)}
+              bigCount={bigCount}
               cid={cid || ""}
               resultSerialized={resultSerialized}
               resultSign={resultSign}
