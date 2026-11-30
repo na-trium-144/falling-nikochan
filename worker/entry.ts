@@ -623,7 +623,7 @@ app
         c.req.path.endsWith(".txt") ||
         c.req.path === "/favicon.ico" ||
         c.req.path.startsWith("/og-") ||
-        c.req.path.startsWith("/embed-play/docs/") ||
+        c.req.path.startsWith("/embed-play/docs") ||
         [
           "/sw.js",
           "/buildVer.json",

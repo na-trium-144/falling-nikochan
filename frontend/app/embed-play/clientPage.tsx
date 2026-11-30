@@ -482,7 +482,7 @@ export default function EmbeddedPlay() {
     window.nikochanEmbed = embed;
     if (firstInit) {
       console.log(
-        `${window.location.href} loaded. See ${window.location.origin}/embed-play/docs/ for usage.`
+        `${window.location.href} loaded. See ${window.location.origin}/embed-play/docs for usage.`
       );
       notifyHost("onLoaded", null);
     }

@@ -13,6 +13,7 @@ const CACHE_MAX_AGE = 86400;
 const staticSitemapItems: SitemapItemLoose[] = [
   { url: "/", priority: 1 },
   { url: "/api" },
+  { url: "/embed-play/docs" },
   // {url: "/edit", priority: 0},
   { url: "/main/about" },
   { url: "/main/edit" },
