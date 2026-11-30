@@ -10,6 +10,7 @@ export * from "./luaTable.js";
 export * from "./rank.js";
 export * from "./record.js";
 export * from "./resultParams.js";
+export * from "./score.js";
 export * from "./seq.js";
 export * from "./signature.js";
 export * from "./step.js";

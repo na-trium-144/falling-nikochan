@@ -32,6 +32,7 @@ const archiveFiles = allFiles
   .filter((n) => !n.includes("assets/initNoteStyle-"))
   .filter((n) => !n.includes("assets/nikochan"))
   .filter((n) => !n.includes("assets/cloud"))
+  .filter((n) => !n.includes("embed-play/docs/"))
   .filter(
     (n) =>
       ![

@@ -92,3 +92,20 @@ if (!existsSync("out")) {
 }
 // for backend development server
 copyFileSync("public/resultBuildKey.json", "out/resultBuildKey.json");
+
+if (existsSync("public/embed-play/docs/index.html")) {
+  // URL末尾の / が無い時typedocの相対リンクが壊れるので雑にパッチする
+  const embedDocsIndex = readFileSync(
+    "public/embed-play/docs/index.html",
+    "utf-8"
+  )
+    .replace(
+      /(\s)(src|href)="(?!http|#|\/embed-play\/docs\/)/g,
+      '$1$2="/embed-play/docs/'
+    )
+    .replace(
+      /data-base="(?!\/embed-play\/docs\/)/g,
+      'data-base="/embed-play/docs/'
+    );
+  writeFileSync("public/embed-play/docs/index.html", embedDocsIndex, "utf-8");
+}

@@ -11,7 +11,6 @@ export interface QueryOptions {
 
   fps?: boolean; // fps表示
   speed?: boolean; // 音符の速度変化を表示 (ver13以降のなめらか速度変化に対応していません)
-  result?: boolean; // ページを開いた直後にダミーのリザルト画面に遷移する
   auto?: boolean; // オートプレイをデフォルトにする
   judgeAuto?: boolean; // オートプレイ時にもユーザーのプレイと同じ判定を適用する (ver12.21〜13.20の動作)
   noClear?: boolean; // 停止時に音符を消さない
@@ -33,7 +32,6 @@ export function getQueryOptions(): QueryOptions {
     nosigning: toBoolean(q.get("nosigning")),
     fps: toBoolean(q.get("fps")),
     speed: toBoolean(q.get("speed")),
-    result: toBoolean(q.get("result")),
     auto: toBoolean(q.get("auto")),
     judgeAuto: toBoolean(q.get("judgeauto")),
     noClear: toBoolean(q.get("noclear")),

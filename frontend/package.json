@@ -1,6 +1,6 @@
 {
   "name": "@falling-nikochan/frontend",
-  "version": "18.20.0",
+  "version": "18.21.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -15,7 +15,7 @@
   "scripts": {
     "lint": "tsc --noEmit && eslint app/",
     "dev": "node ./initAssets.js && next dev -H 0.0.0.0 --webpack",
-    "build": "node ./initAssets.js && next build --webpack && svgo -f ./public/assets/ -o ./out/assets/",
+    "build": "typedoc && node ./initAssets.js && next build --webpack && svgo -f ./public/assets/ -o ./out/assets/",
     "postbuild": "node ./insertBanner.js && node ./listStaticFiles.js"
   },
   "dependencies": {
@@ -73,6 +73,7 @@
     "sass": "1.104.1",
     "svgo": "4.1.0",
     "tailwindcss": "catalog:tailwindcss",
+    "typedoc": "0.28.20",
     "woff2sfnt-sfnt2woff": "^1.0.0"
   }
 }
