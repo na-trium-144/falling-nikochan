@@ -10,9 +10,17 @@ interface RateLimitEntry {
   lastCreate: Date; // for /api/newChartFile
   lastChartFileAccess: Date; // for /api/chartFile
   lastRecordPost: Date; // for /api/record
+  lastHashPasswdAccess: Date; // for /api/hashPasswd
 }
 
-type Route = "newChartFile" | "chartFile" | "record";
+type Route = "newChartFile" | "chartFile" | "record" | "hashPasswd";
+
+const routeField: Record<Route, keyof Omit<RateLimitEntry, "ip">> = {
+  newChartFile: "lastCreate",
+  chartFile: "lastChartFileAccess",
+  record: "lastRecordPost",
+  hashPasswd: "lastHashPasswdAccess",
+};
 
 export const forwardCheckApp = (config: {
   getConnInfo: (c: Context) => ConnInfo | null;
@@ -46,60 +54,36 @@ export async function updateIp(
     return true;
   }
 
-  const entry = await db
+  const field = routeField[route];
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - rateLimit[route] * 1000);
+
+  const prev = await db
     .collection<RateLimitEntry>("rateLimit")
-    .findOne({ ip });
-  let lastAccess: Date | undefined;
-  switch (route) {
-    case "newChartFile":
-      lastAccess = entry?.lastCreate;
-      break;
-    case "chartFile":
-      lastAccess = entry?.lastChartFileAccess;
-      break;
-    case "record":
-      lastAccess = entry?.lastRecordPost;
-      break;
-    default:
-      route satisfies never;
-  }
-  if (
-    lastAccess &&
-    new Date().getTime() - lastAccess.getTime() < rateLimit[route] * 1000
-  ) {
-    return false;
-  } else {
-    switch (route) {
-      case "newChartFile":
-        await db
-          .collection<RateLimitEntry>("rateLimit")
-          .updateOne(
-            { ip },
-            { $set: { ip, lastCreate: new Date() } },
-            { upsert: true }
-          );
-        break;
-      case "chartFile":
-        await db
-          .collection<RateLimitEntry>("rateLimit")
-          .updateOne(
-            { ip },
-            { $set: { ip, lastChartFileAccess: new Date() } },
-            { upsert: true }
-          );
-        break;
-      case "record":
-        await db
-          .collection<RateLimitEntry>("rateLimit")
-          .updateOne(
-            { ip },
-            { $set: { ip, lastRecordPost: new Date() } },
-            { upsert: true }
-          );
-        break;
-      default:
-        route satisfies never;
-    }
-    return true;
-  }
+    .findOneAndUpdate(
+      { ip },
+      [
+        {
+          $set: {
+            ip,
+            [field]: {
+              $cond: {
+                if: {
+                  $or: [
+                    { $eq: [{ $type: `$${field}` }, "missing"] },
+                    { $lt: [`$${field}`, cutoff] },
+                  ],
+                },
+                then: now,
+                else: `$${field}`,
+              },
+            },
+          },
+        },
+      ],
+      { upsert: true, returnDocument: "before" }
+    );
+
+  const lastAccess = prev?.[field];
+  return !(lastAccess && lastAccess >= cutoff);
 }

@@ -12,13 +12,14 @@ import {
   useState,
 } from "react";
 import { useDisplayMode } from "@/scale.js";
-import { LuaExecResult } from "@falling-nikochan/chart/dist/luaExec";
 import {
   ChartEditing,
   LevelEditing,
-  LevelFreeze,
   LuaExecutor,
   LuaExecutorLastResult,
+  LuaExecOptions,
+  LuaExecResult,
+  LuaExecResultSchema,
 } from "@falling-nikochan/chart";
 import { Step } from "@falling-nikochan/chart";
 import { findStepFromLua } from "@falling-nikochan/chart";
@@ -46,17 +47,26 @@ const AceEditor = dynamic(
 import type { Selection } from "ace-builds-internal/selection";
 import type { WorkerInput } from "./luaExecWorker";
 import type Ace from "ace-builds";
+import * as v from "valibot";
 
 // https://github.com/vercel/next.js/discussions/29415
 // import "remote-web-worker";
 // nikochanでは同一originからも同じスクリプトにアクセス可能なので、
-// 無理にクロスオリジンのスクリプトを読み込まず単にurlのoriginを書き換えるだけでok
+// 単にurlのoriginを書き換えるだけでも動作はするが、
+// luaコードがjs globalに到達した時にcacheStorageやcookieにアクセスできないようdata urlでオリジンを分離する
 if (typeof window !== "undefined") {
   const BaseWorker = window.Worker;
   window.Worker = class Worker extends BaseWorker {
     constructor(scriptURL: string | URL, options?: WorkerOptions) {
       super(
-        new URL(new URL(scriptURL).pathname, window.location.origin),
+        // new URL(new URL(scriptURL).pathname, window.location.origin),
+        // URL.createObjectURL(new Blob([`importScripts("${new URL(new URL(scriptURL).pathname, window.location.origin)}")`])),
+        "data:application/javascript;charset=utf-8," +
+          encodeURIComponent(`
+          globalThis.importScripts=((i)=>(u)=>i(new URL(u,"${window.location.origin}")))(importScripts);
+          globalThis.fetch=((f)=>(u,o)=>f(new URL(u,"${window.location.origin}"),o))(fetch);
+          importScripts("${new URL(new URL(scriptURL).pathname, window.location.origin)}");
+        `),
         options
       );
     }
@@ -78,15 +88,7 @@ export function useLuaExecutor(): LuaExecutor {
   const worker = useRef<Worker | null>(null);
   // コードが実行中の場合、promiseに結果を返し上2つのstateを更新するコールバックを保持する。
   // 実行が完了したらresolverを呼び出した後これをnullにする。
-  const workerResolver = useRef<
-    | ((
-        stdout: string[],
-        err: string[],
-        errLine: number | null,
-        freeze: LevelFreeze | null
-      ) => void)
-    | null
-  >(null);
+  const workerResolver = useRef<((result: LuaExecResult) => void) | null>(null);
 
   const initWorker = useCallback(() => {
     if (worker.current === null) {
@@ -108,13 +110,15 @@ export function useLuaExecutor(): LuaExecutor {
           // すでに別のworkerが動き始めているので、無視
           return;
         } else {
-          workerResolver.current?.(
-            [],
+          workerResolver.current?.({
+            stdout: [],
             // e.messageが空の場合がある
-            [e.message || "Unknown error"],
-            null,
-            null
-          );
+            err: [e.message || "Unknown error"],
+            errorLine: null,
+            levelFreezed: null,
+            rawReturnValue: null,
+            step: null,
+          });
           workerResolver.current = null;
         }
       });
@@ -128,12 +132,13 @@ export function useLuaExecutor(): LuaExecutor {
               // すでに別のworkerが動き始めているので、無視
               return;
             } else {
-              workerResolver.current?.(
-                data.stdout,
-                data.err,
-                data.errorLine,
-                data.err.length === 0 ? data.levelFreezed : null
-              );
+              try {
+                v.parse(LuaExecResultSchema(), data);
+              } catch (e) {
+                console.error(`Invalid message from worker`, data, e);
+                return;
+              }
+              workerResolver.current?.(data);
               workerResolver.current = null;
             }
           }
@@ -152,23 +157,36 @@ export function useLuaExecutor(): LuaExecutor {
         worker.current.terminate();
         worker.current = null;
       }
-      workerResolver.current?.([], ["terminated"], null, null);
+      workerResolver.current?.({
+        stdout: [],
+        // e.messageが空の場合がある
+        err: ["Terminated"],
+        errorLine: null,
+        levelFreezed: null,
+        rawReturnValue: null,
+        step: null,
+      });
       workerResolver.current = null;
     }
   }, []);
   const exec = useCallback(
-    (code: string, levelIndex: number) => {
+    (code: string, levelIndex: number, options: LuaExecOptions) => {
       abortExec();
       initWorker();
       setRunning(true);
-      const p = new Promise<LevelFreeze | null>((resolve) => {
-        workerResolver.current = (stdout, err, errLine, freeze) => {
+      const p = new Promise<LuaExecResult>((resolve) => {
+        workerResolver.current = (data) => {
           setRunning(false);
-          setResult({ stdout, err, errLine, levelIndex });
-          resolve(freeze);
+          setResult({
+            stdout: data.stdout,
+            err: data.err,
+            errLine: data.errorLine,
+            levelIndex,
+          });
+          resolve(data);
         };
       });
-      worker.current!.postMessage({ code } satisfies WorkerInput);
+      worker.current!.postMessage({ code, options } satisfies WorkerInput);
       return p;
     },
     [abortExec, initWorker]

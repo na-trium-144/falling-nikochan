@@ -1,3 +1,16 @@
+## ver. 18.19 - 2026/11/28 [#1487](https://github.com/na-trium-144/falling-nikochan/pull/1487)
+
+- lua実行を常に別オリジン扱いのworkerで行う
+
+## ver. 18.18 - 2026/11/28 [#1483](https://github.com/na-trium-144/falling-nikochan/pull/1483)
+
+- edit ページの cid クエリ検証
+- /:lang/main/... のオープンリダイレクト対策
+- /api/hashPasswd への rate limit 追加
+- cron/twitter.ts の Discord Markdown リンクエスケープ
+- cron/twitter.ts の長いタイトル切り詰め処理の高速化 (O(N²) 解消)
+- stepSimplifyの計算量削減
+
 ## ver. 18.17 - 2026/11/21
 
 - ?fes=... パラメータを含むURLでトップページにアクセスした場合、プレイ記録にそれを含めて送信する

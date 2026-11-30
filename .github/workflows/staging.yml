@@ -28,7 +28,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # @v6
         with:
           fetch-depth: 0
           # workflow_dispatch の場合は指定コミット、それ以外はPRのHEAD
@@ -53,12 +53,12 @@ jobs:
       (github.event_name == 'push' || needs.sync-staging.result == 'success')
     steps:
       - name: Checkout staging branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # @v6
         with:
           ref: staging # 更新されたstagingブランチを取得
 
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # @v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # @v6
         with:
           node-version: 24.x
           cache: "pnpm"
@@ -80,8 +80,7 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_TUNNEL: ${{ secrets.SENTRY_TUNNEL }}
         run: pnpm dlx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-      - name: Upload .vercel/output
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # @v7
         with:
           name: vercel-output
           path: .vercel/output
@@ -97,11 +96,11 @@ jobs:
       (github.event_name == 'push' || needs.sync-staging.result == 'success')
     steps:
       - name: Checkout staging branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # @v6
         with:
           ref: staging
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # @v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # @v6
         with:
           node-version: 24.x
           cache: "pnpm"
@@ -110,11 +109,9 @@ jobs:
       - run: pnpm run t
       - name: Pull Vercel Environment Information
         run: pnpm dlx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-      - name: Download .vercel/output
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # @v8
         with:
           name: vercel-output
           path: .vercel/output
-          include-hidden-files: true
       - name: Deploy Project Artifacts to Vercel
         run: pnpm dlx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }} --archive=tgz
