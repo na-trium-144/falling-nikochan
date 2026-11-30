@@ -344,6 +344,8 @@ export default function EmbeddedPlay() {
       const abortSignal = abortController.signal;
       initAbortController.current = abortController;
 
+      const previousYtId = ytId;
+
       setBrief(null);
       setChartSeq(null);
       ytOnReset();
@@ -359,6 +361,10 @@ export default function EmbeddedPlay() {
             const brief = v.parse(ChartBriefSchema(), await res.json());
             setBrief(brief);
             setYtId(brief.ytId);
+            if (previousYtId === brief.ytId && ytPlayer.current) {
+              // 同一idの場合、state更新と再レンダリングのタイミングによってはyoutubeがdestroyされずreadyイベントも発生しないこともあるので、
+              ytOnReady();
+            }
           }
         })
         .catch((e) => {
@@ -384,7 +390,7 @@ export default function EmbeddedPlay() {
           }
         });
     },
-    [ytOnReset]
+    [ytOnReset, ytId, ytOnReady]
   );
 
   // When chart data + YouTube are both ready, send onReady to Host
