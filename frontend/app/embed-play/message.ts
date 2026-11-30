@@ -13,13 +13,13 @@ export interface NikochanEmbedCommands {
   /**
    * Start the game if not started.
    *
-   * {@link NikochanEmbedEvents.onStart} will be sent when it actually started.
+   * {@link NikochanEmbedEvents.onStart} will be sent when youtube playback actually started.
    */
   start(): void;
   /**
    * Stop the game.
    *
-   * {@link NikochanEmbedEvents.onStop} will be sent when it actually stopped.
+   * {@link NikochanEmbedEvents.onStop} will be sent immidiately, before the youtube playback stops.
    */
   stop(): void;
   setVolume(volume: number): void;

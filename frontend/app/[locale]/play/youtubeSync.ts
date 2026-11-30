@@ -176,6 +176,13 @@ export function useYouTubeSync(
     }
   }, [chartPlaying, getCurrentTimeSec, ytEndSec, ytPlayer]);
 
+  const onReset = useCallback(() => {
+    console.log("reset");
+    setYtReady(false);
+    setYtError(null);
+    setPlayState(null);
+    setEndSecPassed(false);
+  }, []);
   const onReady = useCallback(() => {
     console.log("ready ->", ytPlayer.current?.getPlayerState?.());
     setYtReady(true);
@@ -235,6 +242,7 @@ export function useYouTubeSync(
     start,
     stop,
     finish,
+    onReset,
     ytReady,
     ytError,
     endSecPassed,

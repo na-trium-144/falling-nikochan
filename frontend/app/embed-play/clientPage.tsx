@@ -109,6 +109,7 @@ export default function EmbeddedPlay() {
     ytReady,
     // ytError,
     endSecPassed,
+    onReset: ytOnReset,
     onStart: ytOnStart,
     onStop: ytOnStop,
     onReady: ytOnReady,
@@ -308,18 +309,21 @@ export default function EmbeddedPlay() {
   }, [getCurrentTimeSec]);
 
   // Animation loop: send time updates to Flutter
+  const chartEndedAt = useRef<number | null>(null);
+  const finishSent = useRef<boolean>(false);
   useEffect(() => {
-    let chartEndedAt: number | null = null;
     const loop = () => {
       animFrameRef.current = requestAnimationFrame(loop);
       if (!chartPlaying) {
-        chartEndedAt = null;
+        chartEndedAt.current = null;
+        finishSent.current = false;
         return;
       }
 
       const now = getCurrentTimeSec();
       if (now === undefined) {
-        chartEndedAt = null;
+        chartEndedAt.current = null;
+        finishSent.current = false;
         return;
       }
 
@@ -335,12 +339,17 @@ export default function EmbeddedPlay() {
         notifyHost("onTimeUpdate", now);
       }
 
-      if (checkChartEnd() && endSecPassed && chartEndedAt === null) {
-        chartEndedAt = now;
+      if (checkChartEnd() && endSecPassed && chartEndedAt.current === null) {
+        chartEndedAt.current = now;
       }
-      if (chartEndedAt !== null && now - chartEndedAt > 1) {
+      if (
+        chartEndedAt !== null &&
+        now - chartEndedAt.current! > 1 &&
+        !finishSent.current
+      ) {
         ytFinish();
         handleFinish();
+        finishSent.current = true;
       }
     };
     animFrameRef.current = requestAnimationFrame(loop);
@@ -358,54 +367,61 @@ export default function EmbeddedPlay() {
 
   // Initialize chart data via method call
   const initAbortController = useRef<AbortController | null>(null);
-  const initChart = useCallback((cidParam: string, lvParam: number) => {
-    if (!cidParam) {
-      notifyHost("onError", "Missing cid parameter");
-      return;
-    }
-    if (initAbortController.current) {
-      initAbortController.current.abort();
-    }
+  const initChart = useCallback(
+    (cidParam: string, lvParam: number) => {
+      if (!cidParam) {
+        notifyHost("onError", "Missing cid parameter");
+        return;
+      }
+      if (initAbortController.current) {
+        initAbortController.current.abort();
+      }
 
-    const abortController = new AbortController();
-    const abortSignal = abortController.signal;
-    initAbortController.current = abortController;
+      const abortController = new AbortController();
+      const abortSignal = abortController.signal;
+      initAbortController.current = abortController;
 
-    // TODO: playページと同様にETag不一致をエラーにする?
-    // その場合、embed-play 内で一致をチェックするだけでは意味がなく、呼び出し元からETagを渡すようにするべき?
-    fetchBackend()
-      .get(`/api/brief/${cidParam}`)
-      .notFound(markAsExpected)
-      .res(async (res) => {
-        if (!abortSignal.aborted) {
-          const brief = v.parse(ChartBriefSchema(), await res.json());
-          setBrief(brief);
-          setYtId(brief.ytId);
-        }
-      })
-      .catch((e) => {
-        if (!abortSignal.aborted) {
-          e = captureAndWrap(e, { cid: cidParam });
-          notifyHost("onError", String(e));
-        }
-      });
-    fetchBackend()
-      .url(`/api/seqFile/${cidParam}/${lvParam}`)
-      // .headers({ "X-If-Match": `"${session.brief.etag}"` })
-      .get()
-      .notFound(markAsExpected)
-      .arrayBuffer((buf) => {
-        if (!abortSignal.aborted) {
-          setChartSeq(msgpack.decode(buf) as ChartSeqData);
-        }
-      })
-      .catch((err) => {
-        if (!abortSignal.aborted) {
-          err = captureAndWrap(err, { cid: cidParam });
-          notifyHost("onError", String(err));
-        }
-      });
-  }, []);
+      setBrief(null);
+      setChartSeq(null);
+      ytOnReset();
+
+      // TODO: playページと同様にETag不一致をエラーにする?
+      // その場合、embed-play 内で一致をチェックするだけでは意味がなく、呼び出し元からETagを渡すようにするべき?
+      fetchBackend()
+        .get(`/api/brief/${cidParam}`)
+        .notFound(markAsExpected)
+        .res(async (res) => {
+          if (!abortSignal.aborted) {
+            const brief = v.parse(ChartBriefSchema(), await res.json());
+            setBrief(brief);
+            setYtId(brief.ytId);
+          }
+        })
+        .catch((e) => {
+          if (!abortSignal.aborted) {
+            e = captureAndWrap(e, { cid: cidParam });
+            notifyHost("onError", String(e));
+          }
+        });
+      fetchBackend()
+        .url(`/api/seqFile/${cidParam}/${lvParam}`)
+        // .headers({ "X-If-Match": `"${session.brief.etag}"` })
+        .get()
+        .notFound(markAsExpected)
+        .arrayBuffer((buf) => {
+          if (!abortSignal.aborted) {
+            setChartSeq(msgpack.decode(buf) as ChartSeqData);
+          }
+        })
+        .catch((err) => {
+          if (!abortSignal.aborted) {
+            err = captureAndWrap(err, { cid: cidParam });
+            notifyHost("onError", String(err));
+          }
+        });
+    },
+    [ytOnReset]
+  );
 
   // When chart data + YouTube are both ready, send onReady to Host
   useEffect(() => {
@@ -440,16 +456,24 @@ export default function EmbeddedPlay() {
           parsedStyle.background ?? "transparent";
       },
       init(cid: string, lvIndex: number) {
+        if (chartPlaying) {
+          ytStop();
+          handleStop();
+        }
         initChart(
           ...v.parse(v.tuple([CidSchema(), v.number()]), [cid, lvIndex])
         );
       },
       start: () => {
-        ytStart();
+        if (!chartPlaying) {
+          ytStart();
+        }
       },
       stop: () => {
-        ytStop();
-        handleStop();
+        if (chartPlaying) {
+          ytStop();
+          handleStop();
+        }
       },
       setVolume: (volume: number) => {
         setYtVolume(v.parse(v.number(), volume));
@@ -497,7 +521,7 @@ export default function EmbeddedPlay() {
     return () => {
       window.removeEventListener("message", handleCommandMessage);
     };
-  }, [initChart, ytStart, ytStop, setYtVolume, handleStop]);
+  }, [initChart, ytStart, ytStop, setYtVolume, handleStop, chartPlaying]);
 
   return (
     <div
@@ -509,6 +533,7 @@ export default function EmbeddedPlay() {
           id={ytId}
           control={false}
           ytPlayer={ytPlayer}
+          onReset={ytOnReset}
           onReady={ytOnReady}
           onStart={() => {
             ytOnStart();
