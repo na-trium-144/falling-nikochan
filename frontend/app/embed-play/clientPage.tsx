@@ -304,8 +304,8 @@ export default function EmbeddedPlay() {
         chartEndedAt.current = now;
       }
       if (
-        chartEndedAt !== null &&
-        now - chartEndedAt.current! > 1 &&
+        chartEndedAt.current !== null &&
+        now - chartEndedAt.current > 1 &&
         !finishSent.current
       ) {
         ytFinish();
