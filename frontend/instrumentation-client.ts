@@ -41,6 +41,9 @@ Sentry.init({
     if (event.transaction && /^\/share\/\d+$/.test(event.transaction)) {
       event.transaction = "/share/:cid";
     }
+    if (location.pathname === "/embed-play") {
+      return null;
+    }
     return event;
   },
 });
