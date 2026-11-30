@@ -426,7 +426,11 @@ export default function EmbeddedPlay() {
   // When chart data + YouTube are both ready, send onReady to Host
   useEffect(() => {
     if (chartSeq && ytReady && brief) {
-      notifyHost("onReady", null);
+      notifyHost("onReady", {
+        notesTotal: judgeRef.current!.notesTotal,
+        bigTotal: judgeRef.current!.bigTotal,
+        bonusTotal: judgeRef.current!.bonusTotal,
+      });
     }
   }, [chartSeq, ytReady, brief]);
 

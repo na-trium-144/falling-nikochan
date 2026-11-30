@@ -30,7 +30,7 @@ export interface NikochanEmbedEvents {
   /**
    * Sent when chart data + YouTube are both ready
    */
-  onReady: null;
+  onReady: ReadyEvent;
   /**
    * Sent when the game started.
    */
@@ -86,6 +86,12 @@ export interface ScoreData {
   bonusTotal: number;
   chain: number;
   maxChain: number;
+}
+
+export interface ReadyEvent {
+  notesTotal: number;
+  bigTotal: number;
+  bonusTotal: number;
 }
 
 export interface JudgeEvent {
