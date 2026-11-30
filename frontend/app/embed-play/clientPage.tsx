@@ -502,12 +502,12 @@ export default function EmbeddedPlay() {
         data.action
       ) {
         const { action, args } = data;
-        if (action in embed) {
+        if (Object.hasOwn(embed, action)) {
           try {
             // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type, prefer-spread
             (embed[action as keyof NikochanEmbedCommands] as Function).apply(
               null,
-              args ?? []
+              Array.isArray(args) ? args : [args]
             );
           } catch (e) {
             console.error(e);
@@ -533,7 +533,6 @@ export default function EmbeddedPlay() {
           id={ytId}
           control={false}
           ytPlayer={ytPlayer}
-          onReset={ytOnReset}
           onReady={ytOnReady}
           onStart={() => {
             ytOnStart();
