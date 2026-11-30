@@ -1,3 +1,10 @@
+## ver. 18.21 - 2026/12/1 [#1476](https://github.com/na-trium-144/falling-nikochan/pull/1476)
+
+- /embed-play を追加
+- ドキュメントを /embed-play/docs として追加
+- play, embed-play のyoutube制御周りを useYouTubeSync() としてまとめる
+- スコア更新処理をchart/score.tsにまとめる
+
 ## ver. 18.19 - 2026/11/28 [#1487](https://github.com/na-trium-144/falling-nikochan/pull/1487)
 
 - lua実行を常に別オリジン扱いのworkerで行う
