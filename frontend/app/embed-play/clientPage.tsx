@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlexYouTube, YouTubePlayer } from "@/common/youtube.js";
 import {
   ChartSeqData,
@@ -21,51 +21,12 @@ import {
   EmbedStyle,
   JudgeEvent,
   NikochanEmbedCommands,
-  NikochanEmbedEvents,
   ScoreData,
 } from "./message";
 import * as v from "valibot";
 import { captureAndWrap, fetchBackend } from "@/common/fetch";
 import { markAsExpected } from "@/common/apiError";
-
-// Extend window for bridge
-declare global {
-  interface Window {
-    nikochanEmbed: NikochanEmbedCommands;
-    flutter_inappwebview?: {
-      callHandler(name: string, ...args: any[]): Promise<any>;
-    };
-  }
-}
-
-// Helper to send to Host (supports both native flutter_inappwebview and Web postMessage)
-function notifyHost<Handler extends keyof NikochanEmbedEvents>(
-  handlerName: Handler,
-  data: NikochanEmbedEvents[Handler]
-) {
-  // Native WebView bridge
-  if (
-    typeof window !== "undefined" &&
-    window.flutter_inappwebview?.callHandler
-  ) {
-    window.flutter_inappwebview.callHandler(handlerName, data);
-  }
-
-  // Web environment: postMessage to parent window (Host iframe)
-  if (typeof window !== "undefined") {
-    const payload = {
-      type: "nikochanEmbed",
-      handler: handlerName,
-      data: data,
-    };
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage(payload, "*");
-    }
-    window.postMessage(payload, "*");
-  }
-
-  // console.log(`[Embed Bridge] ${handlerName}:`, data);
-}
+import { notifyHost, useCommandHandler } from "./bridge";
 
 export default function EmbeddedPlay() {
   const [embedStyle, setEmbedStyle] = useState<EmbedStyle>({});
@@ -440,9 +401,8 @@ export default function EmbeddedPlay() {
   }, [chartSeq, ytReady, brief, initJudge]);
 
   // Set up the bridge on window (Host → Web control commands)
-  useEffect(() => {
-    const firstInit = !window.nikochanEmbed;
-    const embed = {
+  const embed = useMemo<NikochanEmbedCommands>(
+    () => ({
       style(style: unknown) {
         const parsedStyle = v.parse(
           v.object({
@@ -487,50 +447,10 @@ export default function EmbeddedPlay() {
       setVolume: (volume: number) => {
         setYtVolume(v.parse(v.number(), volume));
       },
-    } satisfies NikochanEmbedCommands;
-    window.nikochanEmbed = embed;
-    if (firstInit) {
-      console.log(
-        `${window.location.href} loaded. See ${window.location.origin}/embed-play/docs for usage.`
-      );
-      notifyHost("onLoaded", null);
-    }
-
-    const handleCommandMessage = ({ data }: MessageEvent) => {
-      if (typeof data === "string") {
-        try {
-          data = JSON.parse(data);
-        } catch {
-          // Ignore invalid JSON
-        }
-      }
-      if (
-        data &&
-        typeof data === "object" &&
-        data.type === "nikochanEmbed" &&
-        data.action
-      ) {
-        const { action, args } = data;
-        if (Object.hasOwn(embed, action)) {
-          try {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type, prefer-spread
-            (embed[action as keyof NikochanEmbedCommands] as Function).apply(
-              null,
-              Array.isArray(args) ? args : [args]
-            );
-          } catch (e) {
-            console.error(e);
-            notifyHost("onError", String(e));
-          }
-        }
-      }
-    };
-
-    window.addEventListener("message", handleCommandMessage);
-    return () => {
-      window.removeEventListener("message", handleCommandMessage);
-    };
-  }, [initChart, ytStart, ytStop, setYtVolume, handleStop, chartPlaying]);
+    }),
+    [initChart, ytStart, ytStop, setYtVolume, handleStop, chartPlaying]
+  );
+  useCommandHandler(embed);
 
   return (
     <div
