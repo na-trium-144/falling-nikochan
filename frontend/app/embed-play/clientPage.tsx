@@ -365,6 +365,8 @@ export default function EmbeddedPlay() {
     handleFinish,
   ]);
 
+  const readySent = useRef<boolean>(false);
+
   // Initialize chart data via method call
   const initAbortController = useRef<AbortController | null>(null);
   const initChart = useCallback(
@@ -384,6 +386,7 @@ export default function EmbeddedPlay() {
       setBrief(null);
       setChartSeq(null);
       ytOnReset();
+      readySent.current = false;
 
       // TODO: playページと同様にETag不一致をエラーにする?
       // その場合、embed-play 内で一致をチェックするだけでは意味がなく、呼び出し元からETagを渡すようにするべき?
@@ -425,14 +428,16 @@ export default function EmbeddedPlay() {
 
   // When chart data + YouTube are both ready, send onReady to Host
   useEffect(() => {
-    if (chartSeq && ytReady && brief) {
+    if (chartSeq && ytReady && brief && !readySent.current) {
+      initJudge(-Infinity);
       notifyHost("onReady", {
         notesTotal: judgeRef.current!.notesTotal,
         bigTotal: judgeRef.current!.bigTotal,
         bonusTotal: judgeRef.current!.bonusTotal,
       });
+      readySent.current = true;
     }
-  }, [chartSeq, ytReady, brief]);
+  }, [chartSeq, ytReady, brief, initJudge]);
 
   // Set up the bridge on window (Host → Web control commands)
   useEffect(() => {
