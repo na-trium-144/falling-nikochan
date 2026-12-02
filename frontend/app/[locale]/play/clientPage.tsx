@@ -109,12 +109,11 @@ export function InitPlay({ locale }: { locale: string }) {
         setChartSeq(session.level);
       } else {
         setChartSeq(
-          loadLevel(
-            session.level.freeze,
-            session.level.meta,
-            session.level.offset,
-            session.level.ver
-          )
+          loadLevel(session.level.freeze, session.level.meta, {
+            offset: session.level.offset,
+            ver: session.level.ver,
+            ...session.brief,
+          })
         );
       }
       setErrorMsg(undefined);

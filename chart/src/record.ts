@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ChartBrief, HashSchema } from "./chart.js";
+import { HashSchema } from "./chart.js";
 import { bigScoreRate, chainScoreRate } from "./gameConstant.js";
 
 // GET /api/record -> RecordGetSummary[]
@@ -81,7 +81,7 @@ export type RecordPost = v.InferOutput<ReturnType<typeof RecordPostSchema>>;
 
 export function createRecordPost(
   date: Date,
-  level: ChartBrief["levels"][number],
+  level: { hash: string },
   baseScore: number,
   chainScore: number,
   bigScore: number,

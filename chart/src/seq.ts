@@ -30,6 +30,9 @@ import { docRefs, Schema } from "./docSchema.js";
 import { resolver } from "hono-openapi";
 import { Chart17 } from "./legacy/chart17.js";
 import { BPMChangeWithLua3, NoteCommandWithLua3 } from "./legacy/chart3.js";
+import { DifficultySchema, levelTypesConst } from "./chart.js";
+import { difficulty } from "./difficulty.js";
+import { minLv } from "./apiConfig.js";
 
 export const DisplayParamSchema = () =>
   v.object({
@@ -266,6 +269,13 @@ export const ChartSeqDataSchema = () =>
     offset: OffsetSchema15(),
     ytBegin: YTBeginSchema15(),
     ytEndSec: YTEndSecSchema15(),
+    title: v.string(),
+    composer: v.string(),
+    chartCreator: v.string(),
+    ytId: v.string(),
+    name: v.string(),
+    type: v.picklist(levelTypesConst),
+    difficulty: DifficultySchema(),
   });
 export async function ChartSeqDataDoc(): Promise<Schema> {
   const schema = (await resolver(ChartSeqDataSchema()).toOpenAPISchema())
@@ -352,8 +362,14 @@ export function loadLevel(
         ytBegin?: number;
         ytEndSec?: number;
       },
-  offset: number,
-  ver: ChartSeqData["ver"]
+  chartMeta: {
+    offset: number;
+    ver: ChartSeqData["ver"];
+    title: string;
+    composer: string;
+    chartCreator: string;
+    ytId: string;
+  }
 ): ChartSeqData {
   const { bpm: bpmChanges, speed: speedChanges } = updateBpmTimeSec(
     freeze.bpmChanges,
@@ -455,7 +471,7 @@ export function loadLevel(
         du * (tBegin - tEnd) +
         (ddu * (tBegin - tEnd) * (tBegin - tEnd)) / 2;
 
-      if (ver === 6) {
+      if (chartMeta.ver === 6) {
         const vx_Legacy = (vxLegacy * ts.bpm) / 4 / 120;
         const vy_Legacy = (vyLegacy * ts.bpm) / 4 / 120;
         const ay_Legacy = (ayLegacy * ts.bpm * ts.bpm) / 4 / 120 / 120;
@@ -556,7 +572,7 @@ export function loadLevel(
       vx,
       vy,
       ay,
-      uRange: ver >= 17 ? [uRangeMin, uRangeMax] : null,
+      uRange: chartMeta.ver >= 17 ? [uRangeMin, uRangeMax] : null,
       step: c.step,
       hitX: c.hitX,
       hitVX: c.hitVX,
@@ -565,8 +581,12 @@ export function loadLevel(
     });
   }
   return {
-    ver,
-    offset,
+    offset: chartMeta.offset,
+    ver: chartMeta.ver,
+    title: chartMeta.title,
+    composer: chartMeta.composer,
+    chartCreator: chartMeta.chartCreator,
+    ytId: chartMeta.ytId,
     signature: freeze.signature.map((s) => ({
       step: s.step,
       offset: s.offset,
@@ -591,8 +611,11 @@ export function loadLevel(
         ? meta.ytEndSec
         : freeze.notes.length >= 1
           ? getTimeSec(bpmChanges, freeze.notes[freeze.notes.length - 1].step) +
-            offset
+            chartMeta.offset
           : 0,
+    name: meta.name,
+    type: meta.type as (typeof levelTypesConst)[number],
+    difficulty: difficulty({ notes: freeze.notes, bpmChanges }, meta.type),
   };
 }
 
@@ -615,6 +638,13 @@ export function loadChart(
         offset: chart.offset,
         ytBegin: 0,
         ytEndSec: 0,
+        title: chart.title,
+        composer: chart.composer,
+        chartCreator: chart.chartCreator,
+        ytId: chart.ytId,
+        name: "",
+        type: "Single",
+        difficulty: minLv,
       };
     }
     return loadLevel(
@@ -631,8 +661,14 @@ export function loadChart(
         ytBegin: 0,
         ytEndSec: 0,
       },
-      chart.offset,
-      6
+      {
+        offset: chart.offset,
+        ver: 6,
+        title: chart.title,
+        composer: chart.composer,
+        chartCreator: chart.chartCreator,
+        ytId: chart.ytId,
+      }
     );
   } else {
     const levelFreeze = chart.levelsFreeze.at(levelIndex);
@@ -647,9 +683,23 @@ export function loadChart(
         offset: chart.offset,
         ytBegin: 0,
         ytEndSec: 0,
+        title: chart.title,
+        composer: chart.composer,
+        chartCreator: chart.chartCreator,
+        ytId: chart.ytId,
+        name: "",
+        type: "Single",
+        difficulty: minLv,
       };
     }
-    return loadLevel(levelFreeze, levelMeta, chart.offset, chart.ver);
+    return loadLevel(levelFreeze, levelMeta, {
+      offset: chart.offset,
+      ver: chart.ver,
+      title: chart.title,
+      composer: chart.composer,
+      chartCreator: chart.chartCreator,
+      ytId: chart.ytId,
+    });
   }
 }
 
