@@ -11,7 +11,6 @@ import {
   levelTypes,
   RecordGetSummary,
   inputTypes,
-  emptyBrief,
   ChartSeqData,
   RecordGetSummarySchema,
   serializeResultParams,
@@ -25,7 +24,6 @@ import useGameLogic from "./gameLogic.js";
 import { InitErrorMessage, ReadyMessage, StopMessage } from "./messageBox.js";
 import StatusBox from "./statusBox.js";
 import { useResizeDetector } from "react-resize-detector";
-import { ChartBrief } from "@falling-nikochan/chart";
 import * as msgpack from "@msgpack/msgpack";
 import { CenterBox } from "@/common/box.js";
 import { addRecent } from "@/common/recent.js";
@@ -73,8 +71,7 @@ export function InitPlay({ locale }: { locale: string }) {
   const [queryOptions, setQueryOptions] = useState<QueryOptions>({});
 
   const [cid, setCid] = useState<string>();
-  const [lvIndex, setLvIndex] = useState<number>();
-  const [chartBrief, setChartBrief] = useState<ChartBrief>();
+  const [lvHash, setLvHash] = useState<string>();
   const [chartSeq, setChartSeq] = useState<ChartSeqData>();
   const [editing, setEditing] = useState<boolean>(false);
 
@@ -100,24 +97,20 @@ export function InitPlay({ locale }: { locale: string }) {
       lvIndex: session.lvIndex,
     });
     setCid(session.cid);
-    setLvIndex(session.lvIndex);
-    setChartBrief(session.brief);
     setEditing(session.editing);
 
     if (session.editing) {
-      if ("notes" in session.level) {
-        setChartSeq(session.level);
-      } else {
-        setChartSeq(
-          loadLevel(session.level.freeze, session.level.meta, {
-            offset: session.level.offset,
-            ver: session.level.ver,
-            ...session.brief,
-          })
-        );
-      }
+      setChartSeq(
+        loadLevel(session.level.freeze, session.level.meta, {
+          offset: session.level.offset,
+          ver: session.level.ver,
+          ...session.brief,
+        })
+      );
+      setLvHash(session.brief.levels.at(session.lvIndex)?.hash);
       setErrorMsg(undefined);
     } else {
+      setLvHash(session.lvHash);
       /*
       briefデータのetagをX-If-Matchで送り、データに変更があった場合412が返るので、ユーザーにやり直させる
 
@@ -127,7 +120,7 @@ export function InitPlay({ locale }: { locale: string }) {
       */
       fetchBackend()
         .url(`/api/seqFile/${session.cid}/${session.lvIndex}`)
-        .headers({ "X-If-Match": `"${session.brief.etag}"` })
+        .headers({ "X-If-Match": `"${session.etag}"` })
         .get()
         .badRequest(markAsExpected)
         .notFound(markAsExpected)
@@ -156,8 +149,7 @@ export function InitPlay({ locale }: { locale: string }) {
     <Play
       apiErrorMsg={errorMsg}
       cid={cid}
-      lvIndex={lvIndex || 0}
-      chartBrief={chartBrief}
+      lvHash={lvHash}
       chartSeq={chartSeq}
       editing={editing}
       queryOptions={queryOptions}
@@ -169,23 +161,14 @@ export function InitPlay({ locale }: { locale: string }) {
 interface Props {
   apiErrorMsg?: string | Error;
   cid?: string;
-  lvIndex: number;
-  chartBrief?: ChartBrief;
+  lvHash?: string;
   chartSeq?: ChartSeqData;
   editing: boolean;
   queryOptions: QueryOptions;
   locale: string;
 }
 function Play(props: Props) {
-  const {
-    apiErrorMsg,
-    cid,
-    lvIndex,
-    chartBrief,
-    chartSeq,
-    editing,
-    queryOptions,
-  } = props;
+  const { apiErrorMsg, cid, lvHash, chartSeq, editing, queryOptions } = props;
   const te = useTranslations("error");
   const t = useTranslations("play");
 
@@ -202,8 +185,7 @@ function Play(props: Props) {
     );
   }, []);
 
-  const lvType: string =
-    (lvIndex !== undefined && chartBrief?.levels[lvIndex]?.type) || "";
+  const lvType: string = chartSeq?.type || "";
   const musicAreaOk = initAnim && levelTypes.includes(lvType);
   const [cloudsOk, setCloudsOk] = useState<boolean>(false);
   useEffect(() => {
@@ -339,11 +321,10 @@ function Play(props: Props) {
   const [oldBestScoreCounts, setOldBestScoreCounts] = useState<number[] | null>(
     null
   );
-  const bestScoreAvailable =
-    cid && lvIndex !== undefined && chartBrief?.levels[lvIndex];
+  const bestScoreAvailable = cid && chartSeq;
   const reloadBestScore = useCallback(() => {
-    if (cid && lvIndex !== undefined && chartBrief?.levels[lvIndex]) {
-      const data = getBestScore(cid, chartBrief.levels[lvIndex]);
+    if (cid && chartSeq && lvHash) {
+      const data = getBestScore(cid, { ...chartSeq, hash: lvHash });
       if (data) {
         setBestScoreState(
           (data.resultParams.baseScore100 +
@@ -360,7 +341,7 @@ function Play(props: Props) {
         setBestScoreCounts(null);
       }
     }
-  }, [cid, lvIndex, chartBrief]);
+  }, [cid, chartSeq, lvHash]);
   const initOldBestScore = useCallback(() => {
     setOldBestScoreState(bestScoreState);
     setOldBestScoreCounts(bestScoreCounts);
@@ -589,15 +570,15 @@ function Play(props: Props) {
       !auto &&
       userBegin === null &&
       minActualPlaybackRate === 1 &&
-      lvIndex !== undefined &&
-      chartBrief?.levels.at(lvIndex)
+      chartSeq &&
+      lvHash
     ) {
       fetchBackend()
         .get(`/api/record/${cid}`)
         .json((record) =>
           v
             .parse(v.array(RecordGetSummarySchema()), record)
-            .find((r) => r.lvHash === chartBrief!.levels[lvIndex]?.hash)
+            .find((r) => r.lvHash === lvHash)
         )
         .catch((e: unknown) => captureAndWrap(e, { cid }))
         .then((record) => setRecord(record));
@@ -610,16 +591,12 @@ function Play(props: Props) {
       )
     );
 
-    if (cid && chartBrief?.levels.at(lvIndex)) {
+    if (cid && chartSeq && lvHash) {
       if (oldUserBegin === null && minActualPlaybackRate === 1) {
         // こっちはautoは含む
         let factor: number | null = null;
         try {
-          factor = updateRecordFactor(
-            cid,
-            chartBrief.levels[lvIndex].hash,
-            auto
-          );
+          factor = updateRecordFactor(cid, lvHash, auto);
         } catch (e) {
           console.error(e);
           // ignore errors from updateRecordFactor
@@ -631,7 +608,7 @@ function Play(props: Props) {
         ) {
           const record = createRecordPost(
             newResultDate,
-            chartBrief.levels.at(lvIndex)!,
+            lvHash,
             baseScore,
             chainScore,
             bigScore,
@@ -653,7 +630,7 @@ function Play(props: Props) {
         // こっちはplaybackRate変更を含む
         const resultSerialized = serializeResultParams(
           newResultDate,
-          chartBrief.levels.at(lvIndex)!,
+          chartSeq,
           baseScore,
           chainScore,
           bigScore,
@@ -670,15 +647,10 @@ function Play(props: Props) {
           // cid &&
           // !auto &&
           // userBegin === null &&
-          // chartBrief?.levels.at(lvIndex) &&
+          // chartSeq &&
           minActualPlaybackRate === 1
         ) {
-          setBestScore(
-            cid,
-            chartBrief.levels[lvIndex].hash,
-            resultSerialized,
-            undefined
-          );
+          setBestScore(cid, lvHash, resultSerialized, undefined);
           reloadBestScore();
         }
         if (
@@ -697,15 +669,10 @@ function Play(props: Props) {
                 // cid &&
                 // !auto &&
                 // userBegin === null &&
-                // chartBrief?.levels.at(lvIndex) &&
+                // chartSeq &&
                 minActualPlaybackRate === 1
               ) {
-                setBestScore(
-                  cid,
-                  chartBrief.levels[lvIndex].hash,
-                  resultSerialized,
-                  sign
-                );
+                setBestScore(cid, lvHash, resultSerialized, sign);
                 // reloadBestScore();
               }
             },
@@ -723,13 +690,13 @@ function Play(props: Props) {
     bigCount,
     bigScore,
     chainScore,
-    chartBrief,
+    chartSeq,
+    lvHash,
     cid,
     editing,
     fesParam,
     hitType,
     judgeCount,
-    lvIndex,
     minActualPlaybackRate,
     oldUserBegin,
     reloadBestScore,
@@ -867,21 +834,13 @@ function Play(props: Props) {
         setErrorMsg(resultSessionPrivateKey);
       } else if (ytError !== null) {
         setErrorMsg(te("ytError", { code: ytError }));
-      } else if (chartBrief && !chartBrief.ytId) {
+      } else if (chartSeq && !chartSeq.ytId) {
         setErrorMsg(te("noYtId"));
       } else if (chartSeq && chartSeq.notes.length === 0) {
         setErrorMsg(te("seqEmpty"));
       }
     }
-  }, [
-    apiErrorMsg,
-    resultSessionPrivateKey,
-    ytError,
-    chartBrief,
-    chartSeq,
-    errorMsg,
-    te,
-  ]);
+  }, [apiErrorMsg, resultSessionPrivateKey, ytError, chartSeq, errorMsg, te]);
 
   useEffect(() => {
     if (chartPlaying && chartEnd && endSecPassed) {
@@ -1024,11 +983,10 @@ function Play(props: Props) {
             ytBeginSec={ytBegin}
             offset={(chartSeq?.offset || 0) + offsetPlusLatency}
             lvType={lvType}
-            lvIndex={lvIndex}
             isMobile={isMobile}
             isTouch={isTouch}
             ytPlayer={ytPlayer}
-            chartBrief={chartBrief}
+            chartSeq={chartSeq}
             onReady={ytOnReady}
             onStart={() => {
               ytOnStart();
@@ -1295,7 +1253,7 @@ function Play(props: Props) {
               hidden={showReady}
               auto={wasAutoPlay}
               lang={props.locale}
-              brief={chartBrief || emptyBrief()}
+              brief={chartSeq || { title: "", composer: "" }}
               reset={reset}
               exit={exit}
               isTouch={isTouch}
@@ -1310,8 +1268,7 @@ function Play(props: Props) {
                 !wasAutoPlay &&
                 oldUserBegin === null &&
                 minActualPlaybackRate === 1 &&
-                lvIndex !== undefined &&
-                chartBrief?.levels[lvIndex] !== undefined
+                chartSeq !== undefined
                   ? score - oldBestScoreState
                   : 0
               }

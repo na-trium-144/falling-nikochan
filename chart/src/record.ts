@@ -81,7 +81,7 @@ export type RecordPost = v.InferOutput<ReturnType<typeof RecordPostSchema>>;
 
 export function createRecordPost(
   date: Date,
-  level: { hash: string },
+  lvHash: string,
   baseScore: number,
   chainScore: number,
   bigScore: number,
@@ -97,7 +97,7 @@ export function createRecordPost(
   fes: string | undefined
 ) {
   return {
-    lvHash: level.hash,
+    lvHash,
     auto,
     score,
     baseScore,
