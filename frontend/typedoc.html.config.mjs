@@ -5,6 +5,12 @@ const config = {
   includeVersion: true,
   name: "Falling Nikochan / Embed-Play API",
   readme: "./app/embed-play/README.md",
+
+  router: "structure",
+  githubPages: false,
+  visibilityFilters: {},
+  useFirstParagraphOfCommentAsSummary: true,
+  includeHierarchySummary: false,
 };
 
 export default config;
