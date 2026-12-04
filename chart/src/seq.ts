@@ -248,35 +248,38 @@ export async function SignatureSeqDoc(): Promise<Schema> {
 }
 
 export const ChartSeqDataSchema = () =>
-  v.object({
-    ver: v.pipe(
-      v.union([
-        // 5以下はChart6までアップグレードされる
-        v.literal(6),
-        // 14以下はChart15までアップグレードされる
-        v.literal(15),
-        v.literal(16),
-        // 現行バージョン:
-        v.literal(17),
-        v.literal(18),
-      ]),
-      v.description("Chart version")
-    ),
-    notes: v.array(NoteSeqSchema()),
-    bpmChanges: v.array(BPMChangeSeqSchema()),
-    speedChanges: v.array(SpeedChangeSeqSchema()),
-    signature: v.array(SignatureSeqSchema()),
-    offset: OffsetSchema15(),
-    ytBegin: YTBeginSchema15(),
-    ytEndSec: YTEndSecSchema15(),
-    title: v.string(),
-    composer: v.string(),
-    chartCreator: v.string(),
-    ytId: v.string(),
-    name: v.string(),
-    type: v.picklist(levelTypesConst),
-    difficulty: DifficultySchema(),
-  });
+  v.pipe(
+    v.object({
+      ver: v.pipe(
+        v.number(),
+        v.integer(),
+        v.minValue(6),
+        v.description(
+          "Chart version number. " +
+            "Chart data from version 5 or earlier will be upgraded to version 6, and from versions 7-14 will be upgraded to version 15 or 16. " +
+            "There are slight differences in how sequence data is generated between versions 6, 15, and the current version."
+        )
+      ),
+      notes: v.array(NoteSeqSchema()),
+      bpmChanges: v.array(BPMChangeSeqSchema()),
+      speedChanges: v.array(SpeedChangeSeqSchema()),
+      signature: v.array(SignatureSeqSchema()),
+      offset: OffsetSchema15(),
+      ytBegin: YTBeginSchema15(),
+      ytEndSec: YTEndSecSchema15(),
+      title: v.string(),
+      composer: v.string(),
+      chartCreator: v.string(),
+      ytId: v.string(),
+      name: v.string(),
+      type: v.picklist(levelTypesConst),
+      difficulty: DifficultySchema(),
+    }),
+    v.description(
+      "Chart sequence data format used for playing the chart. " +
+        "This data format is forward-compatible, and future versions will be supersets of the current format."
+    )
+  );
 export async function ChartSeqDataDoc(): Promise<Schema> {
   const schema = (await resolver(ChartSeqDataSchema()).toOpenAPISchema())
     .schema;
