@@ -27,6 +27,7 @@ import {
   InitNoteStyle,
   initNoteStyles,
   LuaExecResultSuccess,
+  Level13Freeze,
 } from "@falling-nikochan/chart";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as msgpack from "@msgpack/msgpack";
@@ -465,32 +466,36 @@ export function useChartState(props: Props) {
               throw new LocalLoadError(String(e));
             }
           }
+          const levelsFreezed: Level13Freeze[] = [];
+          for (const l of (newChartMin as Chart14Min).lua) {
+            try {
+              const { levelFreezed } = (await luaExecutorRef.current.exec(
+                l.join("\n"),
+                -1,
+                { catchError: false, needReturnValue: false }
+              )) as LuaExecResultSuccess;
+              const { bpm, speed } = updateBpmTimeSec(
+                levelFreezed.bpmChanges,
+                levelFreezed.speedChanges
+              );
+              const signature = updateBarNum(levelFreezed.signature);
+              levelsFreezed.push({
+                ...levelFreezed,
+                bpmChanges: bpm,
+                speedChanges: speed!,
+                signature,
+              });
+            } catch (e) {
+              throw new LocalLoadError(String(e));
+            }
+          }
           return {
             originalVer,
             newChart: await convertToLatest({
               ...(newChartMin as Chart14Min),
               changePasswd: null,
               published: false,
-              levelsFreeze: await Promise.all(
-                (newChartMin as Chart14Min).lua.map(async (l) => {
-                  const { levelFreezed } = (await luaExecutorRef.current.exec(
-                    l.join("\n"),
-                    -1,
-                    { catchError: false, needReturnValue: false }
-                  )) as LuaExecResultSuccess;
-                  const { bpm, speed } = updateBpmTimeSec(
-                    levelFreezed.bpmChanges,
-                    levelFreezed.speedChanges
-                  );
-                  const signature = updateBarNum(levelFreezed.signature);
-                  return {
-                    ...levelFreezed,
-                    bpmChanges: bpm,
-                    speedChanges: speed!,
-                    signature,
-                  };
-                })
-              ),
+              levelsFreeze: levelsFreezed,
             } satisfies Chart14Edit),
           };
         } else {

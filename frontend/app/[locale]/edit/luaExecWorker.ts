@@ -139,9 +139,7 @@ export interface WorkerInput {
           };
         }
       } catch (e) {
-        if (!options.catchError) {
-          throw e;
-        }
+        console.error(e);
         result.err = String(e).split("\n");
         let firstErrorLine: number | null = null;
         // tracebackをパース

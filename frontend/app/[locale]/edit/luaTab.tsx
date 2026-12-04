@@ -174,7 +174,7 @@ export function useLuaExecutor(): LuaExecutor {
       abortExec();
       initWorker();
       setRunning(true);
-      const p = new Promise<LuaExecResult>((resolve) => {
+      const p = new Promise<LuaExecResult>((resolve, reject) => {
         workerResolver.current = (data) => {
           setRunning(false);
           setResult({
@@ -183,7 +183,11 @@ export function useLuaExecutor(): LuaExecutor {
             errLine: data.errorLine,
             levelIndex,
           });
-          resolve(data);
+          if (!options.catchError && data.err.length >= 1) {
+            reject(new Error(data.err.join("\n")));
+          } else {
+            resolve(data);
+          }
         };
       });
       worker.current!.postMessage({ code, options } satisfies WorkerInput);
