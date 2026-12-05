@@ -26,7 +26,6 @@ import {
   CidSchema,
   InitNoteStyle,
   initNoteStyles,
-  LuaExecResultSuccess,
   Level13Freeze,
 } from "@falling-nikochan/chart";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -469,18 +468,18 @@ export function useChartState(props: Props) {
           const levelsFreezed: Level13Freeze[] = [];
           for (const l of (newChartMin as Chart14Min).lua) {
             try {
-              const { levelFreezed } = (await luaExecutorRef.current.exec(
+              const { levelFreezed } = await luaExecutorRef.current.exec(
                 l.join("\n"),
                 -1,
                 { catchError: false, needReturnValue: false }
-              )) as LuaExecResultSuccess;
-              const { bpm, speed } = updateBpmTimeSec(
-                levelFreezed.bpmChanges,
-                levelFreezed.speedChanges
               );
-              const signature = updateBarNum(levelFreezed.signature);
+              const { bpm, speed } = updateBpmTimeSec(
+                levelFreezed!.bpmChanges,
+                levelFreezed!.speedChanges
+              );
+              const signature = updateBarNum(levelFreezed!.signature);
               levelsFreezed.push({
-                ...levelFreezed,
+                ...levelFreezed!,
                 bpmChanges: bpm,
                 speedChanges: speed!,
                 signature,

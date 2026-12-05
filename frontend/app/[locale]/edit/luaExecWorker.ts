@@ -5,7 +5,6 @@ import {
   LevelFreezeSchema15,
   LuaExecOptions,
   LuaExecResult,
-  LuaExecResultSuccess,
 } from "@falling-nikochan/chart";
 import * as v from "valibot";
 import { LuaFactory } from "wasmoon";
@@ -127,7 +126,7 @@ export interface WorkerInput {
         }
         if (fnState) {
           result = {
-            ...(result as Omit<LuaExecResultSuccess, "levelFreezed" | "step">),
+            ...result,
             levelFreezed: v.parse(LevelFreezeSchema15(), {
               notes: parseArrayOrEmpty(fnState.notes),
               rest: parseArrayOrEmpty(fnState.rest),

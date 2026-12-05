@@ -125,7 +125,7 @@ export function useLuaExecutor(): LuaExecutor {
       thisWorker.addEventListener(
         "message",
         ({ data }: { data: LuaExecResult | "initDone" }) => {
-          if (typeof data === "string") {
+          if (data === "initDone") {
             initDoneRef.current = true;
           } else {
             if (worker.current !== thisWorker) {
@@ -133,13 +133,25 @@ export function useLuaExecutor(): LuaExecutor {
               return;
             } else {
               try {
-                v.parse(LuaExecResultSchema(), data);
+                workerResolver.current?.(v.parse(LuaExecResultSchema(), data));
+                workerResolver.current = null;
               } catch (e) {
                 console.error(`Invalid message from worker`, data, e);
-                return;
+                workerResolver.current?.({
+                  stdout: [],
+                  err: [
+                    String(e),
+                    ...(v.isValiError(e)
+                      ? [JSON.stringify(v.flatten(e.issues))]
+                      : []),
+                  ],
+                  errorLine: null,
+                  levelFreezed: null,
+                  rawReturnValue: null,
+                  step: null,
+                });
+                workerResolver.current = null;
               }
-              workerResolver.current?.(data);
-              workerResolver.current = null;
             }
           }
         }
