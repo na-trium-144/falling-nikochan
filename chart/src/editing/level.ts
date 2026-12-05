@@ -260,12 +260,15 @@ export class LevelEditing extends EventEmitter<EventType> {
 
   #seqNotes: NoteInGame[];
   #resetSeqNotes() {
-    this.#seqNotes = loadLevel(
-      this.#freeze,
-      this.#meta,
-      this.#offset(),
-      currentChartVer
-    ).notes.map((n) => ({
+    this.#seqNotes = loadLevel(this.#freeze, this.#meta, {
+      offset: this.#offset(),
+      ver: currentChartVer,
+      // notesをリセットするためだけなので、メタデータは必要ない
+      title: "",
+      composer: "",
+      chartCreator: "",
+      ytId: "",
+    }).notes.map((n) => ({
       ...n,
       done: 0,
       bigDone: false,

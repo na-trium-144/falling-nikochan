@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx/lite";
-import { ChartBrief, ChartUntil17Min } from "@falling-nikochan/chart";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import packageJson from "@/../../package.json" with { type: "json" };
@@ -19,7 +18,7 @@ import { createPortal } from "react-dom";
 
 export function useShareLink(
   cid: string | undefined,
-  brief: ChartUntil17Min | ChartBrief | undefined | null,
+  brief: { title: string; composer: string } | undefined | null,
   lang?: string,
   resultParam?: string,
   sign?: string,

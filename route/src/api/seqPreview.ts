@@ -23,7 +23,8 @@ const seqPreviewApp = new Hono<{ Bindings: Bindings }>({ strict: false }).post(
   "/",
   describeRoute({
     description:
-      "Accepts MessagePack-encoded Chart17 data and returns chart sequence data in MessagePack format for preview purposes.",
+      "Accepts MessagePack-encoded Chart17 data and returns chart sequence data in MessagePack format for preview purposes. " +
+      "This API will not store the request data to the server.",
     requestBody: {
       description: "MessagePack-encoded Chart17 data",
       required: true,

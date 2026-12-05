@@ -1,7 +1,6 @@
 import * as v from "valibot";
 import {
   ChartBriefSchema,
-  ChartSeqDataSchema,
   LevelFreezeSchema15,
   LevelMetaSchema15,
 } from "@falling-nikochan/chart";
@@ -12,24 +11,19 @@ const SessionDataSchema = () =>
       cid: v.optional(v.string()),
       lvIndex: v.number(),
       brief: ChartBriefSchema(),
-      level: v.union([
-        ChartSeqDataSchema(), // 後方互換性のために残している、いつか適当なタイミングで消す
-        v.object({
-          freeze: LevelFreezeSchema15(),
-          meta: LevelMetaSchema15(),
-          offset: v.number(),
-          ver: v.union([v.literal(18)]),
-        }),
-      ]),
+      level: v.object({
+        freeze: LevelFreezeSchema15(),
+        meta: LevelMetaSchema15(),
+        offset: v.number(),
+        ver: v.union([v.literal(18)]),
+      }),
       editing: v.literal(true),
     }),
     v.object({
       cid: v.string(),
       lvIndex: v.number(),
-      brief: v.object({
-        ...ChartBriefSchema().entries,
-        etag: v.string(),
-      }),
+      lvHash: v.string(),
+      etag: v.string(),
       editing: v.literal(false),
     }),
   ]);

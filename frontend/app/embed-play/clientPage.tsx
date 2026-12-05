@@ -8,9 +8,7 @@ import {
   JudgeOptions,
   HitCandidate,
   NoteInGame,
-  ChartBrief,
   CidSchema,
-  ChartBriefSchema,
   ScoreState,
   emptyScoreState,
   updateScoreFromJudge,
@@ -33,7 +31,6 @@ export default function EmbeddedPlay() {
 
   // Chart data
   const [chartSeq, setChartSeq] = useState<ChartSeqData | null>(null);
-  const [brief, setBrief] = useState<ChartBrief | null>(null);
   const [ytId, setYtId] = useState<string>("");
 
   const userOffset = 0;
@@ -346,7 +343,6 @@ export default function EmbeddedPlay() {
 
       const previousYtId = ytId;
 
-      setBrief(null);
       setChartSeq(null);
       ytOnReset();
       readySent.current = false;
@@ -354,33 +350,19 @@ export default function EmbeddedPlay() {
       // TODO: playページと同様にETag不一致をエラーにする?
       // その場合、embed-play 内で一致をチェックするだけでは意味がなく、呼び出し元からETagを渡すようにするべき?
       fetchBackend()
-        .get(`/api/brief/${cidParam}`)
-        .notFound(markAsExpected)
-        .res(async (res) => {
-          if (!abortSignal.aborted) {
-            const brief = v.parse(ChartBriefSchema(), await res.json());
-            setBrief(brief);
-            setYtId(brief.ytId);
-            if (previousYtId === brief.ytId && ytPlayer.current) {
-              // 同一idの場合、state更新と再レンダリングのタイミングによってはyoutubeがdestroyされずreadyイベントも発生しないこともあるので、
-              ytOnReady();
-            }
-          }
-        })
-        .catch((e) => {
-          if (!abortSignal.aborted) {
-            e = captureAndWrap(e, { cid: cidParam });
-            notifyHost("onError", String(e));
-          }
-        });
-      fetchBackend()
         .url(`/api/seqFile/${cidParam}/${lvParam}`)
         // .headers({ "X-If-Match": `"${session.brief.etag}"` })
         .get()
         .notFound(markAsExpected)
         .arrayBuffer((buf) => {
           if (!abortSignal.aborted) {
-            setChartSeq(msgpack.decode(buf) as ChartSeqData);
+            const seq = msgpack.decode(buf) as ChartSeqData;
+            setChartSeq(seq);
+            setYtId(seq.ytId);
+            if (previousYtId === seq.ytId && ytPlayer.current) {
+              // 同一idの場合、state更新と再レンダリングのタイミングによってはyoutubeがdestroyされずreadyイベントも発生しないこともあるので、
+              ytOnReady();
+            }
           }
         })
         .catch((err) => {
@@ -395,7 +377,7 @@ export default function EmbeddedPlay() {
 
   // When chart data + YouTube are both ready, send onReady to Host
   useEffect(() => {
-    if (chartSeq && ytReady && brief && !readySent.current) {
+    if (chartSeq && ytReady && !readySent.current) {
       initJudge(-Infinity);
       notifyHost("onReady", {
         notesTotal: judgeRef.current!.notesTotal,
@@ -404,7 +386,7 @@ export default function EmbeddedPlay() {
       });
       readySent.current = true;
     }
-  }, [chartSeq, ytReady, brief, initJudge]);
+  }, [chartSeq, ytReady, initJudge]);
 
   // Set up the bridge on window (Host → Web control commands)
   const embed = useMemo<NikochanEmbedCommands>(

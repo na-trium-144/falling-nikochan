@@ -179,7 +179,8 @@ export function PlayOption(props: Props) {
       {props.cid &&
         props.brief &&
         selectedLevel !== null &&
-        selectedLevel >= 0 && (
+        selectedLevel >= 0 &&
+        props.brief.levels.at(selectedLevel) && (
           <p className="mt-3 text-center ">
             <Button
               text={t("start")}
@@ -188,7 +189,8 @@ export function PlayOption(props: Props) {
                 const sessionId = initSession({
                   cid: props.cid!,
                   lvIndex: selectedLevel,
-                  brief: props.brief!,
+                  lvHash: props.brief!.levels.at(selectedLevel)!.hash,
+                  etag: props.brief!.etag,
                   editing: false as const,
                 });
                 const q = new URLSearchParams({ sid: String(sessionId) });
