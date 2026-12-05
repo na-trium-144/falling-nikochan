@@ -1,6 +1,14 @@
 import { test, describe } from "node:test";
 import { expect } from "chai";
-import { app, dummyChart, dummyChart15, dummyChart6, initDb } from "./init";
+import {
+  app,
+  db,
+  dummyChart,
+  dummyChart15,
+  dummyChart6,
+  dummyCid,
+  initDb,
+} from "./init";
 import {
   ChartSeqData,
   currentChartVer,
@@ -9,6 +17,7 @@ import {
 import msgpack from "@msgpack/msgpack";
 import {
   calcETag,
+  ChartEntryCompressed,
   getChartEntryCompressed,
 } from "@falling-nikochan/route/src/api/chart";
 import { MongoClient } from "mongodb";
@@ -141,6 +150,21 @@ describe("GET /api/seqFile/:cid/:lvIndex", () => {
     expect(res.status).to.equal(404);
     const body = await res.json();
     expect(body).to.deep.equal({ message: "levelNotFound" });
+  });
+  test("should return 423 for unlisted level", async () => {
+    await initDb();
+    await db.collection<ChartEntryCompressed>("chart").updateOne(
+      { cid: dummyCid },
+      {
+        $set: {
+          "levelBrief.0.unlisted": true,
+        },
+      }
+    );
+    const res = await app.request("/api/seqFile/100000/0");
+    expect(res.status).to.equal(423);
+    const body = await res.json();
+    expect(body).to.deep.equal({ message: "unlistedLevel" });
   });
   test("should return 400 for invalid cid", async () => {
     await initDb();
