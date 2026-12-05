@@ -9,35 +9,19 @@ export const eventTypes = [
 ] as const;
 export type EventType = (typeof eventTypes)[number];
 
-export const LuaExecResultSuccessSchema = () =>
-  v.object({
-    stdout: v.array(v.string()),
-    err: v.array(v.string()),
-    errorLine: v.null(),
-    levelFreezed: LevelFreezeSchema(),
-    rawReturnValue: v.unknown(),
-    step: StepSchema(),
-  });
-export const LuaExecResultErrorSchema = () =>
+export const LuaExecResultSchema = () =>
   v.object({
     stdout: v.array(v.string()),
     err: v.array(v.string()),
     errorLine: v.nullable(v.number()),
-    levelFreezed: v.null(),
+    levelFreezed: v.nullable(LevelFreezeSchema()),
     rawReturnValue: v.unknown(),
-    step: v.null(),
+    step: v.nullable(StepSchema()),
   });
-export type LuaExecResultSuccess = v.InferOutput<
-  ReturnType<typeof LuaExecResultSuccessSchema>
->;
-export type LuaExecResultError = v.InferOutput<
-  ReturnType<typeof LuaExecResultErrorSchema>
->;
-export const LuaExecResultSchema = () =>
-  v.union([LuaExecResultSuccessSchema(), LuaExecResultErrorSchema()]);
 export type LuaExecResult = v.InferOutput<
   ReturnType<typeof LuaExecResultSchema>
 >;
+
 export interface LuaExecOptions {
   catchError?: boolean;
   needReturnValue?: boolean;

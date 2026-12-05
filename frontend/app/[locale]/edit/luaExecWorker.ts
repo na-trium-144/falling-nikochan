@@ -5,7 +5,6 @@ import {
   LevelFreezeSchema15,
   LuaExecOptions,
   LuaExecResult,
-  LuaExecResultSuccess,
 } from "@falling-nikochan/chart";
 import * as v from "valibot";
 import { LuaFactory } from "wasmoon";
@@ -127,7 +126,7 @@ export interface WorkerInput {
         }
         if (fnState) {
           result = {
-            ...(result as Omit<LuaExecResultSuccess, "levelFreezed" | "step">),
+            ...result,
             levelFreezed: v.parse(LevelFreezeSchema15(), {
               notes: parseArrayOrEmpty(fnState.notes),
               rest: parseArrayOrEmpty(fnState.rest),
@@ -139,9 +138,7 @@ export interface WorkerInput {
           };
         }
       } catch (e) {
-        if (!options.catchError) {
-          throw e;
-        }
+        console.error(e);
         result.err = String(e).split("\n");
         let firstErrorLine: number | null = null;
         // tracebackをパース

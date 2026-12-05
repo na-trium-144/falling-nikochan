@@ -95,7 +95,7 @@ copyFileSync("public/resultBuildKey.json", "out/resultBuildKey.json");
 
 if (existsSync("public/embed-play/docs/index.html")) {
   // URL末尾の / が無い時typedocの相対リンクが壊れるので雑にパッチする
-  const embedDocsIndex = readFileSync(
+  let embedDocsIndex = readFileSync(
     "public/embed-play/docs/index.html",
     "utf-8"
   )
@@ -107,5 +107,13 @@ if (existsSync("public/embed-play/docs/index.html")) {
       /data-base="(?!\/embed-play\/docs\/)/g,
       'data-base="/embed-play/docs/'
     );
+  const alternateLink =
+    '<link rel="alternate" type="text/markdown" href="/embed-play/docs/docs.md">';
+  if (!embedDocsIndex.includes(alternateLink)) {
+    embedDocsIndex = embedDocsIndex.replace(
+      "</head>",
+      `${alternateLink}</head>`
+    );
+  }
   writeFileSync("public/embed-play/docs/index.html", embedDocsIndex, "utf-8");
 }

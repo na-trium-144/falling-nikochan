@@ -7,7 +7,7 @@ Input (touch/keyboard) is handled but nothing will be displayed in the page.
 
 URL: https://nikochan.utcode.net/embed-play
 
-API documentation: https://nikochan.utcode.net/embed-play/docs
+API documentation: https://nikochan.utcode.net/embed-play/docs (HTML) or https://nikochan.utcode.net/embed-play/docs/docs.md (Single-page markdown)
 
 ## Host → Web
 
