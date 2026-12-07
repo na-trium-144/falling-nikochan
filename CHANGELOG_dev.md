@@ -1,8 +1,12 @@
-## ver. 18.23 - 2026/12/07 [#1509](https://github.com/na-trium-144/falling-nikochan/pull/1509)
+## ver. 19.0 - 2026/12/07 [#1514](https://github.com/na-trium-144/falling-nikochan/pull/1514)
 
-- ChartSeqDataに、title, composer, chartCreator, ytId, name, type, difficulty の情報を追加
-- playページとembed-playページがbriefデータなしでChartSeqDataだけから動くようにする
-- Chart17のluaフィールドをoptionalにする
+- ChartSeqDataに、title, composer, chartCreator, ytId, name, type, difficulty の情報を追加 [#1509](https://github.com/na-trium-144/falling-nikochan/pull/1509)
+    - playページとembed-playページがbriefデータなしでChartSeqDataだけから動くようにする
+    - Chart17のluaフィールドをoptionalにする
+- seqFileはメジャーバージョンでキャッシュされるため、バージョンを19に上げる
+- バックエンドの最低対応バージョンをcurrent-1固定ではなく変更できるようにし、17以上対応にする
+- 非公開のレベルの内容を取得できないようにする
+- deleteで論理削除ではなく実際にデータを消す
 
 ## ver. 18.21 - 2026/12/01 [#1476](https://github.com/na-trium-144/falling-nikochan/pull/1476)
 
