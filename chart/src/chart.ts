@@ -143,7 +143,12 @@ export const ChartBriefSchema = () =>
     composer: v.string(),
     chartCreator: v.string(),
     updatedAt: v.pipe(v.number(), v.description("value from Date.getTime()")),
-    published: v.boolean(),
+    published: v.pipe(
+      v.boolean(),
+      v.description(
+        "Whether this chart will be listed in search API. The chart is still accessible by cid even if published:false."
+      )
+    ),
     locale: v.pipe(
       v.string(),
       v.description(
@@ -166,7 +171,15 @@ export const ChartBriefSchema = () =>
           v.description("The length of chart in seconds")
         ),
         // どこかのタイミングでmigrationをミスったか、unlisted:nullのデータがDBに存在している
-        unlisted: v.nullable(v.boolean()),
+        unlisted: v.pipe(
+          v.nullable(v.boolean()),
+          v.description(
+            "The level with unlisted:true is completely hidden to the user, " +
+              "and the content is not publicly accessible (/api/seqFile returns 423), " +
+              "unlike `published` parameter. " +
+              "unlisted:null is same as false (default)."
+          )
+        ),
       })
     ),
   });
