@@ -1,4 +1,10 @@
-## ver. 18.21 - 2026/12/1 [#1476](https://github.com/na-trium-144/falling-nikochan/pull/1476)
+## ver. 18.23 - 2026/12/07 [#1509](https://github.com/na-trium-144/falling-nikochan/pull/1509)
+
+- ChartSeqDataに、title, composer, chartCreator, ytId, name, type, difficulty の情報を追加
+- playページとembed-playページがbriefデータなしでChartSeqDataだけから動くようにする
+- Chart17のluaフィールドをoptionalにする
+
+## ver. 18.21 - 2026/12/01 [#1476](https://github.com/na-trium-144/falling-nikochan/pull/1476)
 
 - /embed-play を追加
 - ドキュメントを /embed-play/docs として追加
