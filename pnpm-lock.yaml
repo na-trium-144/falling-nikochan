@@ -209,8 +209,8 @@ catalogs:
       specifier: 1.5.0
       version: 1.5.0
     isbot:
-      specifier: ~5.2.3
-      version: 5.2.3
+      specifier: ~5.2.5
+      version: 5.2.5
     mongodb:
       specifier: 7.9.0
       version: 7.9.0
@@ -494,7 +494,7 @@ importers:
         version: 1.1.0
       isbot:
         specifier: 'catalog:'
-        version: 5.2.3
+        version: 5.2.5
       keyboard-css:
         specifier: 1.2.4
         version: 1.2.4
@@ -660,7 +660,7 @@ importers:
         version: 1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.5.0)(zod@4.6.7)
       isbot:
         specifier: 'catalog:'
-        version: 5.2.3
+        version: 5.2.5
       moji:
         specifier: 0.5.1
         version: 0.5.1
@@ -2289,6 +2289,7 @@ packages:
   '@sentry/cli@2.58.5':
     resolution: {integrity: sha512-tavJ7yGUZV+z3Ct2/ZB6mg339i08sAk6HDkgqmSRuQEu2iLS5sl9HIvuXfM6xjv8fwlgFOSy++WNABNAcGHUbg==}
     engines: {node: '>= 10'}
+    deprecated: Use the sentry package instead.
     hasBin: true
 
   '@sentry/cloudflare@10.73.0':
@@ -4148,8 +4149,8 @@ packages:
   isarray@2.0.5:
     resolution: {integrity: sha512-xHjhDr3cNBK0BzdUJSPXZntQUx/mwMS5Rw4A7lPJ90XGAO6ISP/ePDNuo0vhqOZU+UD5JoodwCAAoZQd3FeAKw==}
 
-  isbot@5.2.3:
-    resolution: {integrity: sha512-e8gGz3VzAuImtTMnB5PqNRRWGAswObTc+X+X5a8PttKT78VSSFec98w9ZwUoy6jJdlvJkVdLiN+WMgA8TewoZg==}
+  isbot@5.2.5:
+    resolution: {integrity: sha512-gspMa/NLiRYqjwiqbvtnUdqNTkeERrELY3L8ZmVmpqiX0k28zyu9mrMYNNQACbhUhIVaD4kVlTmoCIb0/9FUFA==}
     engines: {node: '>=18'}
 
   isexe@2.0.0:
@@ -4849,6 +4850,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -9239,7 +9241,7 @@ snapshots:
 
   isarray@2.0.5: {}
 
-  isbot@5.2.3: {}
+  isbot@5.2.5: {}
 
   isexe@2.0.0: {}
 
