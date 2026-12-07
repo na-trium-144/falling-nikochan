@@ -29,7 +29,7 @@ catalog:
   dotenv: ^18.0.10
   fn-commands: 1.1.0
   hono: 4.13.18
-  hono-openapi: 1.5.0
+  hono-openapi: 1.6.0
   isbot: ~5.2.3
   mongodb: 7.9.0
   next-intl: 4.15.1
