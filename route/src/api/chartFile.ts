@@ -242,7 +242,7 @@ const chartFileApp = async (config: {
       "/:cid",
       describeRoute({
         description:
-          "Soft delete a chart. The chart will be marked as deleted and won't appear in searches or latest/popular lists. Requires a password (either p/ph query or Authorization header).",
+          "Delete a chart. The chart data will be deleted and won't appear in searches or latest/popular lists. Requires a password (either p/ph query or Authorization header).",
         parameters: [passwdHeaderDoc, ifMatchHeaderDoc],
         responses: {
           204: {
@@ -308,8 +308,19 @@ const chartFileApp = async (config: {
           { cid },
           {
             $set: {
-              // levelsCompressed: null,
+              levelsCompressed: null,
               deleted: true,
+              published: false,
+              offset: 0,
+              ytId: "",
+              title: "",
+              composer: "",
+              chartCreator: "",
+              normalizedText: "",
+              pServerHash: null,
+              pRandomSalt: null,
+              ip: [],
+              levelBrief: [],
             },
           }
         );
