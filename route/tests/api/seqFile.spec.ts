@@ -67,8 +67,8 @@ describe("GET /api/seqFile/:cid/:lvIndex", () => {
     expect(res.status).to.equal(412);
     expect(await res.json()).to.deep.equal({ message: "etagMismatch" });
   });
-  currentChartVer satisfies 18; // edit tests below when chart version is bumped
-  for (const ver of [17]) {
+  currentChartVer satisfies 19; // edit tests below when chart version is bumped
+  for (const ver of [18, 17]) {
     test(
       "should upgrade to latest Chart if chart version is " + ver,
       async () => {

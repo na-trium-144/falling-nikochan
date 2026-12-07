@@ -8,6 +8,7 @@ import {
   dummyChart15,
   dummyChart16,
   dummyChart17,
+  dummyChart18,
   dummyChart4,
   dummyCid,
   dummyDate,
@@ -19,6 +20,7 @@ import {
   fileMaxSize,
   hash,
   hashLevel,
+  supportedChartVer,
 } from "@falling-nikochan/chart";
 import * as msgpack from "@msgpack/msgpack";
 import { ChartEntryCompressed } from "@falling-nikochan/route/src/api/chart";
@@ -216,9 +218,10 @@ describe("PUT /api/chartFile/:cid", () => {
     const body = await res.json();
     expect(body).to.deep.equal({ message: "tooManyEvent" });
   });
-  describe("should return 409 for chart version older than 17", () => {
-    currentChartVer satisfies 18; // edit this test when chart version is bumped
+  describe(`should return 409 for chart version older than ${supportedChartVer}`, () => {
+    currentChartVer satisfies 19; // edit this test when chart version is bumped
     for (const chart of [
+      // dummyChart17(),
       dummyChart16(),
       dummyChart15(),
       dummyChart14(),
@@ -247,21 +250,25 @@ describe("PUT /api/chartFile/:cid", () => {
       });
     }
   });
-  test("should update chart for chart version 17", async () => {
-    currentChartVer satisfies 18; // edit this test when chart version is bumped
-    await initDb();
-    const res = await requestChartFile("/api/chartFile/100000", {
-      method: "PUT",
-      headers: { "Content-Type": "application/vnd.msgpack" },
-      body: msgpack.encode({ ...dummyChart17(), title: "updated" }),
-    });
-    expect(res.status).to.equal(204);
+  describe(`should update chart for chart version ${supportedChartVer} or later`, () => {
+    currentChartVer satisfies 19; // edit this test when chart version is bumped
+    for (const chart of [dummyChart18(), dummyChart17()] as const) {
+      test(`version ${chart.ver}`, async () => {
+        await initDb();
+        const res = await requestChartFile("/api/chartFile/100000", {
+          method: "PUT",
+          headers: { "Content-Type": "application/vnd.msgpack" },
+          body: msgpack.encode({ ...chart, title: "updated" }),
+        });
+        expect(res.status).to.equal(204);
 
-    const e = await db
-      .collection<ChartEntryCompressed>("chart")
-      .findOne({ cid: dummyCid });
-    expect(e).not.to.be.null;
-    expect(e!.title).to.equal("updated");
+        const e = await db
+          .collection<ChartEntryCompressed>("chart")
+          .findOne({ cid: dummyCid });
+        expect(e).not.to.be.null;
+        expect(e!.title).to.equal("updated");
+      });
+    }
   });
   test("should return 415 for invalid chart", async () => {
     await initDb();

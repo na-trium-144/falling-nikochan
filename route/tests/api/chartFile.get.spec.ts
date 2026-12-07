@@ -12,6 +12,7 @@ import {
   dummyChart15,
   dummyChart16,
   dummyChart17,
+  dummyChart18,
   dummyChart6,
   dummyChart7,
   dummyChart8,
@@ -173,8 +174,9 @@ describe("GET /api/chartFile/:cid", () => {
     expect(res.status).to.equal(412);
     expect(await res.json()).to.deep.equal({ message: "etagMismatch" });
   });
-  currentChartVer satisfies 18; // edit tests below when chart version is bumped
+  currentChartVer satisfies 19; // edit tests below when chart version is bumped
   for (const chart of [
+    dummyChart18(),
     dummyChart17(),
     dummyChart16(),
     dummyChart15(),

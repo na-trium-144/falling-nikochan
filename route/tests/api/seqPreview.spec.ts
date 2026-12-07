@@ -83,7 +83,7 @@ describe("POST /api/seqPreview", () => {
   });
 
   test("should return 409 for version older than 17", async () => {
-    currentChartVer satisfies 18;
+    currentChartVer satisfies 19;
     const encodedBody = msgpack.encode(dummyChart16());
 
     const res = await app.request("/api/seqPreview?lvIndex=0", {

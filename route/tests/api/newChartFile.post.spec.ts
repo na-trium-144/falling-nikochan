@@ -10,6 +10,7 @@ import {
   dummyChart15,
   dummyChart16,
   dummyChart17,
+  dummyChart18,
   dummyChart4,
   initDb,
 } from "./init";
@@ -17,6 +18,7 @@ import {
   chartMaxEvent,
   currentChartVer,
   fileMaxSize,
+  supportedChartVer,
 } from "@falling-nikochan/chart";
 import * as msgpack from "@msgpack/msgpack";
 import { ChartEntryCompressed } from "@falling-nikochan/route/src/api/chart";
@@ -136,8 +138,8 @@ describe("POST /api/chartFile", () => {
     const body = await res.json();
     expect(body).to.deep.equal({ message: "tooManyEvent" });
   });
-  describe("should return 409 for chart version older than 17", () => {
-    currentChartVer satisfies 18; // edit this test when chart version is bumped
+  describe(`should return 409 for chart version older than ${supportedChartVer}`, () => {
+    currentChartVer satisfies 19; // edit this test when chart version is bumped
     for (const chart of [
       dummyChart16(),
       dummyChart15(),
@@ -167,30 +169,34 @@ describe("POST /api/chartFile", () => {
       });
     }
   });
-  test("should create chart for chart version 17", async () => {
-    currentChartVer satisfies 18; // edit this test when chart version is bumped
-    await initDb();
-    const dateBefore = new Date();
-    const res = await app.request("/api/chartFile", {
-      method: "POST",
-      headers: { "Content-Type": "application/vnd.msgpack" },
-      body: msgpack.encode({
-        ...dummyChart17(),
-        changePasswd: "p",
-      }),
-    });
-    const dateAfter = new Date();
-    expect(res.status).to.equal(201);
-    const body = await res.json();
-    expect(body.cid).to.be.a("string");
+  describe(`should create chart for chart version ${supportedChartVer} or later`, () => {
+    currentChartVer satisfies 19; // edit this test when chart version is bumped
+    for (const chart of [dummyChart18(), dummyChart17()] as const) {
+      test(`version ${chart.ver}`, async () => {
+        await initDb();
+        const dateBefore = new Date();
+        const res = await app.request("/api/chartFile", {
+          method: "POST",
+          headers: { "Content-Type": "application/vnd.msgpack" },
+          body: msgpack.encode({
+            ...chart,
+            changePasswd: "p",
+          }),
+        });
+        const dateAfter = new Date();
+        expect(res.status).to.equal(201);
+        const body = await res.json();
+        expect(body.cid).to.be.a("string");
 
-    const e = await db
-      .collection<ChartEntryCompressed>("chart")
-      .findOne({ cid: body.cid });
-    expect(e).not.to.be.null;
-    expect(e!.title).to.equal(dummyChart().title);
-    expect(e!.updatedAt).to.be.at.least(dateBefore.getTime());
-    expect(e!.updatedAt).to.be.at.most(dateAfter.getTime());
+        const e = await db
+          .collection<ChartEntryCompressed>("chart")
+          .findOne({ cid: body.cid });
+        expect(e).not.to.be.null;
+        expect(e!.title).to.equal(dummyChart().title);
+        expect(e!.updatedAt).to.be.at.least(dateBefore.getTime());
+        expect(e!.updatedAt).to.be.at.most(dateAfter.getTime());
+      });
+    }
   });
 
   test("should return 415 for invalid chart", async () => {

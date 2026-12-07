@@ -260,7 +260,10 @@ export function dummyChart(): Chart17 {
     ],
   };
 }
-currentChartVer satisfies 18;
+currentChartVer satisfies 19;
+export function dummyChart18(): Chart17 {
+  return { ...dummyChart(), ver: 18 };
+}
 export function dummyChart17(): Chart17 {
   return { ...dummyChart(), ver: 17 };
 }
@@ -579,8 +582,9 @@ export async function initDb() {
     dummyChart15(),
     dummyChart16(),
     dummyChart17(),
+    dummyChart18(),
   ] as const) {
-    currentChartVer satisfies 18;
+    currentChartVer satisfies 19;
     await db.collection<ChartEntryCompressed>("chart").updateOne(
       { cid: String(Number(dummyCid) + chart.ver) },
       {

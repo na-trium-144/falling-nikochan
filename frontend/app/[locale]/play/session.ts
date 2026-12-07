@@ -1,10 +1,12 @@
 import * as v from "valibot";
 import {
   ChartBriefSchema,
+  currentChartVer,
   LevelFreezeSchema15,
   LevelMetaSchema15,
 } from "@falling-nikochan/chart";
 
+currentChartVer satisfies 19;
 const SessionDataSchema = () =>
   v.variant("editing", [
     v.object({
@@ -15,7 +17,7 @@ const SessionDataSchema = () =>
         freeze: LevelFreezeSchema15(),
         meta: LevelMetaSchema15(),
         offset: v.number(),
-        ver: v.union([v.literal(18)]),
+        ver: v.union([v.literal(18), v.literal(19)]),
       }),
       editing: v.literal(true),
     }),

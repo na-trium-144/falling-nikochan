@@ -5,6 +5,7 @@ import {
   chartToLuaTableCode,
   currentChartVer,
   findLuaLevelCode,
+  supportedChartVer,
 } from "@falling-nikochan/chart";
 import { dummyChartData } from "./editing/dummy";
 import { LuaFactory } from "wasmoon";
@@ -32,8 +33,9 @@ describe("luaTable", () => {
     const lua = await factory.createEngine();
     const result = await lua.doString(code);
     console.log(result);
-    currentChartVer satisfies 18;
+    currentChartVer satisfies 19;
     v.parse(ChartSchema(), { ...result, lua: dummyChartData.lua });
+    expect(result.ver).to.be.greaterThanOrEqual(supportedChartVer);
   });
   test("should restore original lua code with findLuaLevelCode()", () => {
     const code = chartToLuaTableCode(dummyChartData, fnCommandsVer);
