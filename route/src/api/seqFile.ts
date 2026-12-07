@@ -34,7 +34,8 @@ const seqFileApp = new Hono<{
   "/:cid/:lvIndex",
   describeRoute({
     description:
-      "Gets chart sequence data in MessagePack format, which is used for playing the chart.",
+      "Gets chart sequence data in MessagePack format, which is used for playing the chart. " +
+      "/api/playFile is redirected to this API and the response is compatible with previous Level17Play format.",
     parameters: [ifNoneMatchHeaderDoc, ifMatchHeaderDoc],
     responses: {
       200: {
