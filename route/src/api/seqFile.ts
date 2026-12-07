@@ -34,7 +34,8 @@ const seqFileApp = new Hono<{
   "/:cid/:lvIndex",
   describeRoute({
     description:
-      "Gets chart sequence data in MessagePack format, which is used for playing the chart.",
+      "Gets chart sequence data in MessagePack format, which is used for playing the chart. " +
+      "/api/playFile is redirected to this API and the response is compatible with previous Level17Play format.",
     parameters: [ifNoneMatchHeaderDoc, ifMatchHeaderDoc],
     responses: {
       200: {
@@ -85,6 +86,14 @@ const seqFileApp = new Hono<{
           },
         },
       },
+      423: {
+        description: "Level is set to unlisted",
+        content: {
+          "application/json": {
+            schema: resolver(await errorLiteral("unlistedLevel")),
+          },
+        },
+      },
     },
   }),
   validator(
@@ -114,12 +123,18 @@ const seqFileApp = new Hono<{
         if (!chart6.levels.at(lvIndex)) {
           throw new HTTPException(404, { message: "levelNotFound" });
         }
+        if (chart6.levels.at(lvIndex)?.unlisted) {
+          throw new HTTPException(423, { message: "unlistedLevel" });
+        }
         seqData = loadChart(chart6, lvIndex);
         break;
       }
       case 6:
         if (!chart.levels.at(lvIndex)) {
           throw new HTTPException(404, { message: "levelNotFound" });
+        }
+        if (chart.levels.at(lvIndex)?.unlisted) {
+          throw new HTTPException(423, { message: "unlistedLevel" });
         }
         seqData = loadChart(chart, lvIndex);
         break;
@@ -138,6 +153,9 @@ const seqFileApp = new Hono<{
         ) {
           throw new HTTPException(404, { message: "levelNotFound" });
         }
+        if (chart15.levelsMeta.at(lvIndex)?.unlisted) {
+          throw new HTTPException(423, { message: "unlistedLevel" });
+        }
         seqData = loadChart(chart15, lvIndex);
         break;
       }
@@ -146,12 +164,19 @@ const seqFileApp = new Hono<{
         if (!chart.levelsMeta.at(lvIndex) || !chart.levelsFreeze.at(lvIndex)) {
           throw new HTTPException(404, { message: "levelNotFound" });
         }
+        if (chart.levelsMeta.at(lvIndex)?.unlisted) {
+          throw new HTTPException(423, { message: "unlistedLevel" });
+        }
         seqData = loadChart(chart, lvIndex);
         break;
       case 17:
       case 18:
+      case 19:
         if (!chart.levelsMeta.at(lvIndex) || !chart.levelsFreeze.at(lvIndex)) {
           throw new HTTPException(404, { message: "levelNotFound" });
+        }
+        if (chart.levelsMeta.at(lvIndex)?.unlisted) {
+          throw new HTTPException(423, { message: "unlistedLevel" });
         }
         seqData = loadChart(chart, lvIndex);
         break;

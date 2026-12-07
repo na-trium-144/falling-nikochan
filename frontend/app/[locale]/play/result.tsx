@@ -8,7 +8,6 @@ import {
   baseScoreRate,
   bigScoreRate,
   chainScoreRate,
-  ChartBrief,
   rankStr,
   RecordGetSummary,
 } from "@falling-nikochan/chart";
@@ -29,7 +28,7 @@ interface Props {
   hidden: boolean;
   lang: string;
   cid: string;
-  brief: ChartBrief;
+  brief: { title: string; composer: string };
   isTouch: boolean;
   newRecord: number;
   auto: boolean;

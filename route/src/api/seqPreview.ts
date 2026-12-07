@@ -5,9 +5,9 @@ import {
   ChartSeqData,
   loadChart,
   docRefs,
-  currentChartVer,
   Chart17,
   ChartSchema17,
+  supportedChartVer,
 } from "@falling-nikochan/chart";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
@@ -23,7 +23,8 @@ const seqPreviewApp = new Hono<{ Bindings: Bindings }>({ strict: false }).post(
   "/",
   describeRoute({
     description:
-      "Accepts MessagePack-encoded Chart17 data and returns chart sequence data in MessagePack format for preview purposes.",
+      "Accepts MessagePack-encoded Chart17 data and returns chart sequence data in MessagePack format for preview purposes. " +
+      "This API will not store the request data to the server.",
     requestBody: {
       description: "MessagePack-encoded Chart17 data",
       required: true,
@@ -65,7 +66,7 @@ const seqPreviewApp = new Hono<{ Bindings: Bindings }>({ strict: false }).post(
         },
       },
       409: {
-        description: `chart version is older than ${currentChartVer - 1}`,
+        description: `chart version is older than ${supportedChartVer}`,
         content: {
           "application/json": {
             schema: resolver(await errorLiteral("oldChartVersion")),
@@ -131,7 +132,7 @@ const seqPreviewApp = new Hono<{ Bindings: Bindings }>({ strict: false }).post(
         "ver" in decodedData &&
         typeof decodedData.ver === "number"
       ) {
-        if (decodedData.ver < currentChartVer - 1) {
+        if (decodedData.ver < supportedChartVer) {
           return c.json({ message: "oldChartVersion" }, 409);
         }
       }

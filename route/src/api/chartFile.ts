@@ -1,7 +1,6 @@
 import { Context, Hono } from "hono";
 import * as msgpack from "@msgpack/msgpack";
 import {
-  currentChartVer,
   hashLevel,
   numEvents,
   chartMaxEvent,
@@ -11,6 +10,7 @@ import {
   validateChartWithoutConvert,
   docRefs,
   Chart17,
+  supportedChartVer,
 } from "@falling-nikochan/chart";
 import { Db } from "mongodb";
 import {
@@ -242,7 +242,7 @@ const chartFileApp = async (config: {
       "/:cid",
       describeRoute({
         description:
-          "Soft delete a chart. The chart will be marked as deleted and won't appear in searches or latest/popular lists. Requires a password (either p/ph query or Authorization header).",
+          "Delete a chart. The chart data will be deleted and won't appear in searches or latest/popular lists. Requires a password (either p/ph query or Authorization header).",
         parameters: [passwdHeaderDoc, ifMatchHeaderDoc],
         responses: {
           204: {
@@ -308,8 +308,19 @@ const chartFileApp = async (config: {
           { cid },
           {
             $set: {
-              // levelsCompressed: null,
+              levelsCompressed: null,
               deleted: true,
+              published: false,
+              offset: 0,
+              ytId: "",
+              title: "",
+              composer: "",
+              chartCreator: "",
+              normalizedText: "",
+              pServerHash: null,
+              pRandomSalt: null,
+              ip: [],
+              levelBrief: [],
             },
           }
         );
@@ -322,7 +333,7 @@ const chartFileApp = async (config: {
       describeRoute({
         description:
           "Update a chart file with new data in MessagePack format. " +
-          `The chart data format must be the latest format (ver.18) or one version earlier (ver.17). ` +
+          `The chart data format ver.${supportedChartVer} or later is supported. ` +
           `The chart data may be compressed using ${supportedEncodings.join(", ")} (in that case Content-Encoding header must be set.) ` +
           "The previous password is required (either p/ph query or Authorization header). If the posted chart data has a different password, it will be used next time. " +
           "POST is also allowed for backward compatibility.",
@@ -385,7 +396,7 @@ const chartFileApp = async (config: {
             },
           },
           409: {
-            description: `chart version is older than ${currentChartVer - 1}`,
+            description: `chart version is older than ${supportedChartVer}`,
             content: {
               "application/json": {
                 schema: resolver(await errorLiteral("oldChartVersion")),
@@ -463,7 +474,7 @@ const chartFileApp = async (config: {
       let newChart: Chart17;
       try {
         newChart = msgpack.decode(chartBuf) as Chart17;
-        if (newChart.ver < currentChartVer - 1) {
+        if (newChart.ver < supportedChartVer) {
           // 過去2バージョンまでサポート
           return c.json({ message: "oldChartVersion" }, 409);
         }

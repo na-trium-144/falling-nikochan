@@ -1,6 +1,5 @@
 import * as msgpack from "@msgpack/msgpack";
 import {
-  currentChartVer,
   numEvents,
   validateChartWithoutConvert,
   chartMaxEvent,
@@ -8,6 +7,7 @@ import {
   CidSchema,
   docRefs,
   Chart17,
+  supportedChartVer,
 } from "@falling-nikochan/chart";
 import { getIp, updateIp } from "./dbRateLimit.js";
 import { Db } from "mongodb";
@@ -44,8 +44,7 @@ const newChartFileApp = async (config: {
     describeRoute({
       description:
         "Create a new chart. " +
-        "The chart data should be in MessagePack format, and " +
-        `must be the latest format (ver.18) or one version earlier (ver.17). ` +
+        `The chart data format ver.${supportedChartVer} or later is supported. ` +
         `The chart data may be compressed using ${supportedEncodings.join(", ")} (in that case Content-Encoding header must be set.) ` +
         "Returns the chart ID (cid) of the newly created chart. " +
         `This endpoint is rate limited to one request per ${rateLimit.newChartFile / 60} minutes. `,
@@ -88,7 +87,7 @@ const newChartFileApp = async (config: {
           },
         },
         409: {
-          description: `chart version is older than ${currentChartVer - 1}`,
+          description: `chart version is older than ${supportedChartVer}`,
           content: {
             "application/json": {
               schema: resolver(await errorLiteral("oldChartVersion")),
@@ -165,7 +164,7 @@ const newChartFileApp = async (config: {
       let newChart: Chart17;
       try {
         newChart = msgpack.decode(chartBuf) as Chart17;
-        if (newChart.ver < currentChartVer - 1) {
+        if (newChart.ver < supportedChartVer) {
           return c.json({ message: "oldChartVersion" }, 409);
         }
         newChart = validateChartWithoutConvert(newChart) as Chart17;

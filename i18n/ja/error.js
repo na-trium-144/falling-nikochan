@@ -44,6 +44,8 @@ export default {
       unauthorizedSessionData: "unauthorizedSessionData",
       unauthorizedResultParam:
         "プレイ記録を検証できませんでした。URLが間違っているか、改変されている可能性があります",
+      // 423
+      unlistedLevel: "指定したレベルは非公開です",
       // 424
       ytMetaNotFound: "ytMetaNotFound",
       // 429

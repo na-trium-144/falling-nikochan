@@ -43,6 +43,8 @@ export default {
       unauthorizedSessionData: "unauthorizedSessionData",
       unauthorizedResultParam:
         "Unable to verify the play record. The URL may be incorrect or has been altered.",
+      // 423
+      unlistedLevel: "The specified level is not accessible",
       // 424
       ytMetaNotFound: "ytMetaNotFound",
       // 429

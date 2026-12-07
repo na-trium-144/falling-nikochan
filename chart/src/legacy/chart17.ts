@@ -18,7 +18,7 @@ export const ChartSchema17 = () =>
   v.pipe(
     v.object({
       falling: v.literal("nikochan"),
-      ver: v.union([v.literal(17), v.literal(18)]),
+      ver: v.union([v.literal(17), v.literal(18), v.literal(19)]),
       offset: OffsetSchema15(),
       ytId: v.string(),
       title: v.string(),
@@ -32,11 +32,13 @@ export const ChartSchema17 = () =>
         )
       ),
       levelsMeta: ArrayOrEmptyObj(LevelMetaSchema15()),
-      lua: v.pipe(
-        v.array(v.array(v.string())),
-        v.description(
-          "Lua source code split by line. " +
-            "Only used for editing in the chart editor, and is ignored in server side."
+      lua: v.optional(
+        v.pipe(
+          v.array(v.array(v.string())),
+          v.description(
+            "Lua source code split by line. " +
+              "Only used for editing in the chart editor, and is ignored in server side."
+          )
         )
       ),
       zoom: v.pipe(
@@ -60,6 +62,10 @@ export const ChartSchema17 = () =>
       ),
       published: v.boolean(),
     }),
+    v.transform((min) => ({
+      ...min,
+      lua: min.lua ?? min.levelsMeta.map(() => []),
+    })),
     v.check(
       (min) => min.levelsMeta.length === min.lua.length,
       "levelsMeta.length and lua.length does not match"
