@@ -9,7 +9,7 @@ env:
 jobs:
   vercel-build:
     if: "!contains(github.event.head_commit.message, '[no_deploy]')"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     concurrency:
@@ -51,7 +51,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-latest
+          - runner: ubuntu-24.04
             arch: amd64
           - runner: ubuntu-24.04-arm
             arch: arm64
@@ -98,7 +98,7 @@ jobs:
 
   docker-push-manifest:
     needs: [docker-build]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       packages: write
     steps:
@@ -122,7 +122,7 @@ jobs:
 
   deploy-vercel:
     needs: [docker-push-manifest]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -146,7 +146,7 @@ jobs:
 
   deploy-cf:
     needs: [docker-push-manifest]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -178,7 +178,7 @@ jobs:
 
   deploy-selfhosting:
     needs: [docker-push-manifest]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     concurrency:
@@ -204,7 +204,7 @@ jobs:
   check-ip:
     needs: [deploy-vercel, deploy-cf, deploy-selfhosting]
     # 本番環境のrate limitが動作しているかを確認する
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -218,7 +218,7 @@ jobs:
   notify-failure:
     needs: [vercel-build, docker-build, docker-push-manifest, deploy-vercel, deploy-cf, deploy-selfhosting, check-ip]
     if: failure()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

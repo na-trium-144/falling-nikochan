@@ -20,7 +20,7 @@ env:
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_STAGING_PROJECT_ID }}
 jobs:
   sync-staging:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: >-
       (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'staging'))
       || github.event_name == 'workflow_dispatch'
@@ -41,7 +41,7 @@ jobs:
           git push origin HEAD:staging --force
 
   vercel-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [sync-staging]
     permissions:
       contents: read
@@ -88,7 +88,7 @@ jobs:
 
   deploy-vercel:
     needs: [vercel-build]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     if: |
