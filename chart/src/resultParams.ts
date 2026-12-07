@@ -2,7 +2,7 @@ import * as msgpack from "@msgpack/msgpack";
 import { decodeBase64Url, encodeBase64Url } from "hono/utils/encode";
 import * as v from "valibot";
 import type { webcrypto } from "node:crypto";
-import { ChartBrief, levelTypes } from "./chart.js";
+import { levelTypes } from "./chart.js";
 
 const dateBase = new Date(2025, 2, 1); // 2 = March, in local timezone
 // これはローカルタイムゾーンなので、serializeDate3を経由してサーバー・クライアント間で送受信した値を比較すると期待した結果が得られない。
@@ -182,7 +182,7 @@ export function serializeResultParamsLegacy(params: ResultParams): string {
  **/
 export function serializeResultParams(
   date: Date,
-  level: ChartBrief["levels"][number],
+  level: { name: string; type: string; difficulty: number },
   baseScore: number,
   chainScore: number,
   bigScore: number,

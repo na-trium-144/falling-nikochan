@@ -1,5 +1,5 @@
 import clsx from "clsx/lite";
-import { ChartBrief } from "@falling-nikochan/chart";
+import { ChartSeqData } from "@falling-nikochan/chart";
 import ProgressBar from "@/common/progressBar.js";
 import { FlexYouTube, YouTubePlayer } from "@/common/youtube.js";
 import { useDisplayMode } from "@/scale.js";
@@ -28,12 +28,11 @@ interface Props {
   playbackRate: number;
   className?: string;
   lvType: string;
-  lvIndex?: number;
   isMobile: boolean; // 横並び or 縦並び
   isTouch: boolean;
   ytBeginSec: number;
   ytPlayer: RefObject<YouTubePlayer | undefined>;
-  chartBrief?: ChartBrief;
+  chartSeq?: ChartSeqData;
   offset: number;
   onReady: () => void;
   onStart: () => void;
@@ -127,12 +126,9 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
   }, [props.playing, volumeCtrlOpen, pointerInVolumeCtrl]);
 
   const [currentSec, setCurrentSec] = useState<number>(0);
-  const levelLength =
-    props.chartBrief &&
-    props.lvIndex !== undefined &&
-    props.chartBrief.levels[props.lvIndex]
-      ? Math.max(0.1, props.chartBrief.levels[props.lvIndex].length)
-      : 0.1;
+  const levelLength = props.chartSeq
+    ? Math.max(0.1, props.chartSeq.ytEndSec - props.chartSeq.ytBegin)
+    : 0.1;
   useEffect(() => {
     const id = setInterval(() => {
       if (props.ytPlayer.current?.getCurrentTime) {
@@ -232,7 +228,7 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
                 : undefined,
             }}
             scale={ytHalf ? 0.5 : 1}
-            id={props.chartBrief?.ytId}
+            id={props.chartSeq?.ytId}
             control={false}
             ytPlayer={props.ytPlayer}
             onReady={props.onReady}
@@ -242,11 +238,11 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
             onPlaybackRateChange={props.onPlaybackRateChange}
           />
         )}
-        {props.chartBrief?.ytId && (
+        {props.chartSeq?.ytId && (
           <img
             ref={colorThief.imgRef}
             className="hidden"
-            src={`https://i.ytimg.com/vi/${props.chartBrief?.ytId}/mqdefault.jpg`}
+            src={`https://i.ytimg.com/vi/${props.chartSeq?.ytId}/mqdefault.jpg`}
             crossOrigin="anonymous"
           />
         )}
@@ -286,9 +282,9 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
                   "max-w-full text-ellipsis whitespace-nowrap"
                 )}
               >
-                {props.chartBrief?.title}
+                {props.chartSeq?.title}
               </span>
-              {props.chartBrief?.composer && (
+              {props.chartSeq?.composer && (
                 <span
                   className={clsx(
                     veryLargeTitle
@@ -301,7 +297,7 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
                   )}
                 >
                   <span className="mx-[0.25em]">/</span>
-                  {props.chartBrief?.composer}
+                  {props.chartSeq?.composer}
                 </span>
               )}
             </p>
@@ -316,32 +312,17 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
                     : "*:h-4 **:leading-4"
               )}
             >
-              {props.lvIndex !== undefined &&
-                props.chartBrief?.levels[props.lvIndex] && (
-                  <span
-                    className={clsx(
-                      "overflow-x-clip overflow-y-visible",
-                      "max-w-full text-ellipsis whitespace-nowrap"
-                    )}
-                  >
-                    {props.chartBrief?.levels[props.lvIndex].name && (
-                      <span
-                        className={clsx(
-                          "font-title mr-[0.25em]",
-                          veryLargeTitle
-                            ? "text-2xl"
-                            : largeTitle
-                              ? "text-lg"
-                              : "text-sm"
-                        )}
-                      >
-                        {props.chartBrief?.levels[props.lvIndex].name}
-                      </span>
-                    )}
+              {props.chartSeq && (
+                <span
+                  className={clsx(
+                    "overflow-x-clip overflow-y-visible",
+                    "max-w-full text-ellipsis whitespace-nowrap"
+                  )}
+                >
+                  {props.chartSeq.name && (
                     <span
                       className={clsx(
-                        "fn-level-type",
-                        props.lvType,
+                        "font-title mr-[0.25em]",
                         veryLargeTitle
                           ? "text-2xl"
                           : largeTitle
@@ -349,13 +330,25 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
                             : "text-sm"
                       )}
                     >
-                      <span>{props.lvType}-</span>
-                      <span>
-                        {props.chartBrief?.levels[props.lvIndex]?.difficulty}
-                      </span>
+                      {props.chartSeq.name}
                     </span>
+                  )}
+                  <span
+                    className={clsx(
+                      "fn-level-type",
+                      props.lvType,
+                      veryLargeTitle
+                        ? "text-2xl"
+                        : largeTitle
+                          ? "text-lg"
+                          : "text-sm"
+                    )}
+                  >
+                    <span>{props.lvType}-</span>
+                    <span>{props.chartSeq.difficulty}</span>
                   </span>
-                )}
+                </span>
+              )}
               <span
                 className={clsx(
                   "overflow-x-clip overflow-y-visible",
@@ -384,7 +377,7 @@ const MusicAreaInner = memo(function MusicAreaInner(props: Props) {
                         : "text-sm"
                   )}
                 >
-                  {props.chartBrief?.chartCreator}
+                  {props.chartSeq?.chartCreator}
                 </span>
               </span>
             </p>
