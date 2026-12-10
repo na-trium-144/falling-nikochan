@@ -6,8 +6,8 @@
   "build": {
     "frontendDist": "../frontend/out",
     "devUrl": "http://localhost:3000",
-    "beforeDevCommand": "pnpm run ndev",
-    "beforeBuildCommand": "pnpm run nbuild"
+    "beforeDevCommand": "pnpm -w run ndev",
+    "beforeBuildCommand": "pnpm -w run nbuild"
   },
   "app": {
     "windows": [
