@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "falling-nikochan",
   "version": "0.1.0",
-  "identifier": "com.tauri.dev",
+  "identifier": "net.utcode.nikochan.tauri",
   "build": {
     "frontendDist": "../frontend/out",
     "devUrl": "http://localhost:3000",
