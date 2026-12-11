@@ -11,9 +11,9 @@ pub fn run() {
         .setup(|app| {
             let os_locale = locale().unwrap_or_default();
             let path = if os_locale.starts_with("ja") {
-                "/ja?utm_source=nikochan.tauri"
+                "/ja"
             } else {
-                "/en?utm_source=nikochan.tauri"
+                "/en"
             };
             WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App(path.into()))
                 .title("Falling Nikochan")

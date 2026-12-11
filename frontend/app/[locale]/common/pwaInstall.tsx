@@ -19,9 +19,15 @@ import ProgressBar from "./progressBar";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
+import { isTauri } from "@tauri-apps/api/core";
 
 const SW_ALLOWED_ORIGINS = ["https://nikochan.utcode.net"];
 
+export function useTauriDetector() {
+  const [state, setState] = useState<boolean | null>(null);
+  useEffect(() => setState(isTauri()), []);
+  return state;
+}
 export function useStandaloneDetector() {
   const [state, setState] = useState<boolean | null>(null);
   useEffect(() => setState(isStandalone()), []);
@@ -31,8 +37,6 @@ export function isStandalone(): boolean {
   return (
     new URLSearchParams(location.search).get("utm_source") === "homescreen" ||
     new URLSearchParams(location.search).get("utm_source") === "nikochan.twa" ||
-    new URLSearchParams(location.search).get("utm_source") ===
-      "nikochan.tauri" ||
     !!sessionStorage.getItem("fromHomeScreen") ||
     window.matchMedia("(display-mode: standalone)").matches ||
     !!(navigator as any).standalone ||
@@ -268,11 +272,14 @@ export function PWAInstallProvider(props: { children: ReactNode }) {
     }
     Sentry.setContext("pwaInstall.mode", {
       standalone: isStandalone(),
+      tauri: isTauri(),
       androidTWA: isAndroidTWA(),
       insideFrame: isInsideFrame(),
     });
     setDismissed(
-      isStandalone() || localStorage.getItem("PWADismissed") === "1"
+      isStandalone() ||
+        isTauri() ||
+        localStorage.getItem("PWADismissed") === "1"
     );
   }, []);
 
@@ -524,7 +531,8 @@ export function PWAInstallDesc(props: { block?: boolean; className?: string }) {
   const { deferredPrompt, install } = usePWAInstall();
   const { os } = useOSDetector();
   const isStandalone = useStandaloneDetector();
-  if (isStandalone === false) {
+  const isTauri = useTauriDetector();
+  if (isStandalone === false && isTauri === false) {
     if (os === "android") {
       if (deferredPrompt) {
         if (props.block) {

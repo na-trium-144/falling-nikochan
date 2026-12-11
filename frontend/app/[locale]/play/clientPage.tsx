@@ -741,7 +741,7 @@ function Play(props: Props) {
   }, [chartPlaying, ytStop, handleStopped]);
   const exit = useCallback(() => {
     // router.replace(`/share/${cid}`);
-    if (isStandalone() || isInsideFrame()) {
+    if (isStandalone() || isTauri() || isInsideFrame()) {
       historyBackWithReview();
     } else {
       window.close();

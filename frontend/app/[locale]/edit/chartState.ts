@@ -40,6 +40,7 @@ import { captureAndWrap, fetchBackend } from "@/common/fetch";
 import { markAsExpected } from "@/common/apiError";
 import { removeRecent } from "@/common/recent";
 import type Ace from "ace-builds";
+import { isTauri } from "@tauri-apps/api/core";
 
 interface Props {
   onLoad: (cid: string) => void;
@@ -385,7 +386,7 @@ export function useChartState(props: Props) {
         .error(429, () => undefined)
         .res(() => {
           removeRecent("edit", chartState.chart.cid!);
-          if (isStandalone() || isInsideFrame()) {
+          if (isStandalone() || isTauri() || isInsideFrame()) {
             history.back();
           } else {
             window.close();

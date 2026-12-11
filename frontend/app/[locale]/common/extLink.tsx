@@ -1,7 +1,11 @@
 "use client";
 
 import clsx from "clsx/lite";
-import { useInsideFrameDetector, useStandaloneDetector } from "./pwaInstall";
+import {
+  useInsideFrameDetector,
+  useStandaloneDetector,
+  useTauriDetector,
+} from "./pwaInstall";
 import Link from "next/link";
 import EfferentThree from "@icon-park/react/lib/icons/EfferentThree";
 
@@ -26,6 +30,7 @@ function isExternalLink(href: string) {
 }
 export function ExternalLink(props: Props) {
   const isStandalone = useStandaloneDetector();
+  const isTauri = useTauriDetector();
   const isInsideFrame = useInsideFrameDetector();
   if (props.onClick) {
     return (
@@ -39,7 +44,7 @@ export function ExternalLink(props: Props) {
   } else if (
     props.href &&
     !isExternalLink(props.href) &&
-    (isStandalone || isInsideFrame)
+    (isStandalone || isTauri || isInsideFrame)
   ) {
     return (
       <Link

@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { captureAndWrap, fetchBackend, formatError } from "@/common/fetch.js";
 import { markAsExpected } from "@/common/apiError.js";
 import Caution from "@icon-park/react/lib/icons/Caution";
+import { isTauri } from "@tauri-apps/api/core";
 
 export function EditCidInput({ locale }: { locale: string }) {
   const t = useTranslations("main.edit");
@@ -37,7 +38,7 @@ export function EditCidInput({ locale }: { locale: string }) {
       .get()
       .notFound(markAsExpected)
       .res(() => {
-        if (isStandalone() || isInsideFrame()) {
+        if (isStandalone() || isTauri() || isInsideFrame()) {
           router.push(`/${locale}/edit?cid=${cid}`);
         } else {
           window.open(`/${locale}/edit?cid=${cid}`, "_blank")?.focus(); // これで新しいタブが開かない場合がある

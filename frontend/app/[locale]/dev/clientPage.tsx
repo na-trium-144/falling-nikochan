@@ -17,6 +17,7 @@ import {
   useOSDetector,
   useSafariDetector,
   useStandaloneDetector,
+  useTauriDetector,
 } from "@/common/pwaInstall";
 import Button, { ButtonHighlight } from "@/common/button";
 import dynamic from "next/dynamic";
@@ -49,6 +50,7 @@ export function DevPage() {
   const isAndroidTWA = useAndroidTWADetector();
 
   const standalone = useStandaloneDetector();
+  const isTauri = useTauriDetector();
   const androidTWA = useAndroidTWADetector();
   const insideFrame = useInsideFrameDetector();
   const { os, iOS27OrLater } = useOSDetector();
@@ -91,6 +93,7 @@ export function DevPage() {
       </pre>
       <ul className="text-center">
         <li>isStandalone: {String(standalone)}</li>
+        <li>isTauri: {String(isTauri)}</li>
         <li>androidTWA: {String(androidTWA)}</li>
         <li>insideFrame: {String(insideFrame)}</li>
         <li>os: {String(os)}</li>

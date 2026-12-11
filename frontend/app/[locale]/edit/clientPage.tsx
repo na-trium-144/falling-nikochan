@@ -43,6 +43,7 @@ import {
   updatePlayCountForReview,
   useInsideFrameDetector,
   useStandaloneDetector,
+  useTauriDetector,
 } from "@/common/pwaInstall.jsx";
 import { useSE } from "@/common/se.js";
 import { useSETimer } from "./seTimer.js";
@@ -70,6 +71,7 @@ export default function Edit(props: {
   const t = useTranslations("edit");
   const { isTouch, isMobileEdit } = useDisplayMode();
   const standalone = useStandaloneDetector();
+  const isTauri = useTauriDetector();
   const insideFrame = useInsideFrameDetector();
 
   const luaExecutor = useLuaExecutor();
@@ -503,7 +505,7 @@ export default function Edit(props: {
         >
           <MobileHeader
             className="flex-1 edit-wide:hidden"
-            noBackButton={!standalone && !insideFrame}
+            noBackButton={!standalone && !isTauri && !insideFrame}
           >
             {t("titleShort")} ID: {chart?.cid}
           </MobileHeader>
@@ -596,7 +598,7 @@ export default function Edit(props: {
               )}
             >
               <div className="hidden edit-wide:flex flex-row items-baseline mb-3 space-x-2">
-                {(standalone || insideFrame) && (
+                {(standalone || isTauri || insideFrame) && (
                   <button
                     className={clsx("fn-link-1")}
                     onClick={() => {
