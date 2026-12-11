@@ -1,9 +1,12 @@
-use tauri::WebviewWindowBuilder;
+mod discord;
+
+use std::sync::Mutex;
+use tauri::{Manager, RunEvent, WebviewWindowBuilder};
 use tauri_plugin_os::locale;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_os::init())
         .setup(|app| {
             let os_locale = locale().unwrap_or_default();
@@ -23,8 +26,22 @@ pub fn run() {
                         .build(),
                 )?;
             }
+
+            app.manage(Mutex::new(discord::DRPCState::new()));
+
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .invoke_handler(tauri::generate_handler![discord::update_discord_presence])
+        .build(tauri::generate_context!())
         .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        if let RunEvent::Exit = event {
+            app_handle
+                .state::<Mutex<discord::DRPCState>>()
+                .lock()
+                .unwrap()
+                .disconnect();
+        }
+    })
 }

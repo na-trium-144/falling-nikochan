@@ -34,6 +34,7 @@
     "@noble/curves": "catalog:",
     "@sentry/browser": "catalog:sentry",
     "@sentry/nextjs": "catalog:sentry",
+    "@tauri-apps/api": "2.13.0",
     "ace-builds": "1.45.2",
     "clsx": "^2.1.1",
     "colorthief": "catalog:",

@@ -64,6 +64,7 @@ import {
 import { useFlash } from "@/common/targetLine.js";
 import { useFestival } from "@/common/festival.js";
 import { useYouTubeSync } from "./youtubeSync.js";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 export function InitPlay({ locale }: { locale: string }) {
   const te = useTranslations("error");
@@ -144,6 +145,12 @@ export function InitPlay({ locale }: { locale: string }) {
         });
     }
   }, [te]);
+
+  useEffect(() => {
+    if (chartSeq && isTauri()) {
+      invoke("update_discord_presence", { msg: chartSeq.title });
+    }
+  }, [chartSeq]);
 
   return (
     <Play

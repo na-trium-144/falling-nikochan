@@ -31,7 +31,8 @@ export function isStandalone(): boolean {
   return (
     new URLSearchParams(location.search).get("utm_source") === "homescreen" ||
     new URLSearchParams(location.search).get("utm_source") === "nikochan.twa" ||
-    new URLSearchParams(location.search).get("utm_source") === "nikochan.tauri" ||
+    new URLSearchParams(location.search).get("utm_source") ===
+      "nikochan.tauri" ||
     !!sessionStorage.getItem("fromHomeScreen") ||
     window.matchMedia("(display-mode: standalone)").matches ||
     !!(navigator as any).standalone ||
