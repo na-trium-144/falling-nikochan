@@ -193,6 +193,7 @@ export function PlayOption(props: Props) {
                   lvHash: props.brief!.levels.at(selectedLevel)!.hash,
                   etag: props.brief!.etag,
                   editing: false as const,
+                  published: props.brief!.published,
                 });
                 const q = new URLSearchParams({ sid: String(sessionId) });
                 if (fesParam) {

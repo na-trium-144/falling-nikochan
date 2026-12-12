@@ -58,6 +58,7 @@ import { captureAndWrap } from "@/common/fetch.js";
 import Range from "@/common/range.js";
 import CheckBox from "@/common/checkBox.js";
 import { DisableScrollable } from "@/common/scrollable.js";
+import { invoke } from "@tauri-apps/api/core";
 
 const stepUnitRangeValues = [4, 8, 12, 16, 24, 32, 48] as const;
 
@@ -109,18 +110,55 @@ export default function Edit(props: {
   const currentLevel = chart?.currentLevel;
   const cur = currentLevel?.current;
 
+  const [deferredMeta, setDeferredMeta] = useState<{
+    title?: string;
+    composer?: string;
+    cid?: string;
+    ytId?: string;
+  }>({});
+  // Next.jsがtitleを勝手に書き換える場合があるので頻繁に上書きする必要があるが、
+  // title変更がcss再計算をトリガーして重い場合があるため、更新頻度を減らし、さらに再生中を避ける
   useEffect(() => {
-    // Next.jsがtitleを勝手に書き換える場合があるので頻繁に上書きする必要があるが、
-    // title変更がcss再計算をトリガーして重い場合があるため、更新頻度を減らし、さらに再生中を避ける
     if (!playing) {
       const i = setInterval(() => {
-        document.title = titleWithSiteName(
-          t("title", { title: chart?.meta.title || "", cid: chart?.cid || "" })
+        setDeferredMeta((meta) =>
+          meta.title !== chart?.meta.title ||
+          meta.composer !== chart?.meta.composer ||
+          meta.cid !== chart?.cid ||
+          meta.ytId !== chart?.meta.ytId
+            ? {
+                title: chart?.meta.title,
+                composer: chart?.meta.composer,
+                cid: chart?.cid,
+                ytId: chart?.meta.ytId,
+              }
+            : meta
         );
       }, 1000);
       return () => clearInterval(i);
     }
   });
+  useEffect(() => {
+    document.title = titleWithSiteName(
+      t("title", {
+        title: deferredMeta.title || "",
+        cid: deferredMeta.cid || "",
+      })
+    );
+    if (isTauri) {
+      invoke("set_discord_presence", {
+        details: `${deferredMeta.title} / ${deferredMeta.composer}`,
+        isEditing: true,
+        publicCid:
+          chart?.meta.published && deferredMeta.cid ? deferredMeta.cid : null,
+        ytid: chart?.meta.ytId,
+      });
+
+      return () => {
+        invoke("clear_discord_presence", {});
+      };
+    }
+  }, [isTauri, deferredMeta, chart?.meta.published, chart?.meta.ytId, t]);
 
   const [sessionId, setSessionId] = useState<number>();
   const sessionDataRef = useRef<SessionData | null>(null);

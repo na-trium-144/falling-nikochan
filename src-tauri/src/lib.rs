@@ -19,7 +19,7 @@ fn new_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
 
     let label = format!("window-{}", WINDOW_COUNT.fetch_add(1, Ordering::SeqCst));
     println!("opening {}", label);
-    
+
     Ok(
         WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
             .title("Falling Nikochan")
@@ -57,7 +57,10 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![discord::update_discord_presence]);
+        .invoke_handler(tauri::generate_handler![
+            discord::set_discord_presence,
+            discord::clear_discord_presence
+        ]);
 
     let app = builder
         .build(tauri::generate_context!())

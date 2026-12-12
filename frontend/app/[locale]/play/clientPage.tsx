@@ -75,6 +75,7 @@ export function InitPlay({ locale }: { locale: string }) {
   const [lvHash, setLvHash] = useState<string>();
   const [chartSeq, setChartSeq] = useState<ChartSeqData>();
   const [editing, setEditing] = useState<boolean>(false);
+  const [published, setPublished] = useState<boolean>(false);
 
   const [errorMsg, setErrorMsg] = useState<string | Error>();
   useEffect(() => {
@@ -99,6 +100,7 @@ export function InitPlay({ locale }: { locale: string }) {
     });
     setCid(session.cid);
     setEditing(session.editing);
+    setPublished(session.published);
 
     if (session.editing) {
       setChartSeq(
@@ -148,9 +150,18 @@ export function InitPlay({ locale }: { locale: string }) {
 
   useEffect(() => {
     if (chartSeq && isTauri()) {
-      invoke("update_discord_presence", { msg: chartSeq.title });
+      invoke("set_discord_presence", {
+        details: `${chartSeq.title} / ${chartSeq.composer}`,
+        isEditing: false,
+        publicCid: published && cid ? cid : null,
+        ytid: chartSeq.ytId,
+      });
+
+      return () => {
+        invoke("clear_discord_presence", {});
+      };
     }
-  }, [chartSeq]);
+  }, [chartSeq, published, cid]);
 
   return (
     <Play

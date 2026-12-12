@@ -26,6 +26,7 @@ const SessionDataSchema = () =>
       lvIndex: v.number(),
       lvHash: v.string(),
       etag: v.string(),
+      published: v.boolean(),
       editing: v.literal(false),
     }),
   ]);
