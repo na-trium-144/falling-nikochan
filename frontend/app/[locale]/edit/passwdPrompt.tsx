@@ -17,6 +17,7 @@ import {
   historyBackWithReview,
   useInsideFrameDetector,
   useStandaloneDetector,
+  useTauriDetector,
 } from "@/common/pwaInstall";
 import { formatErrorMsg } from "@/common/fetch";
 
@@ -38,6 +39,7 @@ export function PasswdPrompt(props: PasswdProps) {
   const [editPasswd, setEditPasswd] = useState<string>("");
   const te = useTranslations("error");
   const standalone = useStandaloneDetector();
+  const isTauri = useTauriDetector();
   const insideFrame = useInsideFrameDetector();
 
   const [cid, setCId] = useState<string>("");
@@ -81,7 +83,7 @@ export function PasswdPrompt(props: PasswdProps) {
           }
           error={props.loadStatus}
         />
-        {(standalone || insideFrame) && (
+        {(standalone || isTauri || insideFrame) && (
           <p>
             <Button text={t("back")} onClick={historyBackWithReview} />
           </p>
@@ -153,7 +155,7 @@ export function PasswdPrompt(props: PasswdProps) {
             </button>
           </div>
         )}
-        {(standalone || insideFrame) && (
+        {(standalone || isTauri || insideFrame) && (
           <p>
             <Button text={t("back")} onClick={historyBackWithReview} />
           </p>

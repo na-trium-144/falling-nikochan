@@ -4,6 +4,7 @@ packages:
   - frontend
   - route
   - worker
+  - src-tauri
 
 allowBuilds:
   '@google/genai': true

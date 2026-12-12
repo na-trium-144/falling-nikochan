@@ -1,0 +1,11 @@
+{
+  "name": "@falling-nikochan/tauri",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "@tauri-apps/plugin-os": "~2.4.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

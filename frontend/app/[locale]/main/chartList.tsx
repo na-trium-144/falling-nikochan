@@ -22,6 +22,7 @@ import { SlimeSVG } from "@/common/slime.js";
 import {
   useInsideFrameDetector,
   useStandaloneDetector,
+  useTauriDetector,
 } from "@/common/pwaInstall.js";
 import { getRecent, recentKey, updateRecent } from "@/common/recent.js";
 import { BadgeStatus, getBadge, LevelBadge } from "@/common/levelBadge.jsx";
@@ -588,6 +589,7 @@ interface CProps {
 }
 export function ChartListItem(props: CProps) {
   const isStandalone = useStandaloneDetector();
+  const isTauri = useTauriDetector();
   const isInsideFrame = useInsideFrameDetector();
   const { isMobileMain } = useDisplayMode();
 
@@ -604,12 +606,14 @@ export function ChartListItem(props: CProps) {
         prefetch={
           props.onClick ||
           props.onClickMobile ||
-          (props.newTab && !isStandalone && !isInsideFrame)
+          (props.newTab && !isStandalone && !isTauri && !isInsideFrame)
             ? false
             : (process.env.PREFETCH as "auto")
         }
         target={
-          props.newTab && !isStandalone && !isInsideFrame ? "_blank" : undefined
+          props.newTab && !isStandalone && !isTauri && !isInsideFrame
+            ? "_blank"
+            : undefined
         }
         onClick={(e) => {
           if (props.onClick && !isMobileMain) {

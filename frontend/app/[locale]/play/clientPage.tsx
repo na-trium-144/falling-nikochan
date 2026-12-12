@@ -64,6 +64,7 @@ import {
 import { useFlash } from "@/common/targetLine.js";
 import { useFestival } from "@/common/festival.js";
 import { useYouTubeSync } from "./youtubeSync.js";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 export function InitPlay({ locale }: { locale: string }) {
   const te = useTranslations("error");
@@ -74,6 +75,7 @@ export function InitPlay({ locale }: { locale: string }) {
   const [lvHash, setLvHash] = useState<string>();
   const [chartSeq, setChartSeq] = useState<ChartSeqData>();
   const [editing, setEditing] = useState<boolean>(false);
+  const [published, setPublished] = useState<boolean>(false);
 
   const [errorMsg, setErrorMsg] = useState<string | Error>();
   useEffect(() => {
@@ -98,6 +100,7 @@ export function InitPlay({ locale }: { locale: string }) {
     });
     setCid(session.cid);
     setEditing(session.editing);
+    setPublished(session.published);
 
     if (session.editing) {
       setChartSeq(
@@ -144,6 +147,21 @@ export function InitPlay({ locale }: { locale: string }) {
         });
     }
   }, [te]);
+
+  useEffect(() => {
+    if (chartSeq && isTauri()) {
+      invoke("set_discord_presence", {
+        details: `${chartSeq.title} / ${chartSeq.composer}`,
+        isEditing: false,
+        publicCid: published && cid ? cid : null,
+        ytid: chartSeq.ytId,
+      });
+
+      return () => {
+        invoke("clear_discord_presence", {});
+      };
+    }
+  }, [chartSeq, published, cid]);
 
   return (
     <Play
@@ -734,7 +752,7 @@ function Play(props: Props) {
   }, [chartPlaying, ytStop, handleStopped]);
   const exit = useCallback(() => {
     // router.replace(`/share/${cid}`);
-    if (isStandalone() || isInsideFrame()) {
+    if (isStandalone() || isTauri() || isInsideFrame()) {
       historyBackWithReview();
     } else {
       window.close();
