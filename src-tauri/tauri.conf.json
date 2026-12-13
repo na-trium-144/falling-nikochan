@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "falling-nikochan",
+  "productName": "Falling Nikochan",
   "version": "19.0.0",
   "identifier": "net.utcode.nikochan.tauri",
   "build": {
