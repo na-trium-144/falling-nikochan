@@ -65,6 +65,7 @@ import { useFlash } from "@/common/targetLine.js";
 import { useFestival } from "@/common/festival.js";
 import { useYouTubeSync } from "./youtubeSync.js";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 export function InitPlay({ locale }: { locale: string }) {
   const te = useTranslations("error");
@@ -100,7 +101,7 @@ export function InitPlay({ locale }: { locale: string }) {
     });
     setCid(session.cid);
     setEditing(session.editing);
-    setPublished(session.published);
+    setPublished(!session.editing && session.published);
 
     if (session.editing) {
       setChartSeq(
@@ -752,9 +753,11 @@ function Play(props: Props) {
   }, [chartPlaying, ytStop, handleStopped]);
   const exit = useCallback(() => {
     // router.replace(`/share/${cid}`);
-    if (isStandalone() || isTauri() || isInsideFrame()) {
+    if (isStandalone() || isInsideFrame()) {
       historyBackWithReview();
-    } else {
+    } else if (isTauri()){
+      getCurrentWebviewWindow().close();
+    }else {
       window.close();
     }
   }, []);

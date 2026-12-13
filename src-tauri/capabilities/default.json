@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "enables the default permissions",
   "windows": ["*"],
-  "permissions": []
+  "permissions": ["core:window:allow-close"]
 }

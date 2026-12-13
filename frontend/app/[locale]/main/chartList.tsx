@@ -36,6 +36,7 @@ import { captureAndWrap, fetchBackend, formatError } from "@/common/fetch.js";
 import * as v from "valibot";
 import { useDisplayMode } from "@/scale.js";
 import PlayOne from "@icon-park/react/lib/icons/PlayOne.js";
+import { invoke } from "@tauri-apps/api/core";
 
 export type ChartListType = "recent" | "recentEdit" | "popular" | "latest";
 
@@ -606,14 +607,12 @@ export function ChartListItem(props: CProps) {
         prefetch={
           props.onClick ||
           props.onClickMobile ||
-          (props.newTab && !isStandalone && !isTauri && !isInsideFrame)
+          (props.newTab && !isStandalone && !isInsideFrame)
             ? false
             : (process.env.PREFETCH as "auto")
         }
         target={
-          props.newTab && !isStandalone && !isTauri && !isInsideFrame
-            ? "_blank"
-            : undefined
+          props.newTab && !isStandalone && !isInsideFrame ? "_blank" : undefined
         }
         onClick={(e) => {
           if (props.onClick && !isMobileMain) {
@@ -622,6 +621,10 @@ export function ChartListItem(props: CProps) {
           }
           if (props.onClickMobile && isMobileMain) {
             props.onClickMobile();
+            e.preventDefault();
+          }
+          if (props.newTab && isTauri) {
+            invoke("open", { path: props.href });
             e.preventDefault();
           }
         }}

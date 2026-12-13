@@ -8,6 +8,7 @@ import {
 } from "./pwaInstall";
 import Link from "next/link";
 import EfferentThree from "@icon-park/react/lib/icons/EfferentThree";
+import { invoke } from "@tauri-apps/api/core";
 
 interface Props {
   className?: string;
@@ -41,10 +42,19 @@ export function ExternalLink(props: Props) {
         <LinkChildren {...props} />
       </button>
     );
+  } else if (props.href && !isExternalLink(props.href) && isTauri) {
+    return (
+      <button
+        className={clsx("fn-link-1", props.className)}
+        onClick={() => invoke("open", { path: props.href })}
+      >
+        <LinkChildren {...props} />
+      </button>
+    );
   } else if (
     props.href &&
     !isExternalLink(props.href) &&
-    (isStandalone || isTauri || isInsideFrame)
+    (isStandalone || isInsideFrame)
   ) {
     return (
       <Link

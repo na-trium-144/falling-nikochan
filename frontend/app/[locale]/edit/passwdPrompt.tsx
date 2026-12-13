@@ -39,7 +39,6 @@ export function PasswdPrompt(props: PasswdProps) {
   const [editPasswd, setEditPasswd] = useState<string>("");
   const te = useTranslations("error");
   const standalone = useStandaloneDetector();
-  const isTauri = useTauriDetector();
   const insideFrame = useInsideFrameDetector();
 
   const [cid, setCId] = useState<string>("");
@@ -83,7 +82,7 @@ export function PasswdPrompt(props: PasswdProps) {
           }
           error={props.loadStatus}
         />
-        {(standalone || isTauri || insideFrame) && (
+        {(standalone || insideFrame) && (
           <p>
             <Button text={t("back")} onClick={historyBackWithReview} />
           </p>
@@ -155,7 +154,7 @@ export function PasswdPrompt(props: PasswdProps) {
             </button>
           </div>
         )}
-        {(standalone || isTauri || insideFrame) && (
+        {(standalone || insideFrame) && (
           <p>
             <Button text={t("back")} onClick={historyBackWithReview} />
           </p>

@@ -29,7 +29,7 @@ import {
 } from "@/common/shareLinkAndImage";
 import { formatError } from "@/common/fetch";
 import { useFestival } from "@/common/festival";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 interface Props {
   locale: string;
@@ -199,8 +199,10 @@ export function PlayOption(props: Props) {
                 if (fesParam) {
                   q.set("fes", fesParam);
                 }
-                if (isStandalone() || isTauri() || isInsideFrame()) {
+                if (isStandalone() || isInsideFrame()) {
                   router.push(`/${props.locale}/play?${q}`);
+                } else if (isTauri()) {
+                  invoke("open", { path: `/${props.locale}/play?${q}` });
                 } else {
                   window.open(`/${props.locale}/play?${q}`, "_blank")?.focus();
                 }

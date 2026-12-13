@@ -1,32 +1,10 @@
 mod discord;
+mod window;
 
-use std::sync::{
-    Mutex,
-    atomic::{AtomicUsize, Ordering},
-};
-use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
-use tauri_plugin_os::locale;
-
-static WINDOW_COUNT: AtomicUsize = AtomicUsize::new(1);
-
-fn new_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
-    let os_locale = locale().unwrap_or_default();
-    let path = if os_locale.starts_with("ja") {
-        "/ja"
-    } else {
-        "/en"
-    };
-
-    let label = format!("window-{}", WINDOW_COUNT.fetch_add(1, Ordering::SeqCst));
-    println!("opening {}", label);
-
-    Ok(
-        WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
-            .title("Falling Nikochan")
-            .maximized(true)
-            .build()?,
-    )
-}
+use std::sync::
+    Mutex
+;
+use tauri::{Manager, RunEvent, };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -35,7 +13,7 @@ pub fn run() {
     {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             // 2回起動された場合、新しいウィンドウを作る
-            if let Ok(window) = new_window(app) {
+            if let Ok(window) = window::new_window(app) {
                 _ = window.set_focus();
             }
         }));
@@ -43,7 +21,7 @@ pub fn run() {
     builder = builder
         .plugin(tauri_plugin_os::init())
         .setup(|app| {
-            new_window(app.handle())?;
+            window::new_window(app.handle())?;
 
             if cfg!(debug_assertions) {
                 app.handle().plugin(
@@ -59,7 +37,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             discord::set_discord_presence,
-            discord::clear_discord_presence
+            discord::clear_discord_presence,
+            window::open,
         ]);
 
     let app = builder
