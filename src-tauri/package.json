@@ -2,6 +2,11 @@
   "name": "@falling-nikochan/tauri",
   "private": true,
   "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "icon": "tauri icon ../frontend/public/assets/app-icon-transparent.svg",
+    "dev": "pnpm run icon && tauri dev",
+    "build": "pnpm run icon && tauri build"
+  },
   "dependencies": {
     "@tauri-apps/plugin-os": "~2.4.0"
   },
