@@ -1,18 +1,22 @@
-use std::sync::Mutex;
-
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
+use indexmap::IndexMap;
+use std::sync::Mutex;
+use tauri::Window;
 
 const CLIENT_ID: &str = "1581006850273444003";
 
 pub struct DRPCState {
     client: DiscordIpcClient,
     connected: bool,
+    activities: IndexMap<String, activity::Activity<'static>>,
 }
+
 impl DRPCState {
     pub fn new() -> Self {
         let mut state = Self {
             client: DiscordIpcClient::new(CLIENT_ID),
             connected: false,
+            activities: IndexMap::new(),
         };
         state.connect();
 
@@ -40,6 +44,37 @@ impl DRPCState {
             _ = self.client.close();
             println!("Discord IPC disconnected");
             self.connected = false;
+        }
+    }
+
+    pub fn update_activity(&mut self, label: &str, activity: activity::Activity<'static>) {
+        println!("Discord presence update for {}", label);
+        self.activities.insert(label.to_string(), activity);
+        self.sync_activity();
+    }
+
+    pub fn remove_activity(&mut self, label: &str) {
+        println!("Discord presence removed for {}", label);
+        self.activities.shift_remove(label);
+        self.sync_activity();
+    }
+
+    fn sync_activity(&mut self) {
+        if !self.connected {
+            self.connect();
+        }
+        if self.connected {
+            // 開いているアクティビティのうち一番最初に起動したものを表示する
+            let current_activity = if let Some(a) = self.activities.first() {
+                a.1.clone()
+            } else {
+                initial_activity()
+            };
+            if let Err(_) = self.client.set_activity(current_activity) {
+                println!("Error in Discord IPC");
+                _ = self.client.close();
+                self.connected = false;
+            }
         }
     }
 }
@@ -98,6 +133,7 @@ fn format_activity(
 
 #[tauri::command]
 pub fn set_discord_presence(
+    window: Window,
     state_mtx: tauri::State<Mutex<DRPCState>>,
     details: String,
     is_editing: bool,
@@ -105,23 +141,15 @@ pub fn set_discord_presence(
     ytid: Option<String>,
 ) {
     let mut state = state_mtx.lock().unwrap();
-    if !state.connected {
-        state.connect();
-    }
-    if state.connected {
-        _ = state
-            .client
-            .set_activity(format_activity(details, is_editing, public_cid, ytid));
-    }
+    state.update_activity(
+        window.label(),
+        format_activity(details, is_editing, public_cid, ytid),
+    );
 }
 
 #[tauri::command]
-pub fn clear_discord_presence(state_mtx: tauri::State<Mutex<DRPCState>>) {
+pub fn clear_discord_presence(window: Window, state_mtx: tauri::State<Mutex<DRPCState>>) {
     let mut state = state_mtx.lock().unwrap();
-    if !state.connected {
-        state.connect();
-    }
-    if state.connected {
-        _ = state.client.set_activity(initial_activity());
-    }
+    state.activities.shift_remove(window.label());
+    state.sync_activity();
 }

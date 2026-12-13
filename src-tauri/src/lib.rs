@@ -1,10 +1,8 @@
 mod discord;
 mod window;
 
-use std::sync::
-    Mutex
-;
-use tauri::{Manager, RunEvent, };
+use std::sync::Mutex;
+use tauri::{Manager, RunEvent, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -34,6 +32,13 @@ pub fn run() {
             app.manage(Mutex::new(discord::DRPCState::new()));
 
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::Destroyed = event {
+                let state_mtx = window.app_handle().state::<Mutex<discord::DRPCState>>();
+                let mut state = state_mtx.lock().unwrap();
+                state.remove_activity(window.label());
+            }
         })
         .invoke_handler(tauri::generate_handler![
             discord::set_discord_presence,
