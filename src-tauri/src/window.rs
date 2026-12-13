@@ -19,6 +19,9 @@ pub fn new_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
             .title("Falling Nikochan")
             .maximized(true)
+            .on_document_title_changed(|window, title| {
+                _ = window.set_title(&title);
+            })
             .build()?,
     )
 }
@@ -34,7 +37,10 @@ pub async fn open(app: AppHandle, window: Window, path: String) -> Result<(), St
             label,
             WebviewUrl::App(path.trim_start_matches('/').into()),
         )
-        .title("Falling Nikochan");
+        .title("Falling Nikochan")
+        .on_document_title_changed(|window, title| {
+            _ = window.set_title(&title);
+        });
         if window.is_maximized().unwrap_or(false) {
             builder = builder.maximized(true);
         } else {
