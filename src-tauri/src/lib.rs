@@ -19,17 +19,9 @@ pub fn run() {
     builder = builder
         .plugin(tauri_plugin_os::init())
         .setup(|app| {
-            window::new_window(app.handle())?;
-
-            if cfg!(debug_assertions) {
-                app.handle().plugin(
-                    tauri_plugin_log::Builder::default()
-                        .level(log::LevelFilter::Info)
-                        .build(),
-                )?;
-            }
-
             app.manage(Mutex::new(discord::DRPCState::new()));
+
+            window::new_window(app.handle())?;
 
             Ok(())
         })
