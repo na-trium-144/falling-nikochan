@@ -12,6 +12,9 @@ on:
       - 'src-tauri/**'
       - '.github/workflows/rust-check.yml'
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: windows-latest
