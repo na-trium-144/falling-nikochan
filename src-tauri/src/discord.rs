@@ -70,7 +70,7 @@ impl DRPCState {
             } else {
                 initial_activity()
             };
-            if let Err(_) = self.client.set_activity(current_activity) {
+            if self.client.set_activity(current_activity).is_err() {
                 println!("Error in Discord IPC");
                 _ = self.client.close();
                 self.connected = false;

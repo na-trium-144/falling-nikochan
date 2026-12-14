@@ -1,7 +1,7 @@
 use std::path::Path;
 
 fn main() {
-    if let Ok(_) = dotenvy::from_path(Path::new("../.env")) {
+    if dotenvy::from_path(Path::new("../.env")).is_ok() {
         println!("cargo:rerun-if-changed=../.env");
     }
 
