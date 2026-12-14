@@ -7,7 +7,7 @@
     "frontendDist": "../frontend/out",
     "devUrl": "http://localhost:3000",
     "beforeDevCommand": "pnpm -w run ndev",
-    "beforeBuildCommand": "pnpm -w run nbuild"
+    "beforeBuildCommand": "pnpm run -r --if-present t && pnpm run --filter frontend build-for-tauri"
   },
   "app": {
     "windows": [
