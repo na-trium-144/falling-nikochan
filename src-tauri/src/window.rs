@@ -16,12 +16,12 @@ pub fn new_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     println!("opening {}: {}", label, path);
 
     WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
-            .title("Falling Nikochan")
-            .maximized(true)
-            .on_document_title_changed(|window, title| {
-                _ = window.set_title(&title);
-            })
-            .build()
+        .title("Falling Nikochan")
+        .maximized(true)
+        .on_document_title_changed(|window, title| {
+            _ = window.set_title(&title);
+        })
+        .build()
 }
 
 #[tauri::command]
