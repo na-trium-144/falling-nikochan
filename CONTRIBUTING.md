@@ -226,16 +226,17 @@ The service worker ([`worker/entry.ts`](worker/entry.ts), bundled into `/sw.js`)
 - Files related to Tauri are located in `src-tauri/`, which is also a pnpm workspace.
 - Since the Tauri CLI is installed only within `src-tauri`, you must either run commands via `pnpm exec tauri ...` from inside the `src-tauri` directory, or use `pnpm --filter tauri exec tauri ...` from the root directory.
 - Icons used by Tauri are not committed to the repository and must be generated before building. You can generate the icons and perform the build by 
-	```bash
-	pnpm run tbuild
-	```
+  ```bash
+  pnpm run tbuild
+  ```
+  - During build, assets not used in tauri apps (ogTemplate and app-icon) are deleted from `frontend/public/assets/`. Do not commit these deletion to git (`git restore frontend/public/assets`).
 - The development environment can be launched with
-	```bash
-	pnpm run tdev
-	```
+  ```bash
+  pnpm run tdev
+  ```
 - The frontend shares the same codebase as the web version. 
-	- Any Tauri plugins required by the frontend must be installed in the `frontend` workspace. Plugins added via the `tauri add` command are installed in `src-tauri` by default, so they must be moved to the frontend.
-	- If platform-specific logic is needed, keep Tauri-specific code on the Rust side if possible. On the frontend, use `isTauri()` or `useTauriDetector()` (defined in `common/pwaInstall.tsx`) to determine the environment and invoke the appropriate commands.
+  - Any Tauri plugins required by the frontend must be installed in the `frontend` workspace. Plugins added via the `tauri add` command are installed in `src-tauri` by default, so they must be moved to the frontend.
+  - If platform-specific logic is needed, keep Tauri-specific code on the Rust side if possible. On the frontend, use `isTauri()` or `useTauriDetector()` (defined in `common/pwaInstall.tsx`) to determine the environment and invoke the appropriate commands.
 
 ## Versioning
 
