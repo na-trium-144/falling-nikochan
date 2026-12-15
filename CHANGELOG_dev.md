@@ -1,3 +1,10 @@
+## ver. 19.1 - 2026/12/16 [#1517](https://github.com/na-trium-144/falling-nikochan/pull/1517)
+
+- TauriでネイティブWindowsアプリを作成
+- Discord Rich Presence 連携を実装
+- Discord表示用 /og/drpThumbnail API を追加
+- 正式リリースの予定は未定。(現在はリポジトリの Releases からWindows用だけダウンロードできます)
+
 ## ver. 19.0 - 2026/12/07 [#1514](https://github.com/na-trium-144/falling-nikochan/pull/1514)
 
 - ChartSeqDataに、title, composer, chartCreator, ytId, name, type, difficulty の情報を追加 [#1509](https://github.com/na-trium-144/falling-nikochan/pull/1509)
