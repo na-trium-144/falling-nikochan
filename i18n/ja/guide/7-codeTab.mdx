@@ -1,5 +1,6 @@
 import { BeatSlime } from "@/edit/timingTab.js";
 import { CautionIcon } from "@/common/mdxIcons";
+import { Key } from "@/common/key.js";
 
 - コードタブでは譜面データをテキスト (Lua 言語のプログラム) として編集することができます。
   - タイミングタブや音符タブで編集した内容は自動的にコードタブにも反映され、逆にコードタブの編集も自動的に他のタブに反映されます。
@@ -13,8 +14,8 @@ import { CautionIcon } from "@/common/mdxIcons";
 - コードタブで`Note()`などの各種コマンドにカーソルを合わせると、タイムバーもその音符に対応する時刻に移動します。
 - 行番号の横の <CautionIcon /> はタイムバーのカーソル位置に対応する行、
 <span className="text-sm align-middle">i</span> はそれぞれの小節線に対応する行を表しています。
-- Ctrl+F (⌘+F) で検索・置き換えができます。
-置き換えは Ctrl+R ではないので注意してください。(ページをリロードしてしまいます)
+- <Key className="text-sm p-0.5 mx-0.5">Ctrl</Key> + <Key className="text-sm p-0.5 mx-0.5">F</Key> (<Key className="text-sm p-0.5 mx-0.5">⌘</Key> + <Key className="text-sm p-0.5 mx-0.5">F</Key>) で検索・置き換えができます。
+置き換えは <Key className="text-sm p-0.5 mx-0.5">Ctrl</Key> + <Key className="text-sm p-0.5 mx-0.5">R</Key> ではないので注意してください。(ページをリロードしてしまいます)
 - Falling Nikochan 特有のコマンドは以下の通りです。
   - `Note(x, vx, vy, big, fall)`: 音符を置きます。
     - x, vx, vy は数値、big, fall は`true`または`false`を指定してください。

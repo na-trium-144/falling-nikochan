@@ -97,12 +97,6 @@ pnpm run cdev
 ```
 The compiled files are also regenerated automatically when building the frontend or before running tests.
 
-**Conventions**
-
-- Valibot schemas are defined as **functions** (e.g., `export const FooSchema = () => v.object(...)`). This is intentional: lazy evaluation avoids circular reference errors.
-- For frequently used data types, OpenAPI schemas are also defined simultaneously to simplify OpenAPI documentation and registered in docSchema.ts.
-- Making changes to the chart data format (`chart/legacy/`) involves a complicated procedure. It is recommended that you do not touch it unless you have a thorough understanding of Falling Nikochan's internal structure.
-
   <details><summary>When bumping major version</summary>
 
   * Create new file in `chart/src/legacy/`
@@ -137,27 +131,14 @@ pnpm run nbuild
 
 **Convention**
 
-- The `@/...` path alias resolves to `app/[locale]/`.
 - Import extensions (none, `.js`, `.jsx`) are mixed in the codebase. All work fine; new code can use any style.
-- Icons: use [icon-park](https://iconpark.oceanengine.com/official). Import as:
-  ```ts
-  import IconName from "@icon-park/react/lib/icons/IconName";
-  ```
 - CSS: [TailwindCSS](https://tailwindcss.com/).
   - Custom theme variables: `app/[locale]/globals.css`
   - This project uses custom breakpoints such as `main-wide:` instead of standard `md:` or `lg:`.
-  - Custom utility classes: `styles/utilities.css`
-  - When the same styles are repeated, extract them into a Tailwind component in a `styles/*.css` file. Custom component names start with `fn-`.
-- import `clsx` from `"clsx/lite"`, not `"clsx"`.
-- For HTTP requests, we use [wretch](https://elbywan.github.io/wretch/) library instead of plain fetch API. Use the wrapper method `fetchBackend()` or `fetchAsset()` defined in `@/common/fetch.ts`.
+  - Some styles are extracted into a custom component in a `styles/*.css` file. These component names start with `fn-`.
+- For HTTP requests, we use [wretch](https://elbywan.github.io/wretch/) library instead of plain fetch API. Use the wrapper method `fetchBackend()` or `fetchAsset()` defined in `app/[locale]/common/fetch.ts`.
 - The `/share/[cid]` page is special. It works by having the Hono backend rewrite the exported placeholder HTML at runtime. It does **not** work in the `pnpm run ndev` development environment.
   - Use `/{ja,en}/share/placeholder` for the placeholder page during development.
-- `/play` page
-  - In the FallingWindow component, it triggers a React re-render every frame by updating a state called `rerenderIndex` within the requestAnimationFrame.
-  - Notes are drawn on the canvas. Canvas manipulation occurs during the FallingWindow re-render. The code that actually draws each note is managed by the DisplayNikochan class.
-- `/edit` page
-  - The state of the chart data being edited is managed by the `ChartEditing` class (under `chart/src/editing/`), and is not a typical React state management method.
-  - `useEffect` will not execute automatically even if the dependency array is correctly specified; it needs to subscribe to the events of `ChartEditing` class.
 
 ### Localization (i18n)
 
@@ -194,17 +175,12 @@ This inserts a sample chart at cid `102399` ("Get Started!").
 
 **Conventions**
 
-- `@hono/structured-logger` must be initialized in each entry point, and always use `c.var.logger` instead of `console`.
-- When code branches depending on the deployment target, the Hono App creation is made into a function. (`const fooApp = async (config: ...) => new Hono(...)`)
-- The error response must be in JSON format and be in the form of `{message: "predefined message"}`. The message must be one defined in `api` within `i18n/{ja,en}/error.js` or empty.
-  - For unexpected errors, the global error handler (`src/error.ts`) formats the thrown error into JSON and returns it. Therefore, it is not necessary for each API handler to catch unexpected errors and return a 500 error response.
-  - For the format when throwing errors based on ValiError or responses from external fetch, please refer to the comments in `onError` in `src/error.ts`.
-- For APIs under /api, please write OpenAPI documentation like existing APIs.
-- If the response returns `Cache-Control: max-age=...`, use Hono cache middleware them together.
+- The error response should be in JSON format and be in the form of `{message: "predefined message"}`. The message must be one defined in `api` within `i18n/{ja,en}/error.js` or empty.
+  - The global error handler (`src/error.ts`) formats any thrown error into JSON and returns it. Please refer to the comments in `onError` in `src/error.ts`.
 
 ### Service Worker
 
-Add `http://localhost:8787` to `SW_ALLOWED_ORIGINS` in frontend/app/[locale]/common/pwaInstall.tsx
+Add `http://localhost:8787` to `SW_ALLOWED_ORIGINS` in `frontend/app/[locale]/common/pwaInstall.tsx`
 
 Build both the frontend and the service worker, then access via the backend:
 
@@ -299,7 +275,7 @@ The service worker ([`worker/entry.ts`](worker/entry.ts), bundled into `/sw.js`)
   - This URL is accessible even to non-maintainers.
   - Adding the `staging` label to a PR will force-push the commits of that PR to the staging branch and deploy them. Do not add the `staging` label to more than one PR.
 - Creating a PR will deploy a preview using Vercel.
-  - Accessible from the URL in the vercel-deploy job log. Deployment protection may be in place, restricting access to non-maintainers.
+  - Accessible from the URL in the vercel-deploy job log.
 
 ### Docker
 

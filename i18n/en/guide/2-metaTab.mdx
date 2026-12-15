@@ -1,13 +1,10 @@
-- In the Meta Information tab,
-  - Specify the video ID
-  - Enter information such as the song title, composer, and chart creator
-  - Save the chart
+- The Meta Information tab allows you to enter details such as the video ID, song title, composer, and chart creator, as well as save or load your charts.
 - By saving the chart on the server, a chart ID and sharing link will be generated, allowing other people to play the chart.
-  - Furthermore, by checking "Publish this chart",
-  it can be added to the chart list on the "Play" page of the Falling Nikochan homepage.
-- If you change the chart data (notes, speed, time signature, etc.) and save it, the date and time display will be updated.
-The date and time will not be updated if you only change information such as the title or composer.
+  - By checking "Publish this chart",
+  you can have your chart appear in the list on the "Play" page of the Falling Nikochan website.
+- If you change the chart data (notes, speed, time signature, etc.) and save it to the server, the timestamp will be updated, and play records from users who played previous versions of the chart will no longer be visible.
+  - If you only change metadata such as the title or composer, the timestamp will not be updated and existing play records will be preserved.
 - You can also download and save the chart to your own PC (or tablet, smartphone, etc.).
-  - Falling Nikochan's server is not very trustworthy,
-  so we recommend that you not only save it on the server but also keep a copy for yourself.
-  - It can also be used to temporarily save charts that you are in the process of creating without sending them to the server.
+  - This can be used to temporarily save charts that are still a work in progress, without uploading them to the server. 
+  - Falling Nikochan chart files use the .fn.lua format. These are text files written in the Lua programming language and can be opened using a standard text editor. 
+    - The functions used to define the chart data are provided via the [fn-commands library](https://github.com/na-trium-144/fn-commands). This allows the files to be loaded as Lua programs in environments outside of the Falling Nikochan chart editor.
