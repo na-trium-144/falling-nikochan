@@ -118,10 +118,6 @@ copyFileSync(
   join(process.cwd(), "public/LICENSE")
 );
 
-env.RESULT_BUILD_PUBLIC_JWK = readFileSync(
-  "public/resultBuildKey.json",
-  "utf8"
-);
 const resultBuildPrivKeyBase64 = readFileSync(".resultBuildPrivKey").toString(
   "base64"
 );

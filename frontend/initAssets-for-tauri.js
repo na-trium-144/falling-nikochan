@@ -2,6 +2,7 @@
 import {
   copyFileSync,
   existsSync,
+  writeFileSync,
 } from "node:fs";
 let nodeModulesDir;
 if (existsSync("./node_modules/@fontsource")) {
@@ -16,3 +17,5 @@ copyFileSync(
   `${nodeModulesDir}/wasmoon/dist/glue.wasm`,
   "public/wasmoon_glue.wasm"
 );
+
+writeFileSync(".resultBuildPrivKey", "");

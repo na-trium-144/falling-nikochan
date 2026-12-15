@@ -249,7 +249,7 @@ function Play(props: Props) {
 
   useEffect(() => {
     let canceled = false;
-    if (cid && !queryOptions.nosigning) {
+    if (cid && !queryOptions.nosigning && !isTauri()) {
       initResultSigning(
         cid,
         (key, token) => {
