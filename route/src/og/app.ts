@@ -33,7 +33,6 @@ import { fetchError } from "../error.js";
 import { cache } from "hono/cache";
 import { BaseLogger } from "@hono/structured-logger";
 import { locales } from "@falling-nikochan/i18n/dynamic.js";
-import sharp from "sharp";
 
 const REDIRECT_CACHE_MAX_AGE = 86400;
 
@@ -69,6 +68,7 @@ const ogApp = (config: {
   ImageResponse: any;
   fetchBrief: (e: Bindings, cid: string) => Promise<{ brief: ChartBrief }>;
   fetchStatic: (e: Bindings, url: URL) => Promise<ResponseOK>;
+  sharp: Awaited<typeof import("sharp")>;
 }) =>
   new Hono<{ Bindings: Bindings; Variables: { logger: BaseLogger } }>({
     strict: false,
@@ -88,7 +88,8 @@ const ogApp = (config: {
         // たぶん404 messageは必要か?
         throw new HTTPException(424);
       }
-      const output = await sharp(await res.arrayBuffer())
+      const output = await config
+        .sharp(await res.arrayBuffer())
         .extract({
           left: 70,
           top: 0,

@@ -31,6 +31,7 @@ import { requestId } from "hono/request-id";
 import { structuredLogger } from "@hono/structured-logger";
 import pino from "pino";
 import { cors } from "hono/cors";
+import sharp from "sharp";
 
 const port = 8787;
 
@@ -106,7 +107,7 @@ app
   .use(etag())
   .use(methodNotAllowed(app))
   .route("/api", await apiApp({ getConnInfo, dbMiddleware, fetchStatic }))
-  .route("/og", ogApp({ ImageResponse, fetchBrief, fetchStatic }))
+  .route("/og", ogApp({ ImageResponse, fetchBrief, fetchStatic, sharp }))
   .route("/sitemap.xml", await sitemapApp({ dbMiddleware }))
   .route("/rss.xml", await rssApp({ dbMiddleware }))
   .route("/share", shareApp({ fetchBrief, fetchStatic }))

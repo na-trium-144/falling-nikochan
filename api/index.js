@@ -28,6 +28,7 @@ import { MongoClient } from "mongodb";
 import { createMiddleware } from "hono/factory";
 import { attachDatabasePool } from "@vercel/functions";
 import { structuredLogger } from "@hono/structured-logger";
+import sharp from "sharp";
 
 // export const config = {
 //   runtime: "nodejs",
@@ -65,7 +66,7 @@ app
   .use(etag())
   .use(methodNotAllowed(app))
   .route("/api", await apiApp({ getConnInfo, dbMiddleware, fetchStatic }))
-  .route("/og", ogApp({ ImageResponse, fetchBrief, fetchStatic }))
+  .route("/og", ogApp({ ImageResponse, fetchBrief, fetchStatic, sharp }))
   .route("/sitemap.xml", await sitemapApp({ dbMiddleware }))
   .route("/rss.xml", await rssApp({ dbMiddleware }))
   .route("/share", shareApp({ fetchBrief, fetchStatic }))

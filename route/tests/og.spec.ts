@@ -17,6 +17,7 @@ import {
 import { serializeResultParamsLegacy } from "@falling-nikochan/chart";
 import { structuredLogger } from "@hono/structured-logger";
 import { Hono } from "hono";
+import sharp from "sharp";
 
 const app = new Hono<{ Bindings: Bindings }>({ strict: false });
 app
@@ -33,6 +34,7 @@ app
       ImageResponse,
       fetchBrief,
       fetchStatic: testFetchStatic,
+      sharp,
     })
   )
   .onError(
