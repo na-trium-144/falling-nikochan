@@ -17,7 +17,6 @@ import {
   historyBackWithReview,
   useInsideFrameDetector,
   useStandaloneDetector,
-  useTauriDetector,
 } from "@/common/pwaInstall";
 import { formatErrorMsg } from "@/common/fetch";
 
