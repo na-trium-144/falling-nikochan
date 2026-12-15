@@ -14,12 +14,26 @@ if (!VALID_TYPES.includes(updateType)) {
   process.exit(1);
 }
 
-for (const filePath of ["frontend/package.json", "route/package.json"]) {
+let newVersion;
+
+for (const filePath of [
+  "frontend/package.json",
+  "route/package.json",
+  "src-tauri/tauri.conf.json",
+]) {
   const pkgContent = fs.readFileSync(filePath, "utf8");
   const pkg = JSON.parse(pkgContent);
   const oldVersion = pkg.version;
-  const newVersion = semver.inc(oldVersion, updateType);
+  newVersion = semver.inc(oldVersion, updateType);
   pkg.version = newVersion;
   fs.writeFileSync(filePath, JSON.stringify(pkg, null, 2) + "\n");
   console.log(`${filePath} (${oldVersion} -> ${newVersion})`);
+}
+
+for (const filePath of ["src-tauri/Cargo.toml", "src-tauri/Cargo.lock"]) {
+  const cargoTomlContent = fs
+    .readFileSync(filePath, "utf8")
+    .replace(/version = ".*?"/, `version = "${newVersion}"`);
+  fs.writeFileSync(filePath, cargoTomlContent);
+  console.log(`${filePath} (-> ${newVersion})`);
 }

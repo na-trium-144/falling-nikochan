@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { LocalLoadError, LocalLoadState, SaveState } from "./chartState";
 import { captureAndWrap, formatError } from "@/common/fetch";
 import { useDisplayMode } from "@/scale";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 interface Props {
   chart?: ChartEditing;
@@ -166,6 +167,10 @@ export function MetaTab(props: Props2) {
                 if (isStandalone() || isInsideFrame()) {
                   props.saveEditSession();
                   router.push(`/${props.locale}/play?sid=${props.sessionId}`);
+                } else if (isTauri()) {
+                  invoke("open", {
+                    path: `/${props.locale}/play?sid=${props.sessionId}`,
+                  });
                 } else {
                   window
                     .open(
