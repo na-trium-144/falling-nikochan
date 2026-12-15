@@ -755,9 +755,9 @@ function Play(props: Props) {
     // router.replace(`/share/${cid}`);
     if (isStandalone() || isInsideFrame()) {
       historyBackWithReview();
-    } else if (isTauri()){
+    } else if (isTauri()) {
       getCurrentWebviewWindow().close();
-    }else {
+    } else {
       window.close();
     }
   }, []);
