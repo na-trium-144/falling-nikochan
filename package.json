@@ -34,7 +34,9 @@
     "nbuild": "pnpm run -r --if-present t && pnpm run --filter frontend build && pnpm run --filter frontend postbuild",
     "swbuild": "pnpm run -r --if-present t && pnpm run --filter worker build && pnpm run --filter frontend postbuild",
     "allbuild": "pnpm run -r --if-present t && pnpm run --filter frontend build && pnpm run --filter worker build && pnpm run --filter frontend postbuild",
-    "ldev": "pnpm run --filter route dev"
+    "ldev": "pnpm run --filter route dev",
+    "tdev": "pnpm run --filter tauri dev",
+    "tbuild": "pnpm run --filter tauri build"
   },
   "dependencies": {
     "@falling-nikochan/route": "workspace:*",

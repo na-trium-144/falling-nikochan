@@ -18,6 +18,7 @@ import {
   parseResultParams,
   ResultParams,
   verifyResultParams,
+  YoutubeIdSchema,
 } from "@falling-nikochan/chart";
 import { OGShare } from "./ogShare.js";
 import { OGResult } from "./ogResult.js";
@@ -32,8 +33,11 @@ import { fetchError } from "../error.js";
 import { cache } from "hono/cache";
 import { BaseLogger } from "@hono/structured-logger";
 import { locales } from "@falling-nikochan/i18n/dynamic.js";
+import sharp from "sharp";
 
 const REDIRECT_CACHE_MAX_AGE = 86400;
+
+const DRP_THUMBNAIL_CACHE_MAX_AGE = 86400;
 
 export interface ChartBriefMin {
   ytId: string;
@@ -76,6 +80,28 @@ const ogApp = (config: {
         cacheName: "og",
       })
     )
+    .get("/drpThumbnail/:ytid", async (c) => {
+      // discord rich presence用に、サムネイル画像の中央の正方形をcropして返す
+      const ytid = v.parse(YoutubeIdSchema(), c.req.param("ytid"));
+      const res = await fetch(`https://i.ytimg.com/vi/${ytid}/mqdefault.jpg`);
+      if (!res.ok) {
+        // たぶん404 messageは必要か?
+        throw new HTTPException(424);
+      }
+      const output = await sharp(await res.arrayBuffer())
+        .extract({
+          left: 70,
+          top: 0,
+          width: 180,
+          height: 180,
+        })
+        .jpeg()
+        .toBuffer();
+      return c.body(new Blob([output]), 200, {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": cacheControl(env(c), DRP_THUMBNAIL_CACHE_MAX_AGE),
+      });
+    })
     .get("/:type/:cid", async (c) => {
       const cid = c.req.param("cid");
 

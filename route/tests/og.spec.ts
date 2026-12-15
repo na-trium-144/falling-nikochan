@@ -68,6 +68,21 @@ async function assertOGImage(res: Response) {
 }
 
 describe("ogApp", () => {
+  describe("drpThumbnail", () => {
+    test("should return jpeg image on /drpThumbnail/:ytid", async () => {
+      const res = await app.request("/og/drpThumbnail/kcuF1gta0fQ");
+      expect(res.status).to.equal(200);
+      expect(res.headers.get("content-type")).to.equal("image/jpeg");
+    });
+    test("should return 424 for nonexistent youtube video", async () => {
+      const res = await app.request("/og/drpThumbnail/11111111111");
+      expect(res.status).to.equal(424);
+    });
+    test("should return 400 for invalid youtube video", async () => {
+      const res = await app.request("/og/drpThumbnail/a");
+      expect(res.status).to.equal(400);
+    });
+  });
   describe("share", () => {
     test("should redirect to the same url with data in query parameter", async () => {
       await initDb();

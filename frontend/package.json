@@ -1,6 +1,6 @@
 {
   "name": "@falling-nikochan/frontend",
-  "version": "19.0.0",
+  "version": "19.1.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -16,7 +16,8 @@
     "lint": "tsc --noEmit && eslint app/",
     "dev": "node ./initAssets.js && next dev -H 0.0.0.0 --webpack",
     "build": "typedoc --options ./typedoc.html.config.mjs && typedoc --options ./typedoc.markdown.config.mjs --cleanOutputDir false && node ./initAssets.js && next build --webpack && svgo -f ./public/assets/ -o ./out/assets/",
-    "postbuild": "node ./insertBanner.js && node ./listStaticFiles.js"
+    "postbuild": "node ./insertBanner.js && node ./listStaticFiles.js",
+    "build-for-tauri": "node ./initAssets-for-tauri.js && next build --webpack && svgo -f ./public/assets/ -o ./out/assets/"
   },
   "dependencies": {
     "@falling-nikochan/chart": "workspace:*",
@@ -34,6 +35,7 @@
     "@noble/curves": "catalog:",
     "@sentry/browser": "catalog:sentry",
     "@sentry/nextjs": "catalog:sentry",
+    "@tauri-apps/api": "catalog:tauri",
     "ace-builds": "1.45.2",
     "clsx": "^2.1.1",
     "colorthief": "catalog:",
