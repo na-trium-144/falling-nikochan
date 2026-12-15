@@ -1,4 +1,5 @@
 mod discord;
+mod fetch;
 mod window;
 
 use std::sync::Mutex;
@@ -20,6 +21,9 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())
         .setup(|app| {
             app.manage(Mutex::new(discord::DRPCState::new()));
+            let app_local_data_dir = app.path().app_local_data_dir()?;
+            let app_cache_dir = app.path().app_cache_dir()?;
+            app.manage(fetch::FetchState::new(app_local_data_dir, app_cache_dir)?);
 
             window::new_window(app.handle())?;
 
@@ -35,6 +39,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             discord::set_discord_presence,
             discord::clear_discord_presence,
+            fetch::fetch_backend,
             window::open,
         ]);
 

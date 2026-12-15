@@ -1,7 +1,8 @@
-import wretch, { WretchError } from "wretch";
+import wretch, { WretchError, WretchOptions } from "wretch";
 import QueryStringAddon from "wretch/addons/queryString";
 import { dedupe, retry } from "wretch/middlewares";
 import * as Sentry from "@sentry/nextjs";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { APIError, FETCH_ERROR_STATUS } from "./apiError";
 import { rateLimit } from "@falling-nikochan/chart";
 
@@ -28,10 +29,82 @@ const dedupeMiddleware = dedupe();
  * その場合はunhandledrejectionとして自動でSentryがキャッチし、整形してイベントとして送信される。
  * (ネットワークエラーはいずれの場合でもexpectedとしてマークされSentry送信の対象外)
  */
+async function tauriFetch(url: string, opts: WretchOptions): Promise<Response> {
+  if (opts.signal?.aborted) {
+    throw new DOMException("Aborted", "AbortError");
+  }
+
+  const parsed = new URL(url);
+  const targetUrl =
+    !process.env.BACKEND_PREFIX && parsed.origin === window.location.origin
+      ? parsed.pathname + parsed.search
+      : url;
+
+  const headers: [string, string][] = [];
+  if (opts.headers) {
+    new Headers(opts.headers).forEach((value, key) => {
+      headers.push([key, value]);
+    });
+  }
+
+  let body: number[] | null = null;
+  if (opts.body !== undefined && opts.body !== null) {
+    if (typeof opts.body === "string") {
+      body = Array.from(new TextEncoder().encode(opts.body));
+    } else if (opts.body instanceof Blob) {
+      body = Array.from(new Uint8Array(await opts.body.arrayBuffer()));
+    } else if (opts.body instanceof ArrayBuffer) {
+      body = Array.from(new Uint8Array(opts.body));
+    } else if (ArrayBuffer.isView(opts.body)) {
+      body = Array.from(
+        new Uint8Array(
+          opts.body.buffer,
+          opts.body.byteOffset,
+          opts.body.byteLength
+        )
+      );
+    } else {
+      throw new Error("Unsupported body type for Tauri fetch");
+    }
+  }
+
+  const res = await invoke<{
+    status: number;
+    headers: [string, string][];
+    body: number[];
+  }>("fetch_backend", {
+    req: {
+      url: targetUrl,
+      method: (opts.method ?? "GET").toUpperCase(),
+      headers,
+      body,
+      cache: opts.cache ?? null,
+    },
+  });
+
+  if (opts.signal?.aborted) {
+    throw new DOMException("Aborted", "AbortError");
+  }
+
+  const resHeaders = new Headers();
+  for (const [k, v] of res.headers) {
+    resHeaders.append(k, v);
+  }
+
+  const isNullBody =
+    res.status === 204 || res.status === 205 || res.status === 304;
+  return new Response(isNullBody ? null : new Uint8Array(res.body), {
+    status: res.status,
+    headers: resHeaders,
+  });
+}
+
 export function fetchBackend() {
   const referenceError = new Error();
-  return wretch(process.env.BACKEND_PREFIX || window.location.origin)
-    .addon(QueryStringAddon)
+  const base = wretch(
+    process.env.BACKEND_PREFIX || window.location.origin
+  ).addon(QueryStringAddon);
+  return (isTauri() ? base.fetchPolyfill(tauriFetch) : base)
     .middlewares([
       dedupeMiddleware,
       retry({
