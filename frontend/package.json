@@ -57,7 +57,7 @@
     "react-resize-detector": "12.3.0",
     "valibot": "catalog:",
     "wasmoon": "catalog:",
-    "wretch": "3.0.9",
+    "wretch": "3.1.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {
