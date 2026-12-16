@@ -1,7 +1,7 @@
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use indexmap::IndexMap;
 use std::sync::Mutex;
-use tauri::Window;
+use tauri::{Manager, Window};
 
 const CLIENT_ID: &str = "1581006850273444003";
 
@@ -152,4 +152,10 @@ pub fn clear_discord_presence(window: Window, state_mtx: tauri::State<Mutex<DRPC
     let mut state = state_mtx.lock().unwrap();
     state.activities.shift_remove(window.label());
     state.sync_activity();
+}
+
+pub fn remove_activity(window: &Window) {
+    let state_mtx = window.app_handle().state::<Mutex<DRPCState>>();
+    let mut state = state_mtx.lock().unwrap();
+    state.remove_activity(window.label());
 }

@@ -65,7 +65,7 @@ AIエージェントは以下の特殊な構成に注意してください。
   - ビルドの際、Tauriアプリで使用しないアセット(ogTemplate, app-icon)が `frontend/public/assets/` から削除されます。これらのファイルの削除をgitにコミットしないでください。
 - フロントエンドはweb版と同一のコードベースを使用します。
   - フロントエンド側で使用するTauriのプラグインは `frontend` ワークスペースにインストールする必要があります。`tauri add` コマンドで追加したプラグインはデフォルトで `src-tauri` にインストールされてしまうので、移動が必要です
-  - webとTauriでコードを分岐する必要がある場合は、Tauri専用のロジックはできるだけRust側に記述し、フロントエンドは `isTauri()` または `useTauriDetector()` (common/pwaInstall.tsx) をチェックして分岐しコマンドをinvokeします。
+  - webとTauriでコードを分岐する必要がある場合は、フロントエンドは `isTauri()` または `useTauriDetector()` (common/pwaInstall.tsx) をチェックして分岐しコマンドをinvokeします。
 
 ## Development Workflow Commands
 - **全依存インストール**: `pnpm install`

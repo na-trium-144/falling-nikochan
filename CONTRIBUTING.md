@@ -212,7 +212,7 @@ The service worker ([`worker/entry.ts`](worker/entry.ts), bundled into `/sw.js`)
   ```
 - The frontend shares the same codebase as the web version. 
   - Any Tauri plugins required by the frontend must be installed in the `frontend` workspace. Plugins added via the `tauri add` command are installed in `src-tauri` by default, so they must be moved to the frontend.
-  - If platform-specific logic is needed, keep Tauri-specific code on the Rust side if possible. On the frontend, use `isTauri()` or `useTauriDetector()` (defined in `common/pwaInstall.tsx`) to determine the environment and invoke the appropriate commands.
+  - If platform-specific logic is needed, use `isTauri()` or `useTauriDetector()` (defined in `common/pwaInstall.tsx`) to determine the environment and invoke the appropriate commands.
 
 ## Versioning
 
