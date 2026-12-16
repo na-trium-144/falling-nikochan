@@ -24,9 +24,16 @@ const SessionDataSchema = () =>
     v.object({
       cid: v.string(),
       lvIndex: v.number(),
-      lvHash: v.string(),
-      etag: v.string(),
-      published: v.boolean(),
+      // briefはそのうち削除し、lvHashとetagの直接指定のみに移行する
+      brief: v.optional(
+        v.object({
+          ...ChartBriefSchema().entries,
+          etag: v.string(),
+        })
+      ),
+      lvHash: v.optional(v.string()),
+      etag: v.optional(v.string()),
+      published: v.optional(v.boolean()),
       editing: v.literal(false),
     }),
   ]);

@@ -101,7 +101,7 @@ export function InitPlay({ locale }: { locale: string }) {
     });
     setCid(session.cid);
     setEditing(session.editing);
-    setPublished(!session.editing && session.published);
+    setPublished(!session.editing && !!session.published);
 
     if (session.editing) {
       setChartSeq(
@@ -114,7 +114,9 @@ export function InitPlay({ locale }: { locale: string }) {
       setLvHash(session.brief.levels.at(session.lvIndex)?.hash);
       setErrorMsg(undefined);
     } else {
-      setLvHash(session.lvHash);
+      setLvHash(
+        session.lvHash ?? session.brief?.levels.at(session.lvIndex)?.hash
+      );
       /*
       briefデータのetagをX-If-Matchで送り、データに変更があった場合412が返るので、ユーザーにやり直させる
 
@@ -124,7 +126,7 @@ export function InitPlay({ locale }: { locale: string }) {
       */
       fetchBackend()
         .url(`/api/seqFile/${session.cid}/${session.lvIndex}`)
-        .headers({ "X-If-Match": `"${session.etag}"` })
+        .headers({ "X-If-Match": `"${session.etag ?? session.brief?.etag}"` })
         .get()
         .badRequest(markAsExpected)
         .notFound(markAsExpected)
