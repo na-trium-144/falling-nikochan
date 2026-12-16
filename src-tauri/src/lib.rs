@@ -11,7 +11,7 @@ pub fn run() {
     {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             // 2回起動された場合、新しいウィンドウを作る
-            if let Ok(window) = window::new_window(app) {
+            if let Ok(window) = window::build_initial_window(app) {
                 _ = window.set_focus();
             }
         }));
@@ -21,7 +21,7 @@ pub fn run() {
         .setup(|app| {
             app.manage(Mutex::new(discord::DRPCState::new()));
 
-            window::new_window(app.handle())?;
+            window::build_initial_window(app.handle())?;
 
             Ok(())
         })
