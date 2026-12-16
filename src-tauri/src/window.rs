@@ -3,8 +3,7 @@ use std::{
     sync::atomic::{AtomicUsize, Ordering},
 };
 use tauri::{
-    AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, Wry,
-    webview::PlatformWebview,
+    AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, Wry, webview::PlatformWebview,
 };
 use tauri_plugin_os::locale;
 
@@ -29,8 +28,15 @@ fn new_window<'a>(
 
     let url = WebviewUrl::App(path.trim_start_matches('/').into());
 
-    WebviewWindowBuilder::new(app, label, url)
+    WebviewWindowBuilder::new(app, label.clone(), url)
         .title("Falling Nikochan")
+        .data_directory(
+            app.path()
+                .temp_dir()
+                .unwrap()
+                .join("net.utcode.nikochan.tauri")
+                .join(&label),
+        )
         .on_document_title_changed(|window, title| {
             _ = window.set_title(&title);
         })
