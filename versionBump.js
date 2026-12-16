@@ -30,7 +30,7 @@ for (const filePath of [
   console.log(`${filePath} (${oldVersion} -> ${newVersion})`);
 }
 
-for (const filePath of ["src-tauri/Cargo.toml", "src-tauri/Cargo.lock"]) {
+for (const filePath of ["src-tauri/Cargo.toml"]) {
   const cargoTomlContent = fs
     .readFileSync(filePath, "utf8")
     .replace(/version = ".*?"/, `version = "${newVersion}"`);
