@@ -2,7 +2,10 @@ use std::{
     borrow::Cow,
     sync::atomic::{AtomicUsize, Ordering},
 };
-use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, Wry};
+use tauri::{
+    AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, Wry,
+    webview::PlatformWebview,
+};
 use tauri_plugin_os::locale;
 
 static WINDOW_COUNT: AtomicUsize = AtomicUsize::new(1);
@@ -33,7 +36,27 @@ fn new_window<'a>(
         })
 }
 pub fn build_initial_window<'a>(app: &'a AppHandle) -> tauri::Result<WebviewWindow> {
-    new_window(app, "/".into()).maximized(true).build()
+    let window = new_window(app, "/".into()).maximized(true).build()?;
+    window.with_webview(config_webview)?;
+    Ok(window)
+}
+
+fn config_webview(webview: PlatformWebview) {
+    #[cfg(windows)]
+    unsafe {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_NONE, ICoreWebView2_13, ICoreWebView2Profile3,
+        };
+        use windows::core::Interface;
+
+        let core = webview.controller().CoreWebView2().unwrap();
+        let profile = core.cast::<ICoreWebView2_13>().unwrap().Profile().unwrap();
+        profile
+            .cast::<ICoreWebView2Profile3>()
+            .unwrap()
+            .SetPreferredTrackingPreventionLevel(COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_NONE)
+            .unwrap();
+    }
 }
 
 #[tauri::command]
@@ -51,7 +74,10 @@ pub async fn open(app: AppHandle, window: Window, path: String) -> Result<(), St
         }
     }
 
-    builder.build().map_err(|e| e.to_string())?;
+    let window = builder.build().map_err(|e| e.to_string())?;
+    window
+        .with_webview(config_webview)
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 
