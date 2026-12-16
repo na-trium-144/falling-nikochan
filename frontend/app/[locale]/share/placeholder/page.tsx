@@ -1,7 +1,6 @@
 import { PCHeader2 } from "@/common/header.js";
 import { initMetadata, MetadataProps } from "@/metadata.js";
 import { TitleAsLink } from "@/common/titleLogo.js";
-import { RedirectedWarning } from "@/common/redirectedWarning.js";
 import { Box } from "@/common/box.js";
 import { Features, PoliciesAndLinks } from "@/page.js";
 import { SocialLinks } from "@/common/social.js";
@@ -44,7 +43,7 @@ export default async function Page({ params }: MetadataProps) {
       />
 
       <TitleAsLink className="grow-3 shrink-0" locale={locale} />
-      <RedirectedWarning className="mx-3 main-wide:mx-6 mb-2" />
+      {/*<RedirectedWarning className="mx-3 main-wide:mx-6 mb-2" />*/}
       <div className="w-full max-w-main px-sai-3 main-wide:px-sai-6 grid-centering mb-12">
         <Box classNameOuter="w-full main-wide:w-max h-max max-w-full p-6">
           <ShareBoxFromSSR locale={locale} />

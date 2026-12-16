@@ -8,7 +8,6 @@ import {
 import { Box } from "@/common/box.js";
 import { MobileFooter, TabKeys } from "@/common/footer.js";
 import { ReactNode, RefObject } from "react";
-import { RedirectedWarning } from "@/common/redirectedWarning";
 
 export interface Props {
   classNameInner?: string;
@@ -42,7 +41,7 @@ export function IndexMain(props: Props) {
         locale={locale}
         changeLog={props.changeLog}
       />
-      <RedirectedWarning className="mx-3 main-wide:mx-6 mb-2" />
+      {/*<RedirectedWarning className="mx-3 main-wide:mx-6 mb-2" />*/}
       <div
         className={clsx(
           "w-full overflow-hidden",

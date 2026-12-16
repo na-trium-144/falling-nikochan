@@ -12,7 +12,6 @@ import { MetadataProps } from "./metadata.js";
 import { TopSearchBox, WithTopDemo } from "./topDemo.js";
 import Link from "next/link.js";
 import { ButtonHighlight } from "./common/button.js";
-import { RedirectedWarning } from "./common/redirectedWarning.js";
 import { PWAInstallMain } from "./common/pwaInstall.js";
 import { StatsDisplay } from "./common/stats.js";
 import { Box } from "./common/box.js";
@@ -70,7 +69,7 @@ export default async function Page({ params }: MetadataProps) {
             {t("playNow")}
           </Link>
           <TopSearchBox locale={locale} />
-          <RedirectedWarning />
+          {/*<RedirectedWarning />*/}
           <PWAInstallMain />
         </WithTopDemo>
 
