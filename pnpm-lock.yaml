@@ -212,8 +212,8 @@ catalogs:
       specifier: ~5.2.3
       version: 5.2.3
     mongodb:
-      specifier: 7.9.0
-      version: 7.9.0
+      specifier: 7.10.0
+      version: 7.10.0
     next-intl:
       specifier: 4.15.1
       version: 4.15.1
@@ -337,7 +337,7 @@ importers:
         version: 4.13.18
       mongodb:
         specifier: 'catalog:'
-        version: 7.9.0
+        version: 7.10.0
     devDependencies:
       '@babel/core':
         specifier: catalog:babel
@@ -676,7 +676,7 @@ importers:
         version: 0.5.1
       mongodb:
         specifier: 'catalog:'
-        version: 7.9.0
+        version: 7.10.0
       pino:
         specifier: 10.4.0
         version: 10.4.0
@@ -3968,6 +3968,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   globals@14.0.0:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
@@ -4698,8 +4699,8 @@ packages:
     resolution: {integrity: sha512-ZoS07RoFqpKYQwAk59qmrx8+jJHNHU30UjlU96QktiGn1ltvDr+vCznLX5DiUBLEpMAHatHNWV1nM/74ul66kA==}
     engines: {node: '>=20.19.0'}
 
-  mongodb@7.9.0:
-    resolution: {integrity: sha512-HfpNb8qmfmNxno+Ml5JgHn/nyshK+8xF4ESLCXedRKuGLGRyAvkjcpjk19T2Q+rqC6/FlnZKll4if21R6xs/Tg==}
+  mongodb@7.10.0:
+    resolution: {integrity: sha512-BQuCo2KC+3iqWKYDJNMX3m/v5brHryW8HFzNLhZ0JVhfAxmAYd9n7bnFrbUj01vhQB6jc3EibillgxioT9ruxw==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       '@aws-sdk/credential-providers': ^3.806.0
@@ -4948,6 +4949,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -9946,7 +9948,7 @@ snapshots:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 14.2.0
 
-  mongodb@7.9.0:
+  mongodb@7.10.0:
     dependencies:
       '@mongodb-js/saslprep': 1.6.3
       bson: 7.3.4
