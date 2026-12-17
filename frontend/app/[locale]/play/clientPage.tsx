@@ -84,7 +84,7 @@ export function InitPlay({ locale }: { locale: string }) {
     const q = getQueryOptions();
     setQueryOptions(q);
 
-    (async () => {
+    const update = async () => {
       await waitTauriStorage();
       const session = getSession(q.sid);
       // history.replaceState(null, "", location.pathname);
@@ -152,7 +152,15 @@ export function InitPlay({ locale }: { locale: string }) {
             setErrorMsg(error);
           });
       }
-    })();
+    };
+    update();
+    const storageUpdate = (e: StorageEvent) => {
+      if (e.key === `session-${q.sid}`) {
+        update();
+      }
+    };
+    window.addEventListener("storage", storageUpdate);
+    return () => window.removeEventListener("storage", storageUpdate);
   }, [te]);
 
   useEffect(() => {
