@@ -28,6 +28,15 @@ export function useTauriDetector() {
   useEffect(() => setState(isTauri()), []);
   return state;
 }
+/**
+ * ページ読み込み直後にlocalStorageにアクセスする必要があるページでは、
+ * instrumentation-client.tsで初期化したTauriStorageの初期化完了をこれで待つ
+ */
+export async function waitTauriStorage() {
+  if (isTauri()) {
+    await (window.localStorage as Storage & { pInit: Promise<void> }).pInit;
+  }
+}
 export function useStandaloneDetector() {
   const [state, setState] = useState<boolean | null>(null);
   useEffect(() => setState(isStandalone()), []);

@@ -3,7 +3,8 @@ use std::{
     sync::atomic::{AtomicUsize, Ordering},
 };
 use tauri::{
-    AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, Wry, webview::PlatformWebview,
+    AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, Wry,
+    webview::PlatformWebview,
 };
 use tauri_plugin_os::locale;
 

@@ -2,6 +2,16 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "enables the default permissions",
-  "windows": ["*"],
-  "permissions": ["core:window:allow-close"]
+  "windows": [
+    "*"
+  ],
+  "permissions": [
+    "core:window:allow-close",
+    "store:allow-get-store",
+    "store:allow-set",
+    "store:allow-delete",
+    "store:allow-clear",
+    "store:allow-entries",
+    "core:event:allow-listen"
+  ]
 }

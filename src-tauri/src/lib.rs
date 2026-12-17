@@ -1,12 +1,12 @@
 mod discord;
 mod window;
 
-use std::sync::Mutex;
+use std::{sync::Mutex, time::Duration};
 use tauri::{Manager, RunEvent, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let mut builder = tauri::Builder::default();
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_store::Builder::new().build());
     #[cfg(desktop)]
     {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -19,6 +19,13 @@ pub fn run() {
     builder = builder
         .plugin(tauri_plugin_os::init())
         .setup(|app| {
+            // store.jsonはrust側で1回初期化した後、
+            // frontendのinstrumentation-client.tsでgetStore()して読み込み
+            // localStorageを置き換えて使う
+            tauri_plugin_store::StoreBuilder::new(app, "store.json")
+                .auto_save(Duration::from_millis(2000))
+                .build()?;
+
             app.manage(Mutex::new(discord::DRPCState::new()));
 
             window::build_initial_window(app.handle())?;

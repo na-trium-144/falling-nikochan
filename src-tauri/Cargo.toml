@@ -22,6 +22,7 @@ tauri = { version = "2.13.0", features = [] }
 tauri-plugin-os = "2"
 discord-rich-presence = "1.1.0"
 indexmap = "2.15.0"
+tauri-plugin-store = "2"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
