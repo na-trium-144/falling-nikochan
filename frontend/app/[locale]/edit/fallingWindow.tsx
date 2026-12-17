@@ -86,6 +86,7 @@ export default function FallingWindow(props: Props) {
     rerenderTimeoutRef.current = null;
     const ctx = canvasRef.current?.getContext("2d", {
       alpha: true,
+      desynchronized: true,
     });
     if (
       ctx &&
