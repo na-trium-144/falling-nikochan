@@ -238,15 +238,12 @@ export default function FallingWindow(props: Props) {
       const now = getCurrentTimeSec();
       const ctx = tailsCanvasRef.current?.getContext("2d", {
         alpha: true,
-        desynchronized: true,
       });
       const nctx = nikochanCanvasRef.current?.getContext("2d", {
         alpha: true,
-        desynchronized: true,
       });
       const ectx = effectsCanvasRef.current?.getContext("2d", {
         alpha: true,
-        desynchronized: true,
       });
       if (
         playing &&
