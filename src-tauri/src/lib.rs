@@ -1,11 +1,25 @@
 mod discord;
 mod window;
 
-use std::{sync::Mutex, time::Duration};
+use rfd::{MessageButtons, MessageDialog, MessageLevel};
+use std::{panic, sync::Mutex, time::Duration};
 use tauri::{Manager, RunEvent, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let default_hook = panic::take_hook();
+    panic::set_hook(Box::new(move |panic_info| {
+        default_hook(panic_info);
+        let backtrace = std::backtrace::Backtrace::force_capture();
+        let message = format!("{}\n\n{:#?}", panic_info, backtrace);
+        MessageDialog::new()
+            .set_level(MessageLevel::Error)
+            .set_title("Falling Nikochan - Panic")
+            .set_description(message)
+            .set_buttons(MessageButtons::Ok)
+            .show();
+    }));
+
     let mut builder = tauri::Builder::default().plugin(tauri_plugin_store::Builder::new().build());
     #[cfg(desktop)]
     {

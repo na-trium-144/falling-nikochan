@@ -23,6 +23,7 @@ tauri-plugin-os = "2"
 discord-rich-presence = "1.1.0"
 indexmap = "2.15.0"
 tauri-plugin-store = "2"
+rfd = "0.18.0"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
@@ -35,5 +36,4 @@ tauri-plugin-single-instance = "2"
 codegen-units = 1
 lto = true
 opt-level = "s"
-panic = "abort"
-strip = true
+strip = "debuginfo"
