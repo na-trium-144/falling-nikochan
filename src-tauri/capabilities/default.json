@@ -12,6 +12,7 @@
     "store:allow-delete",
     "store:allow-clear",
     "store:allow-entries",
-    "core:event:allow-listen"
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
   ]
 }

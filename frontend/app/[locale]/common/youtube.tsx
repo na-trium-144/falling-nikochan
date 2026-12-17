@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useResizeDetector } from "react-resize-detector";
 import { SlimeSVG } from "./slime";
+import { useTauriBackground } from "./pwaInstall";
 // import YouTube, { YouTubeEvent, YouTubePlayer } from "react-youtube";
 
 interface Props {
@@ -158,6 +159,9 @@ export function FlexYouTube(props: Props) {
       };
     }
   }, [id, control, ytPlayer]);
+
+  const isTauriBackground = useTauriBackground();
+
   return (
     <div
       className={clsx(
@@ -179,7 +183,8 @@ export function FlexYouTube(props: Props) {
           "absolute inset-0 bg-transparent backdrop-blur-xs -z-1",
           "flex flex-row items-center justify-center",
           "fg-base",
-          !id && "hidden"
+          !id && "hidden",
+          isTauriBackground && "hidden"
         )}
       >
         <SlimeSVG />
@@ -188,7 +193,9 @@ export function FlexYouTube(props: Props) {
       <div
         className="absolute right-0 top-0 origin-top-right "
         style={{
-          transform: `scale(${scale})`,
+          transform:
+            (isTauriBackground ? "translateX(100vw) " : "") +
+            `scale(${scale}) `,
         }}
       >
         <div id="youtube-player" />

@@ -1,4 +1,5 @@
 mod discord;
+mod focus;
 mod window;
 
 use rfd::{MessageButtons, MessageDialog, MessageLevel};
@@ -27,6 +28,7 @@ pub fn run() {
             // 2回起動された場合、新しいウィンドウを作る
             if let Ok(window) = window::build_initial_window(app) {
                 _ = window.set_focus();
+                focus::update_focus(app, window.label());
             }
         }));
     }
@@ -40,13 +42,18 @@ pub fn run() {
                 .auto_save(Duration::from_millis(2000))
                 .build()?;
 
+            app.manage(Mutex::new(focus::LastFocusedWindow::new()));
             app.manage(Mutex::new(discord::DRPCState::new()));
 
-            window::build_initial_window(app.handle())?;
+            let window = window::build_initial_window(app.handle())?;
+            focus::update_focus(app.app_handle(), window.label());
 
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let WindowEvent::Focused(true) = event {
+                focus::update_focus(window.app_handle(), window.label());
+            }
             if let WindowEvent::Destroyed = event {
                 discord::remove_activity(window);
             }
@@ -55,6 +62,7 @@ pub fn run() {
             discord::set_discord_presence,
             discord::clear_discord_presence,
             window::open,
+            focus::is_last_focused_window,
         ]);
 
     let app = builder
