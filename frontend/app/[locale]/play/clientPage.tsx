@@ -84,72 +84,82 @@ export function InitPlay({ locale }: { locale: string }) {
     const q = getQueryOptions();
     setQueryOptions(q);
 
-    const session = getSession(q.sid);
-    // history.replaceState(null, "", location.pathname);
-    if (session === null) {
-      setErrorMsg(te("noSession"));
-      return;
-    }
-    // document.title =
-    //   (session.editing ? "(テストプレイ) " : "") +
-    //   pageTitle(session.cid || "-", session.brief) +
-    //   " | Falling Nikochan";
+    const update = async () => {
+      const session = getSession(q.sid);
+      // history.replaceState(null, "", location.pathname);
+      if (session === null) {
+        setErrorMsg(te("noSession"));
+        return;
+      }
+      // document.title =
+      //   (session.editing ? "(テストプレイ) " : "") +
+      //   pageTitle(session.cid || "-", session.brief) +
+      //   " | Falling Nikochan";
 
-    Sentry.setContext("play.init", {
-      ...q,
-      cid: session.cid,
-      lvIndex: session.lvIndex,
-    });
-    setCid(session.cid);
-    setEditing(session.editing);
-    setPublished(!session.editing && !!session.published);
+      Sentry.setContext("play.init", {
+        ...q,
+        cid: session.cid,
+        lvIndex: session.lvIndex,
+      });
+      setCid(session.cid);
+      setEditing(session.editing);
+      setPublished(!session.editing && !!session.published);
 
-    if (session.editing) {
-      setChartSeq(
-        loadLevel(session.level.freeze, session.level.meta, {
-          offset: session.level.offset,
-          ver: session.level.ver,
-          ...session.brief,
-        })
-      );
-      setLvHash(session.brief.levels.at(session.lvIndex)?.hash);
-      setErrorMsg(undefined);
-    } else {
-      setLvHash(
-        session.lvHash ?? session.brief?.levels.at(session.lvIndex)?.hash
-      );
-      /*
+      if (session.editing) {
+        setChartSeq(
+          loadLevel(session.level.freeze, session.level.meta, {
+            offset: session.level.offset,
+            ver: session.level.ver,
+            ...session.brief,
+          })
+        );
+        setLvHash(session.brief.levels.at(session.lvIndex)?.hash);
+        setErrorMsg(undefined);
+      } else {
+        setLvHash(
+          session.lvHash ?? session.brief?.levels.at(session.lvIndex)?.hash
+        );
+        /*
       briefデータのetagをX-If-Matchで送り、データに変更があった場合412が返るので、ユーザーにやり直させる
 
       標準のIf-MatchにはvercelのCDNが勝手にetag比較して412を返したり、
       (少なくともchromeでは)If-Matchを送るとIf-None-Matchは自動送信されず304時のレスポンスもブラウザが自動処理してくれない
       といった不都合がある
       */
-      fetchBackend()
-        .url(`/api/seqFile/${session.cid}/${session.lvIndex}`)
-        .headers({ "X-If-Match": `"${session.etag ?? session.brief?.etag}"` })
-        .get()
-        .badRequest(markAsExpected)
-        .notFound(markAsExpected)
-        .error(412, (e) => {
-          refreshBrief(session.cid);
-          markAsExpected(e);
-        })
-        .arrayBuffer((buf) => {
-          const seq = msgpack.decode(buf) as ChartSeqData;
-          addRecent("play", session.cid ?? "");
-          updatePlayCountForReview();
-          return { seq, error: undefined };
-        })
-        .catch((e: unknown) => ({
-          seq: undefined,
-          error: captureAndWrap(e),
-        }))
-        .then(({ seq, error }) => {
-          setChartSeq(seq);
-          setErrorMsg(error);
-        });
-    }
+        fetchBackend()
+          .url(`/api/seqFile/${session.cid}/${session.lvIndex}`)
+          .headers({ "X-If-Match": `"${session.etag ?? session.brief?.etag}"` })
+          .get()
+          .badRequest(markAsExpected)
+          .notFound(markAsExpected)
+          .error(412, (e) => {
+            refreshBrief(session.cid);
+            markAsExpected(e);
+          })
+          .arrayBuffer((buf) => {
+            const seq = msgpack.decode(buf) as ChartSeqData;
+            addRecent("play", session.cid ?? "");
+            updatePlayCountForReview();
+            return { seq, error: undefined };
+          })
+          .catch((e: unknown) => ({
+            seq: undefined,
+            error: captureAndWrap(e),
+          }))
+          .then(({ seq, error }) => {
+            setChartSeq(seq);
+            setErrorMsg(error);
+          });
+      }
+    };
+    update();
+    const storageUpdate = (e: StorageEvent) => {
+      if (e.key === `session-${q.sid}`) {
+        update();
+      }
+    };
+    window.addEventListener("storage", storageUpdate);
+    return () => window.removeEventListener("storage", storageUpdate);
   }, [te]);
 
   useEffect(() => {
