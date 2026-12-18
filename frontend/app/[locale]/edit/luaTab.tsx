@@ -48,6 +48,7 @@ import type { Selection } from "ace-builds-internal/selection";
 import type { WorkerInput } from "./luaExecWorker";
 import type Ace from "ace-builds";
 import * as v from "valibot";
+import { fetchAsset } from "@/common/fetch";
 
 // https://github.com/vercel/next.js/discussions/29415
 // import "remote-web-worker";
@@ -90,10 +91,18 @@ export function useLuaExecutor(): LuaExecutor {
   // 実行が完了したらresolverを呼び出した後これをnullにする。
   const workerResolver = useRef<((result: LuaExecResult) => void) | null>(null);
 
+  const wasmBuffer = useRef<Promise<ArrayBuffer> | null>(null);
+  useEffect(() => {
+    wasmBuffer.current = fetchAsset().get("/wasmoon_glue.wasm").arrayBuffer();
+  }, []);
+
   const initWorker = useCallback(() => {
     if (worker.current === null) {
       const thisWorker = new Worker(new URL("luaExecWorker", import.meta.url));
       worker.current = thisWorker;
+      wasmBuffer.current?.then((wasmBuffer) =>
+        thisWorker.postMessage({ wasmBuffer } satisfies WorkerInput)
+      );
       thisWorker.addEventListener("error", (e) => {
         console.error(e);
         if (!initDoneRef.current) {
@@ -157,7 +166,7 @@ export function useLuaExecutor(): LuaExecutor {
         }
       );
     }
-  }, []);
+  }, [wasmBuffer]);
   useEffect(initWorker, [initWorker]);
   if (initError) {
     throw initError;

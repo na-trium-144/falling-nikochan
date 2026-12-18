@@ -1,6 +1,90 @@
 import { APIError } from "@/common/apiError";
 import * as Sentry from "@sentry/nextjs";
+import { isTauri } from "@tauri-apps/api/core";
+import { getStore, Store } from "@tauri-apps/plugin-store";
 import { isbot } from "isbot";
+
+if (isTauri()) {
+  class TauriSyncStorage implements Storage {
+    #cache = new Map<string, string>();
+    #store: Store | null = null;
+    pInit: Promise<void>;
+    constructor() {
+      this.pInit = getStore("store.json").then(async (store) => {
+        if (!store) {
+          throw new Error("Store is not initialized");
+        }
+        store.onChange((key, newValue) => {
+          const oldValue = this.#cache.get(key);
+          if (oldValue !== newValue) {
+            if (newValue === undefined) {
+              this.#cache.delete(key);
+            } else {
+              this.#cache.set(key, String(newValue));
+            }
+            window.dispatchEvent(
+              new StorageEvent("storage", {
+                key,
+                newValue: String(newValue),
+                oldValue,
+              })
+            );
+          }
+        });
+        for (const [key, value] of await store.entries()) {
+          this.#cache.set(key, String(value));
+          window.dispatchEvent(
+            new StorageEvent("storage", {
+              key,
+              newValue: String(value),
+            })
+          );
+        }
+        this.#store = store;
+      });
+    }
+    get length() {
+      return this.#cache.size;
+    }
+    key(index: number) {
+      return Array.from(this.#cache.keys()).at(index) ?? null;
+    }
+    getItem(key: string) {
+      return this.#cache.get(key) ?? null;
+    }
+    setItem(key: string, value: string) {
+      this.#cache.set(key, value);
+      if (this.#store) {
+        this.#store.set(key, String(value));
+      } else {
+        console.warn(`tauriStorage.setItem(${key}): Store is not initialized`);
+      }
+    }
+    removeItem(key: string) {
+      this.#cache.delete(key);
+      if (this.#store) {
+        this.#store.delete(key);
+      } else {
+        console.warn(
+          `tauriStorage.removeItem(${key}): Store is not initialized`
+        );
+      }
+    }
+    clear() {
+      this.#cache.clear();
+      if (this.#store) {
+        this.#store.clear();
+      } else {
+        console.warn(`tauriStorage.clear(): Store is not initialized`);
+      }
+    }
+  }
+  const tauriStorage = new TauriSyncStorage();
+  Object.defineProperty(window, "localStorage", {
+    value: tauriStorage,
+    enumerable: true,
+  });
+}
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,

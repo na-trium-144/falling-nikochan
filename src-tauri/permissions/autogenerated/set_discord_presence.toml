@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-discord-presence"
+description = "Enables the set_discord_presence command without any pre-configured scope."
+commands.allow = ["set_discord_presence"]
+
+[[permission]]
+identifier = "deny-set-discord-presence"
+description = "Denies the set_discord_presence command without any pre-configured scope."
+commands.deny = ["set_discord_presence"]

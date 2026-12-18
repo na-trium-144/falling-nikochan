@@ -487,6 +487,9 @@ importers:
       '@tauri-apps/api':
         specifier: catalog:tauri
         version: 2.13.0
+      '@tauri-apps/plugin-store':
+        specifier: ~2.5.1
+        version: 2.5.1
       ace-builds:
         specifier: 1.45.2
         version: 1.45.2
@@ -2775,6 +2778,9 @@ packages:
     resolution: {integrity: sha512-NhPUU24BnPfofhfPlPCJFPHVG9sVq7B4V9zGCRXFEhXFeNnLtjwnHSDoiR3IXoJUumsKd/q6sNLsMr/rr88GBQ==}
     engines: {node: '>= 10'}
     hasBin: true
+
+  '@tauri-apps/plugin-store@2.5.1':
+    resolution: {integrity: sha512-lm/84hFRWHKayZI08p4upYYvhujcULXZLIJuATz3Ky6ZUN0hlmgvOIUytl8iTJA/no0nfhnaxDDHrPk1C5psaQ==}
 
   '@tsconfig/node23@23.0.7':
     resolution: {integrity: sha512-qSgQ885fHr13yoB4A1VnUDcOnBbOqulizgwNB56gWxWheF9WLSDsGYCS7DjGmEBape2dYFxyNBzi4xViBE5/Zw==}
@@ -7696,6 +7702,10 @@ snapshots:
       '@tauri-apps/cli-win32-arm64-msvc': 2.13.0
       '@tauri-apps/cli-win32-ia32-msvc': 2.13.0
       '@tauri-apps/cli-win32-x64-msvc': 2.13.0
+
+  '@tauri-apps/plugin-store@2.5.1':
+    dependencies:
+      '@tauri-apps/api': 2.13.0
 
   '@tsconfig/node23@23.0.7': {}
 

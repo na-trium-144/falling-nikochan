@@ -19,7 +19,8 @@ import ProgressBar from "./progressBar";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 
 const SW_ALLOWED_ORIGINS = ["https://nikochan.utcode.net"];
 
@@ -28,6 +29,40 @@ export function useTauriDetector() {
   useEffect(() => setState(isTauri()), []);
   return state;
 }
+/**
+ * ページ読み込み直後にlocalStorageにアクセスする必要があるページでは、
+ * instrumentation-client.tsで初期化したTauriStorageの初期化完了をこれで待つ
+ */
+export async function waitTauriStorage() {
+  if (isTauri()) {
+    await (window.localStorage as Storage & { pInit: Promise<void> }).pInit;
+  }
+}
+/**
+ * Tauriで複数ウィンドウを開いておりその中で最前面でない場合trueを返す。
+ * (src-tauri/src/focus.rs が返す値の逆)
+ * trueの場合、canvasの更新頻度を落としたりYouTube埋め込みを画面外に移動したりして負荷を減らす。
+ *
+ * Tauri以外ではfalse
+ */
+export function useTauriBackground() {
+  const [isTauriBackground, setIsTauriBackground] = useState(false);
+  useEffect(() => {
+    if (isTauri()) {
+      const update = () => {
+        invoke<boolean>("is_last_focused_window", {}).then((result) =>
+          setIsTauriBackground(!result)
+        );
+      };
+      const unlisten = listen("last-focused-window-changed", update);
+      return () => {
+        unlisten.then((fn) => fn());
+      };
+    }
+  }, []);
+  return isTauriBackground;
+}
+
 export function useStandaloneDetector() {
   const [state, setState] = useState<boolean | null>(null);
   useEffect(() => setState(isStandalone()), []);

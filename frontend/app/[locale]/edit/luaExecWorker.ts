@@ -7,28 +7,36 @@ import {
   LuaExecResult,
 } from "@falling-nikochan/chart";
 import * as v from "valibot";
-import { LuaFactory } from "wasmoon";
+import { LuaEngine, LuaFactory } from "wasmoon";
 
 const worker = self as unknown as Worker;
 
-export interface WorkerInput {
-  code: string;
-  options: LuaExecOptions;
-}
+export type WorkerInput =
+  | {
+      code: string;
+      options: LuaExecOptions;
+    }
+  | { wasmBuffer: ArrayBuffer };
 
-(async () => {
-  const factory = new LuaFactory(
-    process.env.ASSET_PREFIX + "/wasmoon_glue.wasm"
-  );
-  await factory.mountFile(
-    "/usr/local/share/lua/5.4/fn-commands.lua",
-    fnCommandsLib
-  );
-
-  worker.addEventListener(
-    "message",
-    async ({ data: { code, options } }: MessageEvent<WorkerInput>) => {
-      const lua = await factory.createEngine();
+let factory: LuaFactory | null = null;
+worker.addEventListener(
+  "message",
+  async ({ data }: MessageEvent<WorkerInput>) => {
+    if ("wasmBuffer" in data) {
+      factory = new LuaFactory(
+        // 直接fetchするとTauriにCORSで弾かれるので、メインスレッドでfetchしたものをmessageで渡す
+        // process.env.ASSET_PREFIX + "/wasmoon_glue.wasm"
+        URL.createObjectURL(
+          new Blob([data.wasmBuffer], { type: "application/wasm" })
+        )
+      );
+      await factory.mountFile(
+        "/usr/local/share/lua/5.4/fn-commands.lua",
+        fnCommandsLib
+      );
+      worker.postMessage("initDone");
+    } else {
+      const { code, options } = data;
       let result: LuaExecResult = {
         stdout: [],
         err: [],
@@ -37,19 +45,24 @@ export interface WorkerInput {
         rawReturnValue: undefined,
         step: null,
       };
+      let lua: LuaEngine | null = null;
       try {
+        if (!factory) {
+          throw new Error("Factory not initialized");
+        }
+        lua = await factory.createEngine();
         lua.global.set("print", (...args: unknown[]) => {
           result.stdout.push(args.map((a) => String(a)).join("\t"));
         });
 
         /*
-      実行前に Note(...) → NoteStatic(行番号, ...) に置き換え、
-      引数に渡された行番号をNoteCommandといっしょに保存
-      保存した行番号は、その音符を(Noteタブなどから)編集したときに
-      luaの該当の部分を修正するために使う。
-      Note()の引数に変数が入っていたりする場合は置き換えない (行番号はnullにする)
-      この場合Noteタブなどから編集できない
-    */
+    実行前に Note(...) → NoteStatic(行番号, ...) に置き換え、
+    引数に渡された行番号をNoteCommandといっしょに保存
+    保存した行番号は、その音符を(Noteタブなどから)編集したときに
+    luaの該当の部分を修正するために使う。
+    Note()の引数に変数が入っていたりする場合は置き換えない (行番号はnullにする)
+    この場合Noteタブなどから編集できない
+  */
 
         const lines = code.split("\n");
         let codeStatic: string[] = [];
@@ -160,7 +173,7 @@ export interface WorkerInput {
         });
         result.errorLine = firstErrorLine;
       } finally {
-        lua.global.close();
+        lua?.global.close();
       }
       if (result.levelFreezed) {
         if (result.levelFreezed.bpmChanges.length === 0) {
@@ -189,7 +202,5 @@ export interface WorkerInput {
       }
       worker.postMessage(result);
     }
-  );
-
-  worker.postMessage("initDone");
-})();
+  }
+);

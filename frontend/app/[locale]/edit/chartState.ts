@@ -33,7 +33,7 @@ import * as msgpack from "@msgpack/msgpack";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import saveAs from "file-saver";
-import { isInsideFrame, isStandalone } from "@/common/pwaInstall";
+import { isInsideFrame, isStandalone, waitTauriStorage } from "@/common/pwaInstall";
 import * as v from "valibot";
 import fnCommandsPackageJson from "fn-commands/package.json";
 import { captureAndWrap, fetchBackend } from "@/common/fetch";
@@ -178,6 +178,8 @@ export function useChartState(props: Props) {
     async (cid: string, options: FetchChartOptions) => {
       setChartState({ state: "loading" });
       setSavePasswd(options.savePasswd);
+
+      await waitTauriStorage();
 
       const initialPasswd: CurrentPasswd = {
         ph: getPasswd(cid),

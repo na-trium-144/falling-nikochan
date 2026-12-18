@@ -36,6 +36,7 @@
     "@sentry/browser": "catalog:sentry",
     "@sentry/nextjs": "catalog:sentry",
     "@tauri-apps/api": "catalog:tauri",
+    "@tauri-apps/plugin-store": "~2.5.1",
     "ace-builds": "1.45.2",
     "clsx": "^2.1.1",
     "colorthief": "catalog:",

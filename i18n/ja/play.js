@@ -9,9 +9,7 @@ export default {
       reset: "もう一度",
       exit: "やめる",
       howToPause: "画面上部の <pause></pause> ボタンを押すことで停止できます。",
-      editingNotification:
-        "編集画面で変更した譜面は、" +
-        "ページ再読み込みでこちらに反映されます。",
+      editingNotification: "編集画面で変更した譜面は、自動的に反映されます。",
       option: "オプション",
       auto: "オートプレイ",
       enableSE: "キー/タップ音を鳴らす",

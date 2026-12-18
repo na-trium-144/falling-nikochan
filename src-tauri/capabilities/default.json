@@ -3,5 +3,19 @@
   "identifier": "default",
   "description": "enables the default permissions",
   "windows": ["*"],
-  "permissions": ["core:window:allow-close"]
+  "permissions": [
+    "core:window:allow-close",
+    "store:allow-get-store",
+    "store:allow-set",
+    "store:allow-delete",
+    "store:allow-clear",
+    "store:allow-entries",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-set-discord-presence",
+    "allow-clear-discord-presence",
+    "allow-open",
+    "allow-fetch-backend",
+    "allow-is-last-focused-window"
+  ]
 }

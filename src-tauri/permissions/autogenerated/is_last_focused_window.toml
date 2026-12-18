@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-is-last-focused-window"
+description = "Enables the is_last_focused_window command without any pre-configured scope."
+commands.allow = ["is_last_focused_window"]
+
+[[permission]]
+identifier = "deny-is-last-focused-window"
+description = "Denies the is_last_focused_window command without any pre-configured scope."
+commands.deny = ["is_last_focused_window"]
