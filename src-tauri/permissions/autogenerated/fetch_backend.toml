@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fetch-backend"
+description = "Enables the fetch_backend command without any pre-configured scope."
+commands.allow = ["fetch_backend"]
+
+[[permission]]
+identifier = "deny-fetch-backend"
+description = "Denies the fetch_backend command without any pre-configured scope."
+commands.deny = ["fetch_backend"]

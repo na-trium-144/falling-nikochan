@@ -15,6 +15,7 @@
     "allow-set-discord-presence",
     "allow-clear-discord-presence",
     "allow-open",
+    "allow-fetch-backend",
     "allow-is-last-focused-window"
   ]
 }

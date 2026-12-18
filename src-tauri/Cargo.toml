@@ -22,6 +22,11 @@ tauri = { version = "2.13.0", features = ["dynamic-acl"] }
 tauri-plugin-os = "2"
 discord-rich-presence = "1.1.0"
 indexmap = "2.15.0"
+reqwest = { version = "0.13", features = ["cookies", "gzip"] }
+reqwest-middleware = "0.5"
+reqwest_cookie_store = "0.10"
+cookie_store = "0.22"
+http-cache-reqwest = "1.0.0-alpha.11"
 tauri-plugin-store = "2"
 rfd = "0.18.0"
 

@@ -1,5 +1,6 @@
 mod discord;
 mod focus;
+mod fetch;
 mod window;
 
 use rfd::{MessageButtons, MessageDialog, MessageLevel};
@@ -63,6 +64,9 @@ pub fn run() {
 
             app.manage(Mutex::new(focus::LastFocusedWindow::new()));
             app.manage(Mutex::new(discord::DRPCState::new()));
+            let app_local_data_dir = app.path().app_local_data_dir()?;
+            let app_cache_dir = app.path().app_cache_dir()?;
+            app.manage(fetch::FetchState::new(app_local_data_dir, app_cache_dir)?);
 
             let window = window::build_initial_window(app.handle())?;
             focus::update_focus(app.app_handle(), window.label());
@@ -81,6 +85,7 @@ pub fn run() {
             // build.rsのAppManifestにも追加する必要がある
             discord::set_discord_presence,
             discord::clear_discord_presence,
+            fetch::fetch_backend,
             window::open,
             focus::is_last_focused_window,
         ]);

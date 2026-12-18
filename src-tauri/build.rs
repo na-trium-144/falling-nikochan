@@ -15,6 +15,7 @@ fn main() {
         tauri_build::AppManifest::new().commands(&[
             "set_discord_presence",
             "clear_discord_presence",
+            "fetch_backend",
             "open",
             "is_last_focused_window",
         ]),

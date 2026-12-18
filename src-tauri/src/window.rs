@@ -51,6 +51,7 @@ fn new_window<'a>(
                 .permission("core:event:allow-unlisten")
                 .permission("allow-set-discord-presence")
                 .permission("allow-clear-discord-presence")
+                .permission("allow-fetch-backend")
                 .permission("allow-open")
                 .permission("allow-is-last-focused-window")
                 .window(label.clone()),
