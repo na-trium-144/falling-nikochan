@@ -720,6 +720,9 @@ importers:
 
   src-electron:
     dependencies:
+      '@falling-nikochan/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@falling-nikochan/route':
         specifier: workspace:*
         version: link:../route

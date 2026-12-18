@@ -60,7 +60,7 @@ function createBrowserWindow(
   win.webContents.setWindowOpenHandler(({ url }) => {
     try {
       const parsed = new URL(url);
-      if (parsed.origin === appOrigin) {
+      if (`${parsed.protocol}//${parsed.host}` === appOrigin) {
         if (win.isMaximized()) {
           createBrowserWindow(url, drpcState, { maximized: true });
         } else {

@@ -110,7 +110,8 @@ export function backendOrigin(
     if (c.req.header("x-forwarded-proto")) {
       url.protocol = c.req.header("x-forwarded-proto")!;
     }
-    return url.origin;
+    // return url.origin;
+    return `${url.protocol}//${url.host}`;
   }
 }
 

@@ -6,10 +6,13 @@ import {
   redirectApp,
   requestServeStatic,
   rewriteRequestPath,
+  onError,
 } from "@falling-nikochan/route";
 import { app, protocol } from "electron";
-import { Hono } from "hono";
+import { Context, Hono } from "hono";
 import path from "node:path";
+import { locales } from "@falling-nikochan/i18n/staticMin.js";
+import { structuredLogger } from "@hono/structured-logger";
 
 export const APP_SCHEME = "app";
 export const APP_HOST = "localhost";
@@ -33,11 +36,38 @@ export function registerAppProtocol(): void {
   });
   const fetchStatic = requestServeStatic(serveStatic);
 
+  const languageDetector = async (c: Context, next: () => Promise<void>) => {
+    const systemLangs = app.getPreferredSystemLanguages().map((l) => {
+      try {
+        return new Intl.Locale(l).language;
+      } catch {
+        return l;
+      }
+    });
+    const lang = systemLangs.find((l) => locales.includes(l)) || "en";
+    c.set("language", lang);
+    await next();
+  };
+
   const honoApp = new Hono<{ Bindings: Bindings }>({ strict: false })
-    .route("/", redirectApp({ fetchStatic }))
+    .use(
+      structuredLogger({
+        createLogger: () => console,
+        onRequest: () => undefined,
+        onResponse: () => undefined,
+      })
+    )
+    .route("/", redirectApp({ fetchStatic, languageDetector }))
     .use("/*", serveStatic)
-    .use(languageDetector())
-    .notFound(notFound({ fetchStatic }));
+    .use(languageDetector)
+    .notFound(notFound({ fetchStatic }))
+    .onError(
+      onError({
+        fetchStatic: fetchStatic,
+        captureException: null,
+        setTransactionName: null,
+      })
+    );
 
   protocol.handle(APP_SCHEME, (request) => honoApp.fetch(request));
 }

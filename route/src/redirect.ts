@@ -17,7 +17,6 @@ const redirectApp = (config: {
   fetchStatic: (e: Bindings, url: URL) => Promise<ResponseOK>;
 }) =>
   new Hono<{ Bindings: Bindings }>({ strict: false })
-    .use(config?.languageDetector || languageDetector())
     .get("/edit/:cid", (c) => {
       // deprecated (used until ver6.15)
       const q = new URLSearchParams(new URL(c.req.url).search);
@@ -74,25 +73,33 @@ const redirectApp = (config: {
           return c.notFound();
       }
     })
-    .on("get", ["/", "/edit", "/main/*", "/play"], async (c) => {
-      const search = new URL(c.req.url).search;
-      const path = c.req.path === "/" ? "" : c.req.path;
-      const lang = c.get("language");
-      const redirected = new URL(`/${lang}${path}${search}`, backendOrigin(c));
-      if (isbot(c.req.header("User-Agent"))) {
-        try {
-          // crawlerに対してはリダイレクトのレスポンスを返す代わりにリダイレクト先のページを直接返す
-          const res = await config.fetchStatic(env(c), new URL(redirected));
-          return c.body(res.body as ReadableStream, 200, {
-            "Content-Type": res.headers.get("Content-Type") || "text/html",
-            "Cache-Control": "no-store",
-          });
-        } catch {
-          // ignore when the redirected url does not exist (is also redirect)
+    .on(
+      "get",
+      ["/", "/edit", "/main/*", "/play"],
+      config?.languageDetector || languageDetector(),
+      async (c) => {
+        const search = new URL(c.req.url).search;
+        const path = c.req.path === "/" ? "" : c.req.path;
+        const lang = c.get("language");
+        const redirected = new URL(
+          `/${lang}${path}${search}`,
+          backendOrigin(c)
+        );
+        if (isbot(c.req.header("User-Agent"))) {
+          try {
+            // crawlerに対してはリダイレクトのレスポンスを返す代わりにリダイレクト先のページを直接返す
+            const res = await config.fetchStatic(env(c), new URL(redirected));
+            return c.body(res.body as ReadableStream, 200, {
+              "Content-Type": res.headers.get("Content-Type") || "text/html",
+              "Cache-Control": "no-store",
+            });
+          } catch {
+            // ignore when the redirected url does not exist (is also redirect)
+          }
         }
+        c.header("cache-control", "no-store, private");
+        return c.redirect(redirected, 307);
       }
-      c.header("cache-control", "no-store, private");
-      return c.redirect(redirected, 307);
-    });
+    );
 
 export default redirectApp;

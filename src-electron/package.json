@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@falling-nikochan/route": "workspace:*",
+    "@falling-nikochan/i18n": "workspace:*",
     "@hono/node-server": "2.1.7",
     "@xhayper/discord-rpc": "1.5.1",
     "dotenv": "catalog:",

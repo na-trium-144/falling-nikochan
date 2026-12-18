@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu, protocol } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, protocol, session } from "electron";
 import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";
@@ -56,6 +56,20 @@ if (!gotSingleInstanceLock) {
 
     if (!useDevServer()) {
       registerAppProtocol();
+
+      session.defaultSession.webRequest.onBeforeSendHeaders(
+    {
+      urls: [
+        '*://*.youtube.com/*',
+        '*://*.youtube-nocookie.com/*',
+        '*://*.googlevideo.com/*',
+      ],
+    },
+    (details, callback) => {
+      details.requestHeaders['Referer'] = 'https://localhost/'; // 任意の有効なHTTPS/HTTP URL
+      callback({ requestHeaders: details.requestHeaders });
+    }
+  );
     }
 
     drpcState = new DRPCState(resolveBackendPrefix());
