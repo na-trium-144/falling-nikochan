@@ -5,6 +5,7 @@ packages:
   - route
   - worker
   - src-tauri
+  - src-electron
 
 allowBuilds:
   '@google/genai': true
@@ -12,6 +13,8 @@ allowBuilds:
   '@sentry/cli': true
   '@swc/core': true
   core-js: false
+  electron: true
+  electron-winstaller: false
   esbuild: true
   protobufjs: false
   sharp: true

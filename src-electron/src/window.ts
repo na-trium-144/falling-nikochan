@@ -1,0 +1,98 @@
+import { app, BrowserWindow, shell } from "electron";
+import fs from "node:fs";
+import path from "node:path";
+import type { DRPCState } from "./discord.js";
+import { APP_ORIGIN } from "./protocol.js";
+
+export function useDevServer(): boolean {
+  return !app.isPackaged && process.env.ELECTRON_USE_OUT !== "1";
+}
+
+export function getAppOrigin(): string {
+  return useDevServer()
+    ? process.env.ELECTRON_DEV_URL || "http://localhost:3000"
+    : APP_ORIGIN;
+}
+
+function getWindowIconPath(): string | undefined {
+  const iconPath = app.isPackaged
+    ? path.join(process.resourcesPath, "icon.png")
+    : path.resolve(
+        import.meta.dirname,
+        "../../frontend/public/assets/app-icon-512-transparent.png"
+      );
+  return fs.existsSync(iconPath) ? iconPath : undefined;
+}
+
+function createBrowserWindow(
+  targetUrl: string,
+  drpcState: DRPCState,
+  options: {
+    maximized?: boolean;
+    width?: number;
+    height?: number;
+  } = {}
+): BrowserWindow {
+  console.log(`opening: ${targetUrl}`);
+
+  const win = new BrowserWindow({
+    title: "Falling Nikochan",
+    width: options.width ?? 1280,
+    height: options.height ?? 800,
+    icon: getWindowIconPath(),
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(import.meta.dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  win.setMenuBarVisibility(false);
+
+  if (options.maximized) {
+    win.maximize();
+  }
+
+  const appOrigin = getAppOrigin();
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.origin === appOrigin) {
+        if (win.isMaximized()) {
+          createBrowserWindow(url, drpcState, { maximized: true });
+        } else {
+          const [width, height] = win.getContentSize();
+          createBrowserWindow(url, drpcState, { width, height });
+        }
+      } else if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        void shell.openExternal(url);
+      }
+    } catch {
+      // ignore invalid URLs
+    }
+    return { action: "deny" };
+  });
+
+  win.on("closed", () => {
+    drpcState.removeActivity(win);
+  });
+
+  void win.loadURL(targetUrl);
+
+  return win;
+}
+
+export function newWindow(drpcState: DRPCState): BrowserWindow {
+  const appOrigin = getAppOrigin();
+  if (useDevServer()) {
+    const osLocale = app.getLocale();
+    const targetPath = osLocale.startsWith("ja") ? "/ja" : "/en";
+    return createBrowserWindow(`${appOrigin}${targetPath}`, drpcState, {
+      maximized: true,
+    });
+  }
+  return createBrowserWindow(`${appOrigin}/`, drpcState, { maximized: true });
+}

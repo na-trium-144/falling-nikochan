@@ -44,6 +44,7 @@ import {
   useInsideFrameDetector,
   useStandaloneDetector,
   useTauriDetector,
+  useElectronDetector,
 } from "@/common/pwaInstall.jsx";
 import { useSE } from "@/common/se.js";
 import { useSETimer } from "./seTimer.js";
@@ -73,6 +74,7 @@ export default function Edit(props: {
   const { isTouch, isMobileEdit } = useDisplayMode();
   const standalone = useStandaloneDetector();
   const isTauri = useTauriDetector();
+  const isElectron = useElectronDetector();
   const insideFrame = useInsideFrameDetector();
 
   const luaExecutor = useLuaExecutor();
@@ -157,8 +159,27 @@ export default function Edit(props: {
       return () => {
         invoke("clear_discord_presence", {});
       };
+    } else if (isElectron) {
+      window.electronAPI!.setDiscordPresence({
+        details: `${deferredMeta.title} / ${deferredMeta.composer}`,
+        isEditing: true,
+        publicCid:
+          chart?.meta.published && deferredMeta.cid ? deferredMeta.cid : null,
+        ytid: chart?.meta.ytId,
+      });
+
+      return () => {
+        window.electronAPI!.clearDiscordPresence();
+      };
     }
-  }, [isTauri, deferredMeta, chart?.meta.published, chart?.meta.ytId, t]);
+  }, [
+    isTauri,
+    isElectron,
+    deferredMeta,
+    chart?.meta.published,
+    chart?.meta.ytId,
+    t,
+  ]);
 
   const [sessionId, setSessionId] = useState<number>();
   const sessionDataRef = useRef<SessionData | null>(null);

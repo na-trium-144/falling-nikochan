@@ -66,6 +66,7 @@ import { useFestival } from "@/common/festival.js";
 import { useYouTubeSync } from "./youtubeSync.js";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { isElectron } from "@/common/pwaInstall";
 
 export function InitPlay({ locale }: { locale: string }) {
   const te = useTranslations("error");
@@ -163,6 +164,17 @@ export function InitPlay({ locale }: { locale: string }) {
       return () => {
         invoke("clear_discord_presence", {});
       };
+    } else if (chartSeq && isElectron()) {
+      window.electronAPI!.setDiscordPresence({
+        details: `${chartSeq.title} / ${chartSeq.composer}`,
+        isEditing: false,
+        publicCid: published && cid ? cid : null,
+        ytid: chartSeq.ytId,
+      });
+
+      return () => {
+        window.electronAPI!.clearDiscordPresence();
+      };
     }
   }, [chartSeq, published, cid]);
 
@@ -251,7 +263,7 @@ function Play(props: Props) {
 
   useEffect(() => {
     let canceled = false;
-    if (cid && !queryOptions.nosigning && !isTauri()) {
+    if (cid && !queryOptions.nosigning && !isTauri() && !isElectron()) {
       initResultSigning(
         cid,
         (key, token) => {
@@ -759,6 +771,8 @@ function Play(props: Props) {
       historyBackWithReview();
     } else if (isTauri()) {
       getCurrentWebviewWindow().close();
+    } else if (isElectron()) {
+      window.electronAPI!.close();
     } else {
       window.close();
     }

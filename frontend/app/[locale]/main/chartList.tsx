@@ -6,6 +6,7 @@ import {
 } from "@falling-nikochan/chart";
 import clsx from "clsx/lite";
 import ArrowRight from "@icon-park/react/lib/icons/ArrowRight";
+import { invoke } from "@tauri-apps/api/core";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
@@ -36,7 +37,6 @@ import { captureAndWrap, fetchBackend, formatError } from "@/common/fetch.js";
 import * as v from "valibot";
 import { useDisplayMode } from "@/scale.js";
 import PlayOne from "@icon-park/react/lib/icons/PlayOne.js";
-import { invoke } from "@tauri-apps/api/core";
 
 export type ChartListType = "recent" | "recentEdit" | "popular" | "latest";
 

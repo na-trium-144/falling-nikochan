@@ -20,6 +20,7 @@ for (const filePath of [
   "frontend/package.json",
   "route/package.json",
   "src-tauri/tauri.conf.json",
+  "src-electron/package.json",
 ]) {
   const pkgContent = fs.readFileSync(filePath, "utf8");
   const pkg = JSON.parse(pkgContent);

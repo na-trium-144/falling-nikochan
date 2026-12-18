@@ -23,9 +23,19 @@ import { isTauri } from "@tauri-apps/api/core";
 
 const SW_ALLOWED_ORIGINS = ["https://nikochan.utcode.net"];
 
+export function isElectron(): boolean {
+  return (
+    typeof window !== "undefined" && Boolean(window.electronAPI?.isElectron)
+  );
+}
 export function useTauriDetector() {
   const [state, setState] = useState<boolean | null>(null);
   useEffect(() => setState(isTauri()), []);
+  return state;
+}
+export function useElectronDetector() {
+  const [state, setState] = useState<boolean | null>(null);
+  useEffect(() => setState(isElectron()), []);
   return state;
 }
 export function useStandaloneDetector() {
@@ -273,12 +283,14 @@ export function PWAInstallProvider(props: { children: ReactNode }) {
     Sentry.setContext("pwaInstall.mode", {
       standalone: isStandalone(),
       tauri: isTauri(),
+      electron: isElectron(),
       androidTWA: isAndroidTWA(),
       insideFrame: isInsideFrame(),
     });
     setDismissed(
       isStandalone() ||
         isTauri() ||
+        isElectron() ||
         localStorage.getItem("PWADismissed") === "1"
     );
   }, []);
@@ -532,7 +544,8 @@ export function PWAInstallDesc(props: { block?: boolean; className?: string }) {
   const { os } = useOSDetector();
   const isStandalone = useStandaloneDetector();
   const isTauri = useTauriDetector();
-  if (isStandalone === false && isTauri === false) {
+  const isElectron = useElectronDetector();
+  if (isStandalone === false && isTauri === false && isElectron === false) {
     if (os === "android") {
       if (deferredPrompt) {
         if (props.block) {

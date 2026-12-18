@@ -24,7 +24,7 @@ copyFileSync(
 
 writeFileSync(".resultBuildPrivKey", "");
 
-if (!process.env.TAURI_ENV_DEBUG) {
+if (!process.env.TAURI_ENV_DEBUG && !process.env.ELECTRON_ENV_DEBUG) {
   // 使わないファイルの削除
   console.log("Removing assets not used in tauri:");
   for (const file of readdirSync("./public/assets")) {

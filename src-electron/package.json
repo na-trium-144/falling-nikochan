@@ -1,0 +1,27 @@
+{
+  "name": "@falling-nikochan/electron",
+  "version": "19.2.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Falling Nikochan Desktop App (Electron)",
+  "author": "ut.code();",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "lint": "tsc --noEmit && eslint src/",
+    "build:ts": "tsc",
+    "dev": "pnpm run build:ts && electron .",
+    "build": "pnpm run build:ts && pnpm run -w t && pnpm run --filter frontend build-for-desktop && electron-builder"
+  },
+  "dependencies": {
+    "@falling-nikochan/route": "workspace:*",
+    "@hono/node-server": "2.1.7",
+    "@xhayper/discord-rpc": "1.5.1",
+    "dotenv": "catalog:",
+    "hono": "catalog:"
+  },
+  "devDependencies": {
+    "electron": "45.8.0",
+    "electron-builder": "26.18.0"
+  }
+}

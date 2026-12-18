@@ -1,0 +1,26 @@
+appId: net.utcode.nikochan.electron
+productName: Falling Nikochan
+copyright: Copyright © ut.code();
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+extraResources:
+  - from: ../frontend/out
+    to: frontend-out
+  - from: ../frontend/public/assets/app-icon-512-transparent.png
+    to: icon.png
+win:
+  target:
+    - nsis
+  icon: ../frontend/public/assets/app-icon-512-transparent.png
+mac:
+  target:
+    - dmg
+  icon: ../frontend/public/assets/app-icon-512-transparent.png
+linux:
+  target:
+    - AppImage
+  icon: ../frontend/public/assets/app-icon-512-transparent.png
+  category: Game
