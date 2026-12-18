@@ -38,6 +38,7 @@ fn new_window<'a>(
                 .join("net.utcode.nikochan.tauri")
                 .join(&label),
         )
+        .min_inner_size(768.0, 384.0)
         .on_document_title_changed(|window, title| {
             _ = window.set_title(&title);
         })
