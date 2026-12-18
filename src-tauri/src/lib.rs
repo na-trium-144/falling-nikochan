@@ -3,8 +3,19 @@ mod focus;
 mod window;
 
 use rfd::{MessageButtons, MessageDialog, MessageLevel};
+#[cfg(not(windows))]
+use std::net::TcpListener;
 use std::{panic, sync::Mutex, time::Duration};
 use tauri::{Manager, RunEvent, WindowEvent};
+
+#[cfg(not(windows))]
+fn available_port() -> u16 {
+    TcpListener::bind("localhost:0")
+        .expect("Failed to bind an available port")
+        .local_addr()
+        .expect("Failed to get local address")
+        .port()
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -35,6 +46,14 @@ pub fn run() {
     builder = builder
         .plugin(tauri_plugin_os::init())
         .setup(|app| {
+            #[cfg(not(windows))]
+            {
+                let port = available_port();
+                app.handle()
+                    .plugin(tauri_plugin_localhost::Builder::new(port).build())?;
+                app.manage(window::WebviewPort(port));
+            }
+
             // store.jsonはrust側で1回初期化した後、
             // frontendのinstrumentation-client.tsでgetStore()して読み込み
             // localStorageを置き換えて使う
@@ -59,6 +78,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            // build.rsのAppManifestにも追加する必要がある
             discord::set_discord_presence,
             discord::clear_discord_presence,
             window::open,

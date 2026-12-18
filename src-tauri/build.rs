@@ -11,5 +11,13 @@ fn main() {
     );
     println!("cargo:rerun-if-env-changed=BACKEND_PREFIX");
     println!("cargo:rerun-if-changed=build.rs");
-    tauri_build::build()
+    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
+        tauri_build::AppManifest::new().commands(&[
+            "set_discord_presence",
+            "clear_discord_presence",
+            "open",
+            "is_last_focused_window",
+        ]),
+    ))
+    .unwrap();
 }

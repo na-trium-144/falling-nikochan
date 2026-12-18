@@ -2,9 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "enables the default permissions",
-  "windows": [
-    "*"
-  ],
+  "windows": ["*"],
   "permissions": [
     "core:window:allow-close",
     "store:allow-get-store",
@@ -13,6 +11,10 @@
     "store:allow-clear",
     "store:allow-entries",
     "core:event:allow-listen",
-    "core:event:allow-unlisten"
+    "core:event:allow-unlisten",
+    "allow-set-discord-presence",
+    "allow-clear-discord-presence",
+    "allow-open",
+    "allow-is-last-focused-window"
   ]
 }

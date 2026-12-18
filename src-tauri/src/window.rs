@@ -2,6 +2,8 @@ use std::{
     borrow::Cow,
     sync::atomic::{AtomicUsize, Ordering},
 };
+#[cfg(not(windows))]
+use tauri::ipc::CapabilityBuilder;
 use tauri::{
     AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, Wry,
     webview::PlatformWebview,
@@ -9,6 +11,9 @@ use tauri::{
 use tauri_plugin_os::locale;
 
 static WINDOW_COUNT: AtomicUsize = AtomicUsize::new(1);
+
+#[cfg(not(windows))]
+pub struct WebviewPort(pub u16);
 
 fn new_window<'a>(
     app: &'a AppHandle,
@@ -27,7 +32,36 @@ fn new_window<'a>(
     let label = format!("window-{}", WINDOW_COUNT.fetch_add(1, Ordering::SeqCst));
     println!("opening {}: {}", label, path);
 
+    #[cfg(any(dev, windows))]
     let url = WebviewUrl::App(path.trim_start_matches('/').into());
+
+    #[cfg(all(not(dev), not(windows)))]
+    let url = {
+        let port = app.state::<WebviewPort>().0;
+        app.add_capability(
+            CapabilityBuilder::new("localhost")
+                .remote(format!("http://localhost:{}", port))
+                .permission("core:window:allow-close")
+                .permission("store:allow-get-store")
+                .permission("store:allow-set")
+                .permission("store:allow-delete")
+                .permission("store:allow-clear")
+                .permission("store:allow-entries")
+                .permission("core:event:allow-listen")
+                .permission("core:event:allow-unlisten")
+                .permission("allow-set-discord-presence")
+                .permission("allow-clear-discord-presence")
+                .permission("allow-open")
+                .permission("allow-is-last-focused-window")
+                .window(label.clone()),
+        )
+        .unwrap();
+        WebviewUrl::External(
+            format!("http://localhost:{}/{}", port, path.trim_start_matches('/'))
+                .parse()
+                .unwrap(),
+        )
+    };
 
     WebviewWindowBuilder::new(app, label.clone(), url)
         .title("Falling Nikochan")
