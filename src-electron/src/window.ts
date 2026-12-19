@@ -2,6 +2,7 @@ import { app, BrowserWindow, shell } from "electron";
 import fs from "node:fs";
 import path from "node:path";
 import type { DRPCState } from "./discord.js";
+import { clearFocusIfMatch, updateFocus } from "./focus.js";
 import { APP_ORIGIN } from "./protocol.js";
 
 export function useDevServer(): boolean {
@@ -61,12 +62,14 @@ function createBrowserWindow(
     try {
       const parsed = new URL(url);
       if (`${parsed.protocol}//${parsed.host}` === appOrigin) {
+        let childWin: BrowserWindow;
         if (win.isMaximized()) {
-          createBrowserWindow(url, drpcState, { maximized: true });
+          childWin = createBrowserWindow(url, drpcState, { maximized: true });
         } else {
           const [width, height] = win.getContentSize();
-          createBrowserWindow(url, drpcState, { width, height });
+          childWin = createBrowserWindow(url, drpcState, { width, height });
         }
+        updateFocus(childWin);
       } else if (parsed.protocol === "http:" || parsed.protocol === "https:") {
         void shell.openExternal(url);
       }
@@ -76,7 +79,12 @@ function createBrowserWindow(
     return { action: "deny" };
   });
 
+  win.on("focus", () => {
+    updateFocus(win);
+  });
+
   win.on("closed", () => {
+    clearFocusIfMatch(win);
     drpcState.removeActivity(win);
   });
 

@@ -15,5 +15,7 @@ interface Window {
       ytid?: string | null;
     }) => Promise<void>;
     clearDiscordPresence: () => Promise<void>;
+    isLastFocusedWindow: () => Promise<boolean>;
+    onLastFocusedWindowChanged: (callback: () => void) => () => void;
   };
 }

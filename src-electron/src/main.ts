@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";
 import { DRPCState, type DiscordPresencePayload } from "./discord.js";
+import { isLastFocusedWindow, updateFocus } from "./focus.js";
 import { APP_SCHEME, registerAppProtocol } from "./protocol.js";
 import { newWindow, useDevServer } from "./window.js";
 
@@ -48,6 +49,7 @@ if (!gotSingleInstanceLock) {
     if (drpcState) {
       const win = newWindow(drpcState);
       win.focus();
+      updateFocus(win);
     }
   });
 
@@ -58,18 +60,18 @@ if (!gotSingleInstanceLock) {
       registerAppProtocol();
 
       session.defaultSession.webRequest.onBeforeSendHeaders(
-    {
-      urls: [
-        '*://*.youtube.com/*',
-        '*://*.youtube-nocookie.com/*',
-        '*://*.googlevideo.com/*',
-      ],
-    },
-    (details, callback) => {
-      details.requestHeaders['Referer'] = 'https://localhost/'; // 任意の有効なHTTPS/HTTP URL
-      callback({ requestHeaders: details.requestHeaders });
-    }
-  );
+        {
+          urls: [
+            "*://*.youtube.com/*",
+            "*://*.youtube-nocookie.com/*",
+            "*://*.googlevideo.com/*",
+          ],
+        },
+        (details, callback) => {
+          details.requestHeaders["Referer"] = "https://localhost/"; // 任意の有効なHTTPS/HTTP URL
+          callback({ requestHeaders: details.requestHeaders });
+        }
+      );
     }
 
     drpcState = new DRPCState(resolveBackendPrefix());
@@ -98,11 +100,18 @@ if (!gotSingleInstanceLock) {
       drpcState.clearActivity(win);
     });
 
-    newWindow(drpcState);
+    ipcMain.handle("desktop:is-last-focused-window", (event) => {
+      const win = BrowserWindow.fromWebContents(event.sender);
+      return isLastFocusedWindow(win);
+    });
+
+    const win = newWindow(drpcState);
+    updateFocus(win);
 
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0 && drpcState) {
-        newWindow(drpcState);
+        const activatedWin = newWindow(drpcState);
+        updateFocus(activatedWin);
       }
     });
   });

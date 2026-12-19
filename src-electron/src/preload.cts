@@ -14,4 +14,16 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("desktop:set-discord-presence", args),
   clearDiscordPresence: (): Promise<void> =>
     ipcRenderer.invoke("desktop:clear-discord-presence"),
+  isLastFocusedWindow: (): Promise<boolean> =>
+    ipcRenderer.invoke("desktop:is-last-focused-window"),
+  onLastFocusedWindowChanged: (callback: () => void): (() => void) => {
+    const listener = () => callback();
+    ipcRenderer.on("desktop:last-focused-window-changed", listener);
+    return () => {
+      ipcRenderer.removeListener(
+        "desktop:last-focused-window-changed",
+        listener
+      );
+    };
+  },
 });

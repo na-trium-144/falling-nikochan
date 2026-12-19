@@ -1,7 +1,6 @@
 import { serveStatic as honoServeStatic } from "@hono/node-server/serve-static";
 import {
   type Bindings,
-  languageDetector,
   notFound,
   redirectApp,
   requestServeStatic,

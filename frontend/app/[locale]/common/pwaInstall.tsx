@@ -38,6 +38,27 @@ export function useElectronDetector() {
   useEffect(() => setState(isElectron()), []);
   return state;
 }
+/**
+ * Electronで複数ウィンドウを開いておりその中で最前面でない場合trueを返す。
+ * trueの場合、canvasの更新頻度を落としたりYouTube埋め込みを画面外に移動したりして負荷を減らす。
+ *
+ * Electron以外ではfalse
+ */
+export function useElectronBackground() {
+  const [isElectronBackground, setIsElectronBackground] = useState(false);
+  useEffect(() => {
+    if (isElectron()) {
+      const update = () => {
+        window
+          .electronAPI!.isLastFocusedWindow()
+          .then((result) => setIsElectronBackground(!result));
+      };
+      update();
+      return window.electronAPI!.onLastFocusedWindowChanged(update);
+    }
+  }, []);
+  return isElectronBackground;
+}
 export function useStandaloneDetector() {
   const [state, setState] = useState<boolean | null>(null);
   useEffect(() => setState(isStandalone()), []);
