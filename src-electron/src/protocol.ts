@@ -17,17 +17,19 @@ export const APP_SCHEME = "app";
 export const APP_HOST = "localhost";
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
-export function getFrontendOutDir(): string {
-  if (app.isPackaged) {
-    return path.join(process.resourcesPath, "frontend-out");
-  }
-  return path.resolve(import.meta.dirname, "../../frontend/out");
+export function getSystemLang() {
+  const systemLangs = app.getPreferredSystemLanguages().map((l) => {
+      try {
+        return new Intl.Locale(l).language;
+      } catch {
+        return l;
+      }
+    });
+    return systemLangs.find((l) => locales.includes(l)) || "en";
 }
 
 export function registerAppProtocol(): void {
-  const outDir = getFrontendOutDir();
-  const relRoot = path.relative(process.cwd(), outDir);
-  const root = relRoot && !path.isAbsolute(relRoot) ? relRoot : outDir;
+  const root = path.join(process.resourcesPath, "frontend-out");
 
   const serveStatic = honoServeStatic({
     root,
@@ -36,15 +38,7 @@ export function registerAppProtocol(): void {
   const fetchStatic = requestServeStatic(serveStatic);
 
   const languageDetector = async (c: Context, next: () => Promise<void>) => {
-    const systemLangs = app.getPreferredSystemLanguages().map((l) => {
-      try {
-        return new Intl.Locale(l).language;
-      } catch {
-        return l;
-      }
-    });
-    const lang = systemLangs.find((l) => locales.includes(l)) || "en";
-    c.set("language", lang);
+    c.set("language", getSystemLang());
     await next();
   };
 

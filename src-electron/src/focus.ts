@@ -1,9 +1,12 @@
-import { BrowserWindow } from "electron";
+import { BrowserWindow, ipcMain } from "electron";
 
 let lastFocusedWindow: BrowserWindow | null = null;
 
-export function isLastFocusedWindow(win: BrowserWindow | null): boolean {
-  return win !== null && lastFocusedWindow === win;
+export function registerFocusHandlers() {
+  ipcMain.handle("focus:is-last-focused-window", (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    return win !== null && lastFocusedWindow === win;
+  });
 }
 
 export function updateFocus(win: BrowserWindow | null): void {
@@ -12,17 +15,8 @@ export function updateFocus(win: BrowserWindow | null): void {
     console.log(`Focus changed: ${win ? `window-${win.id}` : "none"}`);
     for (const w of BrowserWindow.getAllWindows()) {
       if (!w.isDestroyed()) {
-        w.webContents.send("desktop:last-focused-window-changed");
+        w.webContents.send("focus:last-focused-window-changed");
       }
     }
-  }
-}
-
-export function clearFocusIfMatch(win: BrowserWindow): void {
-  if (lastFocusedWindow === win) {
-    const remaining = BrowserWindow.getAllWindows().find(
-      (w) => w !== win && !w.isDestroyed()
-    );
-    updateFocus(remaining ?? null);
   }
 }

@@ -1,164 +1,163 @@
 import { Client, type SetActivity } from "@xhayper/discord-rpc";
-import type { BrowserWindow } from "electron";
+import { BrowserWindow, ipcMain } from "electron";
 
 const CLIENT_ID = "1581006850273444003";
+const BACKEND_PREFIX = "https://nikochan.utcode.net";
 
-export interface DiscordPresencePayload {
+let client: Client | null = null;
+let connected = false;
+let connecting = false;
+let activities = new Map<BrowserWindow, SetActivity>();
+
+interface DiscordPresencePayload {
   details: string;
   isEditing: boolean;
   publicCid: string | null;
   ytid?: string | null;
 }
 
-export class DRPCState {
-  private client: Client | null = null;
-  private connected = false;
-  private connecting = false;
-  private activities = new Map<BrowserWindow, SetActivity>();
-  private readonly backendPrefix: string;
-
-  constructor(backendPrefix: string) {
-    this.backendPrefix = backendPrefix.replace(/\/+$/, "");
-    void this.connect();
-  }
-
-  private get largeImage(): string {
-    return `${this.backendPrefix}/assets/app-icon-1024-apple.png`;
-  }
-
-  private drpThumbnailImage(ytid: string): string {
-    return `${this.backendPrefix}/og/drpThumbnail/${ytid}`;
-  }
-
-  private initialActivity(): SetActivity {
-    return {
-      largeImageKey: this.largeImage,
-      largeImageUrl: this.backendPrefix,
-      buttons: [
-        {
-          label: "Open in browser",
-          url: this.backendPrefix,
-        },
-      ],
-    };
-  }
-
-  formatActivity(payload: DiscordPresencePayload): SetActivity {
-    const activity: SetActivity = {
-      largeImageKey: this.largeImage,
-      largeImageUrl: this.backendPrefix,
-      details: payload.details,
-      buttons: payload.publicCid
-        ? [
-            {
-              label: `Play chart #${payload.publicCid}`,
-              url: `${this.backendPrefix}/share/${payload.publicCid}`,
-            },
-          ]
-        : [
-            {
-              label: "Open in browser",
-              url: this.backendPrefix,
-            },
-          ],
-    };
-
-    if (payload.ytid) {
-      activity.smallImageKey = this.drpThumbnailImage(payload.ytid);
-      activity.smallImageText = payload.details;
-      if (payload.publicCid) {
-        activity.smallImageUrl = `${this.backendPrefix}/share/${payload.publicCid}`;
+export function registerDiscordHandlers() {
+  ipcMain.handle(
+    "discord:set-discord-presence",
+    (event, payload: DiscordPresencePayload) => {
+      const win = BrowserWindow.fromWebContents(event.sender);
+      if (!win) {
+        return;
       }
+      updateActivity(win, payload);
     }
+  );
 
-    if (payload.isEditing) {
-      activity.state = "Editing";
-    }
-
-    return activity;
-  }
-
-  private async connect(): Promise<void> {
-    if (this.connected || this.connecting) {
+  ipcMain.handle("discord:clear-discord-presence", (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) {
       return;
     }
-    this.connecting = true;
-    try {
-      const client = new Client({ clientId: CLIENT_ID });
-      client.on("disconnected", () => {
-        if (this.client === client) {
-          this.connected = false;
-          this.client = null;
-        }
-      });
-      await client.login();
-      console.log("Discord IPC connected");
-      this.client = client;
-      this.connected = true;
-      await this.syncActivity();
-    } catch (e) {
-      console.log(
-        "Discord IPC connection failed:",
-        e instanceof Error ? e.message : String(e)
-      );
-      this.connected = false;
-      this.client = null;
-    } finally {
-      this.connecting = false;
+    clearActivity(win);
+  });
+}
+
+function initialActivity(): SetActivity {
+  return {
+    largeImageKey: `${BACKEND_PREFIX}/assets/app-icon-1024-apple.png`,
+    largeImageUrl: BACKEND_PREFIX,
+    buttons: [
+      {
+        label: "Open in browser",
+        url: BACKEND_PREFIX,
+      },
+    ],
+  };
+}
+
+function formatActivity(payload: DiscordPresencePayload): SetActivity {
+  const activity: SetActivity = {
+    ...initialActivity(),
+    details: payload.details,
+  };
+  if (payload.isEditing) {
+    activity.state = "Editing";
+  }
+  if (payload.ytid) {
+    activity.smallImageKey = `${BACKEND_PREFIX}/og/drpThumbnail/${payload.ytid}`;
+    activity.smallImageText = payload.details;
+    if (payload.publicCid) {
+      activity.smallImageUrl = `${BACKEND_PREFIX}/share/${payload.publicCid}`;
+      activity.buttons = [
+        {
+          label: `Play chart #${payload.publicCid}`,
+          url: `${BACKEND_PREFIX}/share/${payload.publicCid}`,
+        },
+      ];
     }
   }
+  return activity;
+}
 
-  updateActivity(win: BrowserWindow, payload: DiscordPresencePayload): void {
-    console.log(`Discord presence update for window-${win.id}`);
-    this.activities.set(win, this.formatActivity(payload));
-    void this.syncActivity();
+export async function connectDRPCClient(): Promise<void> {
+  if (connected || connecting) {
+    return;
   }
-
-  removeActivity(win: BrowserWindow): void {
-    if (this.activities.delete(win)) {
-      console.log(`Discord presence removed for window-${win.id}`);
-    }
-    void this.syncActivity();
+  connecting = true;
+  try {
+    const newClient = new Client({ clientId: CLIENT_ID });
+    newClient.on("disconnected", () => {
+      if (newClient === client) {
+        connected = false;
+        client = null;
+      }
+    });
+    await newClient.login();
+    console.log("Discord IPC connected");
+    client = newClient;
+    connected = true;
+    await syncActivity();
+  } catch (e) {
+    console.log(
+      "Discord IPC connection failed:",
+      e instanceof Error ? e.message : String(e)
+    );
+    connected = false;
+    client = null;
+  } finally {
+    connecting = false;
   }
+}
 
-  clearActivity(win: BrowserWindow): void {
-    this.activities.delete(win);
-    void this.syncActivity();
+function updateActivity(
+  win: BrowserWindow,
+  payload: DiscordPresencePayload
+): void {
+  console.log(`Discord presence update for window-${win.id}`);
+  activities.set(win, formatActivity(payload));
+  void syncActivity();
+}
+
+export function removeActivity(win: BrowserWindow): void {
+  if (activities.delete(win)) {
+    console.log(`Discord presence removed for window-${win.id}`);
   }
+  void syncActivity();
+}
 
-  private async syncActivity(): Promise<void> {
-    if (!this.connected || !this.client) {
-      await this.connect();
-      return;
-    }
+function clearActivity(win: BrowserWindow): void {
+  activities.delete(win);
+  void syncActivity();
+}
+
+async function syncActivity(): Promise<void> {
+  if (!connected || !client) {
+    await connectDRPCClient();
+  }
+  if (client) {
     // 開いているアクティビティのうち一番最初に起動したものを表示する
-    const first = this.activities.values().next();
-    const currentActivity = first.done ? this.initialActivity() : first.value;
+    const first = activities.values().next();
+    const currentActivity = first.done ? initialActivity() : first.value;
     try {
-      await this.client.user?.setActivity(currentActivity);
+      await client.user?.setActivity(currentActivity);
     } catch (e) {
       console.log("Error in Discord IPC:", e);
-      await this.client.destroy().catch(() => undefined);
-      this.client = null;
-      this.connected = false;
+      await client.destroy().catch(() => undefined);
+      client = null;
+      connected = false;
     }
   }
+}
 
-  async disconnect(): Promise<void> {
-    if (this.connected && this.client) {
-      try {
-        await this.client.user?.clearActivity();
-      } catch {
-        // ignore clear errors
-      }
-      try {
-        await this.client.destroy();
-      } catch {
-        // ignore destroy errors
-      }
-      this.client = null;
-      this.connected = false;
-      console.log("Discord IPC disconnected");
+export async function disconnectDRPCClient(): Promise<void> {
+  if (connected && client) {
+    try {
+      await client.user?.clearActivity();
+    } catch {
+      // ignore clear errors
     }
+    try {
+      await client.destroy();
+    } catch {
+      // ignore destroy errors
+    }
+    client = null;
+    connected = false;
+    console.log("Discord IPC disconnected");
   }
 }
