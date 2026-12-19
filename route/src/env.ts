@@ -148,7 +148,7 @@ export async function fetchStatic(e: Bindings, url: URL): Promise<ResponseOK> {
 export function requestServeStatic(serveStatic: MiddlewareHandler) {
   const app = new Hono({ strict: false }).use(serveStatic);
   return async (e: Bindings, url: URL): Promise<ResponseOK> => {
-    const res = await app.request(url, undefined, e);
+    const res = await app.request(new URL(url).pathname, undefined, e);
     if (res.ok) {
       return res as ResponseOK;
     } else {

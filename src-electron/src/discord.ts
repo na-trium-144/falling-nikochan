@@ -1,8 +1,8 @@
 import { Client, type SetActivity } from "@xhayper/discord-rpc";
 import { BrowserWindow, ipcMain } from "electron";
+import { BACKEND_PREFIX } from "./webRequest.js";
 
 const CLIENT_ID = "1581006850273444003";
-const BACKEND_PREFIX = "https://nikochan.utcode.net";
 
 let client: Client | null = null;
 let connected = false;

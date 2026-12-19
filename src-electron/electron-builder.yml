@@ -5,6 +5,7 @@ directories:
   output: release
 files:
   - dist/**/*
+  - ./preload.cjs
   - package.json
 extraResources:
   - from: ../frontend/out

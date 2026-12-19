@@ -11,15 +11,16 @@
     "lint": "tsc --noEmit && eslint src/",
     "build:ts": "tsc",
     "dev": "pnpm run build:ts && electron .",
-    "build": "pnpm run build:ts && pnpm run -w t && pnpm run --filter frontend build-for-desktop && electron-builder"
+    "build": "pnpm run build:ts && electron-builder"
   },
   "dependencies": {
-    "@falling-nikochan/route": "workspace:*",
     "@falling-nikochan/i18n": "workspace:*",
+    "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
     "@xhayper/discord-rpc": "1.5.1",
     "dotenv": "catalog:",
-    "hono": "catalog:"
+    "hono": "catalog:",
+    "sharp": "catalog:"
   },
   "devDependencies": {
     "electron": "45.8.0",

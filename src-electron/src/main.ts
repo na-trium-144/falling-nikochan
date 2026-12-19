@@ -12,7 +12,7 @@ protocol.registerSchemesAsPrivileged([
       standard: true,
       secure: true,
       supportFetchAPI: true,
-      corsEnabled: true,
+      corsEnabled: false,
       codeCache: true,
     },
   },

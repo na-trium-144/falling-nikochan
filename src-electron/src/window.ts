@@ -34,6 +34,7 @@ export function createBrowserWindow(
   });
 
   win.setMenuBarVisibility(false);
+  // win.webContents.openDevTools();
 
   if (options.maximized) {
     win.maximize();

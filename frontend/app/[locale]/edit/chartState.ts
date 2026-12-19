@@ -127,10 +127,10 @@ const chartAuthorization = (currentPasswd: CurrentPasswd) => {
   }
   return undefined;
 };
-const credentials =
-  process.env.NODE_ENV === "development" ? "include" : "same-origin";
-const xCredentialsHeader: Record<string, string> =
-  process.env.NODE_ENV === "development" ? { "X-Credentials": "include" } : {};
+const credentials = process.env.CROSS_ORIGIN_EDIT ? "include" : "same-origin";
+const xCredentialsHeader: Record<string, string> = process.env.CROSS_ORIGIN_EDIT
+  ? { "X-Credentials": "include" }
+  : {};
 
 export function useChartState(props: Props) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

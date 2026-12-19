@@ -220,6 +220,9 @@ catalogs:
     postcss:
       specifier: 8.5.32
       version: 8.5.32
+    sharp:
+      specifier: ^0.34
+      version: 0.34.5
     valibot:
       specifier: 1.5.0
       version: 1.5.0
@@ -738,6 +741,9 @@ importers:
       hono:
         specifier: 'catalog:'
         version: 4.13.18
+      sharp:
+        specifier: 'catalog:'
+        version: 0.34.5
     devDependencies:
       electron:
         specifier: 45.8.0

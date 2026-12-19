@@ -85,6 +85,7 @@ const env = {
   ASSET_PREFIX: process.env.ASSET_PREFIX || "",
   // prefix for every API call URL
   BACKEND_PREFIX: process.env.BACKEND_PREFIX || "",
+  CROSS_ORIGIN_EDIT: process.env.NODE_ENV === "development" ? "1" : process.env.CROSS_ORIGIN_EDIT || "",
   // if not empty, disable all Next.js Link prefetch
   // use prefetch=auto instead of true dut to a bug in Next.js16: https://github.com/vercel/next.js/issues/92341
   PREFETCH: process.env.NO_PREFETCH ? false : "auto",

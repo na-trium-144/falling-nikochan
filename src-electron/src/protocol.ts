@@ -6,12 +6,18 @@ import {
   requestServeStatic,
   rewriteRequestPath,
   onError,
+  shareApp,
+  ogApp,
+  fetchError,
 } from "@falling-nikochan/route";
-import { app, protocol } from "electron";
+import { app, net, protocol } from "electron";
 import { Context, Hono } from "hono";
 import path from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
+import { BACKEND_PREFIX } from "./webRequest.js";
+import { ImageResponse } from "@vercel/og";
+import sharp from "sharp";
 
 export const APP_SCHEME = "app";
 export const APP_HOST = "localhost";
@@ -19,13 +25,27 @@ export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
 export function getSystemLang() {
   const systemLangs = app.getPreferredSystemLanguages().map((l) => {
-      try {
-        return new Intl.Locale(l).language;
-      } catch {
-        return l;
-      }
+    try {
+      return new Intl.Locale(l).language;
+    } catch {
+      return l;
+    }
+  });
+  return systemLangs.find((l) => locales.includes(l)) || "en";
+}
+
+async function fetchBrief(_e: unknown, cid: string) {
+  const res = await net.fetch(`${APP_ORIGIN}/api/brief/${cid}`);
+  if (res.ok) {
+    return {
+      brief: await res.json(),
+      etag: res.headers.get("ETag") ?? "",
+    };
+  } else {
+    throw new Error(`failed to fetch /api/brief/${cid} (${res.status})`, {
+      cause: res,
     });
-    return systemLangs.find((l) => locales.includes(l)) || "en";
+  }
 }
 
 export function registerAppProtocol(): void {
@@ -42,12 +62,40 @@ export function registerAppProtocol(): void {
     await next();
   };
 
+  /*
+  - corsは設定しない (protocol.registerSchemesAsPrivileged() の corsEnabled で強制的に有効)
+  - apiは nikochan.utcode.net にリダイレクトし、webRequest.ts でcorsを書き換えてバイパス
+  - og, share はここで返す
+  - フロントエンドはBACKEND_PREFIXなしでビルドしapp:/にリクエストすることを想定している
+  */
   const honoApp = new Hono<{ Bindings: Bindings }>({ strict: false })
     .use(
       structuredLogger({
         createLogger: () => console,
         onRequest: () => undefined,
         onResponse: () => undefined,
+      })
+    )
+    .route(
+      "/share",
+      shareApp({
+        fetchBrief,
+        fetchStatic,
+        languageDetector,
+      })
+    )
+    .all("/api/*", (c) => fetchAPI(c.req.raw))
+    .all("/api", (c) => fetchAPI(c.req.raw))
+    .get("/sitemap.xml", (c) => fetchAPI(c.req.raw))
+    .get("/rss.xml", (c) => fetchAPI(c.req.raw))
+    .route(
+      "/og",
+      ogApp({
+        ImageResponse,
+        fetchBrief,
+        fetchStatic,
+        sharp,
+        noResultVerify: true,
       })
     )
     .route("/", redirectApp({ fetchStatic, languageDetector }))
@@ -63,4 +111,63 @@ export function registerAppProtocol(): void {
     );
 
   protocol.handle(APP_SCHEME, (request) => honoApp.fetch(request));
+}
+
+async function fetchAPI(input: string | URL | Request, init?: RequestInit) {
+  const inputReq = input instanceof Request ? input : new Request(input, init);
+  const inputUrl = new URL(inputReq.url);
+  const e = { IS_SERVICE_WORKER: "1" } as Bindings;
+  const res = await net
+    .fetch(BACKEND_PREFIX + inputUrl.pathname + inputUrl.search, {
+      body: inputReq.body ? await inputReq.clone().blob() : null,
+      cache: inputReq.cache,
+      credentials: inputReq.credentials,
+      headers: inputReq.headers,
+      integrity: inputReq.integrity,
+      keepalive: inputReq.keepalive,
+      method: inputReq.method,
+      mode: inputReq.mode,
+      // priority: inputReq.priority,
+      redirect: inputReq.redirect,
+      referrer: inputReq.referrer,
+      referrerPolicy: inputReq.referrerPolicy,
+      signal: inputReq.signal,
+    })
+    .catch(fetchError(e));
+  // メインのバックエンドがダウンしていた場合(500番台のエラー or 403(cloudflareが返す) で、通信エラーでないとき)に、代替バックエンドを試す
+  // ただし別サーバーでcookieは使えないため、編集関係のAPIは除外
+  if (
+    (res.status >= 500 || res.status === 403) &&
+    process.env.BACKEND_ALT_PREFIX &&
+    !inputUrl.pathname.startsWith("/api/chartFile") &&
+    !inputUrl.pathname.startsWith("/api/hashPasswd")
+  ) {
+    const altReq = new Request(
+      process.env.BACKEND_ALT_PREFIX + inputUrl.pathname + inputUrl.search,
+      {
+        body: inputReq.body ? await inputReq.blob() : null,
+        cache: inputReq.cache,
+        credentials: inputReq.credentials,
+        headers: inputReq.headers,
+        integrity: inputReq.integrity,
+        keepalive: inputReq.keepalive,
+        method: inputReq.method,
+        mode: inputReq.mode,
+        // priority: inputReq.priority,
+        redirect: inputReq.redirect,
+        referrer: inputReq.referrer,
+        referrerPolicy: inputReq.referrerPolicy,
+        signal: inputReq.signal,
+      }
+    );
+    try {
+      const resAlt = await net.fetch(altReq).catch(fetchError(e));
+      if (resAlt.ok) {
+        return resAlt;
+      }
+    } catch {
+      // pass
+    }
+  }
+  return res;
 }

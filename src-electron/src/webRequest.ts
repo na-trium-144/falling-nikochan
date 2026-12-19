@@ -1,5 +1,7 @@
 import { session } from "electron";
 
+export const BACKEND_PREFIX = "https://nikochan.utcode.net";
+
 export function registerWebRequestHandlers() {
   session.defaultSession.webRequest.onBeforeSendHeaders(
     {
