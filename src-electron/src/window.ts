@@ -5,6 +5,9 @@ import type { DRPCState } from "./discord.js";
 import { clearFocusIfMatch, updateFocus } from "./focus.js";
 import { APP_ORIGIN } from "./protocol.js";
 
+const MIN_WIDTH = 800; // フロントエンドがPC表示になる最小サイズ 50rem
+const MIN_HEIGHT = MIN_WIDTH / 2;
+
 export function useDevServer(): boolean {
   return !app.isPackaged && process.env.ELECTRON_USE_OUT !== "1";
 }
@@ -38,15 +41,17 @@ function createBrowserWindow(
 
   const win = new BrowserWindow({
     title: "Falling Nikochan",
-    width: options.width ?? 1280,
-    height: options.height ?? 800,
-    icon: getWindowIconPath(),
+    width: options.width ?? MIN_WIDTH,
+    height: options.height ?? MIN_HEIGHT,
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(import.meta.dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      spellcheck: false,
     },
   });
 
