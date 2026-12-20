@@ -68,20 +68,21 @@ import { Level4 } from "./legacy/chart4.js";
 import {
   Chart15,
   ChartSchema15,
-  ChartUntil15,
   Level15Freeze,
   Level15Meta,
-  LevelFreezeSchema15,
 } from "./legacy/chart15.js";
 import { docRefs, Reference, Schema } from "./docSchema.js";
 import { maxLv, minLv } from "./apiConfig.js";
+import { Chart17, ChartSchema17, ChartUntil17 } from "./legacy/chart17.js";
 import {
-  Chart17,
-  ChartSchema17,
-  ChartUntil17,
-  ChartUntil17Min,
-  convertTo17,
-} from "./legacy/chart17.js";
+  Chart20,
+  ChartSchema20,
+  ChartUntil20,
+  ChartUntil20Min,
+  convertTo20,
+  Level20Freeze,
+  LevelFreezeSchema20,
+} from "./legacy/chart20.js";
 
 export const YoutubeIdSchema = () =>
   v.pipe(
@@ -197,22 +198,22 @@ export function emptyBrief(): ChartBrief {
     levels: [],
   };
 }
-export const currentChartVer = 19;
+export const currentChartVer = 20;
 // サーバーが受け付ける一番古いバージョン (通常 currentChartVer - 1)
 export const supportedChartVer = 17;
 // これ以前の譜面データがサーバーにアップロードされている場合に警告を出す。
 // ローカルファイル読み込みの場合、14以前のyml,mpkファイルはチェックされるが、15以降のluaファイルのバージョンはチェックしていない。
 export const lastIncompatibleVer = 16;
-export type ChartEdit = Chart17;
-export const ChartSchema = ChartSchema17;
+export type ChartEdit = Chart20;
+export const ChartSchema = ((...args) =>
+  ChartSchema20(...args)) as typeof ChartSchema20;
 export type LevelMin = Level15Meta;
-export type LevelFreeze = Level15Freeze;
-export const LevelFreezeSchema = LevelFreezeSchema15;
+export type LevelFreeze = Level20Freeze;
+export const LevelFreezeSchema = LevelFreezeSchema20;
 export const convertToMin = convertToMin14;
 
-export async function convertToLatest(chart: ChartUntil17): Promise<ChartEdit> {
-  if (chart.ver !== 17 && chart.ver !== 18 && chart.ver !== 19)
-    chart = await convertTo17(chart as ChartUntil15);
+export async function convertToLatest(chart: ChartUntil20): Promise<ChartEdit> {
+  if (chart.ver !== 20) chart = await convertTo20(chart as ChartUntil17);
   return chart;
 }
 /*
@@ -221,23 +222,26 @@ jsonシリアライズ可能ではないinfinityなどが含まれると保存�
 それを防ぐためjsonシリアライズを通してからバリデーションする。
 (TODO)そもそも保存時にjson化すべきでない。
 */
-export async function validateChart(chart: ChartUntil17): Promise<ChartEdit> {
+export async function validateChart(chart: ChartUntil20): Promise<ChartEdit> {
   chart = JSON.parse(JSON.stringify(chart));
   if (chart.falling !== "nikochan") throw "not a falling nikochan data";
   chart = await convertToLatest(chart);
-  chart satisfies Chart17;
+  chart satisfies Chart20;
   chart = v.parse(ChartSchema(), chart);
   return { ...chart, ver: currentChartVer };
 }
-export function validateChartWithoutConvert(chart: ChartUntil17): ChartUntil17 {
+export function validateChartWithoutConvert(chart: ChartUntil20): ChartUntil20 {
   chart = JSON.parse(JSON.stringify(chart));
   if (chart.falling !== "nikochan") throw "not a falling nikochan data";
   switch (chart.ver) {
+    case 20:
+      chart satisfies Chart20;
+      return v.parse(ChartSchema20(), chart);
     case 19:
     case 18:
     case 17:
       chart satisfies Chart17;
-      return v.parse(ChartSchema(), chart);
+      return v.parse(ChartSchema17(), chart);
     case 16:
     case 15:
       chart satisfies Chart15;
@@ -254,14 +258,13 @@ export function validateChartWithoutConvert(chart: ChartUntil17): ChartUntil17 {
   }
 }
 export async function validateChartMin(
-  chart: ChartUntil17Min
-): Promise<Chart14Min | Chart17> {
+  chart: ChartUntil20Min
+): Promise<Chart14Min | Chart20> {
   chart = JSON.parse(JSON.stringify(chart));
   if (chart.falling !== "nikochan") throw "not a falling nikochan data";
   if (chart.ver >= 15) {
-    if (chart.ver !== 17 && chart.ver !== 18 && chart.ver !== 19)
-      chart = await convertTo17(chart as ChartUntil15);
-    chart satisfies Chart17;
+    if (chart.ver !== 20) chart = await convertTo20(chart as ChartUntil17);
+    chart satisfies Chart20;
     chart = v.parse(ChartSchema(), chart);
     return { ...chart, ver: currentChartVer };
   } else {
@@ -292,6 +295,7 @@ export async function hash(text: string) {
  */
 export async function hashLevel(
   level:
+    | Level20Freeze
     | Level15Freeze
     | Level13Freeze
     | Level11Freeze
@@ -312,6 +316,7 @@ export async function hashLevel(
         hitVX: note.hitVX,
         hitVY: note.hitVY,
         fall: "fall" in note ? note.fall : false,
+        longFrom: "longFrom" in note ? note.longFrom : [],
       }) satisfies NoteCommand
   );
 
@@ -354,7 +359,9 @@ export async function hashLevel(
   );
 }
 
-export function numEvents(chart: Chart14Edit | Chart15 | Chart17): number {
+export function numEvents(
+  chart: Chart14Edit | Chart15 | Chart17 | Chart20
+): number {
   return chart.levelsFreeze
     .map(
       (l) =>
@@ -459,7 +466,7 @@ export function emptyLevel(
 export async function createBrief(
   // API用に過去2バージョンサポート
   // seedでChart5を使う
-  chart: Chart5 | Chart14Edit | Chart15 | Chart17,
+  chart: Chart5 | Chart14Edit | Chart15 | Chart17 | Chart20,
   updatedAt: number
 ): Promise<ChartBrief> {
   let levelHashes: string[] = [];
