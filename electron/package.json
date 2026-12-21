@@ -4,18 +4,17 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "main": "dist/main.js",
   "scripts": {
     "lint": "tsc --noEmit && eslint src/",
-    "build:ts": "tsc",
-    "dev": "pnpm run build:ts && electron .",
-    "build": "pnpm run build:ts && electron-builder"
+    "t": "tsc",
+    "dev": "pnpm run t && electron ."
   },
   "dependencies": {
     "@falling-nikochan/i18n": "workspace:*",
     "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
     "@xhayper/discord-rpc": "1.5.1",
-    "dotenv": "catalog:",
     "hono": "catalog:",
     "sharp": "catalog:"
   },

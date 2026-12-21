@@ -15,7 +15,7 @@ import { Context, Hono } from "hono";
 import path from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
-import { BACKEND_PREFIX } from "./webRequest.js";
+import { BACKEND_ALT_PREFIX, BACKEND_PREFIX } from "./webRequest.js";
 import { ImageResponse } from "@vercel/og";
 import sharp from "sharp";
 
@@ -138,12 +138,11 @@ async function fetchAPI(input: string | URL | Request, init?: RequestInit) {
   // ただし別サーバーでcookieは使えないため、編集関係のAPIは除外
   if (
     (res.status >= 500 || res.status === 403) &&
-    process.env.BACKEND_ALT_PREFIX &&
     !inputUrl.pathname.startsWith("/api/chartFile") &&
     !inputUrl.pathname.startsWith("/api/hashPasswd")
   ) {
     const altReq = new Request(
-      process.env.BACKEND_ALT_PREFIX + inputUrl.pathname + inputUrl.search,
+      BACKEND_ALT_PREFIX + inputUrl.pathname + inputUrl.search,
       {
         body: inputReq.body ? await inputReq.blob() : null,
         cache: inputReq.cache,
