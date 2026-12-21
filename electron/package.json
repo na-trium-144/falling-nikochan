@@ -3,10 +3,7 @@
   "version": "19.2.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
-  "description": "Falling Nikochan Desktop App (Electron)",
-  "author": "ut.code();",
   "type": "module",
-  "main": "dist/main.js",
   "scripts": {
     "lint": "tsc --noEmit && eslint src/",
     "build:ts": "tsc",
