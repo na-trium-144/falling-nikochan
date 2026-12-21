@@ -302,7 +302,9 @@ export function PWAInstallProvider(props: { children: ReactNode }) {
       insideFrame: isInsideFrame(),
     });
     setDismissed(
-      isStandalone() || isElectron() ||localStorage.getItem("PWADismissed") === "1"
+      isStandalone() ||
+        isElectron() ||
+        localStorage.getItem("PWADismissed") === "1"
     );
   }, []);
 

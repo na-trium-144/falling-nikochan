@@ -6,7 +6,6 @@ import {
 } from "@falling-nikochan/chart";
 import clsx from "clsx/lite";
 import ArrowRight from "@icon-park/react/lib/icons/ArrowRight";
-import { invoke } from "@tauri-apps/api/core";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {

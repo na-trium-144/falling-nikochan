@@ -1,5 +1,9 @@
 import { app, BrowserWindow, ipcMain, Menu, protocol } from "electron";
-import { connectDRPCClient, disconnectDRPCClient, registerDiscordHandlers } from "./discord.js";
+import {
+  connectDRPCClient,
+  disconnectDRPCClient,
+  registerDiscordHandlers,
+} from "./discord.js";
 import { registerFocusHandlers, updateFocus } from "./focus.js";
 import { APP_SCHEME, registerAppProtocol } from "./protocol.js";
 import { createBrowserWindow } from "./window.js";

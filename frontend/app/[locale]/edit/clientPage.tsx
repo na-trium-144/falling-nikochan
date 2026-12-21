@@ -157,13 +157,7 @@ export default function Edit(props: {
         window.electronAPI!.clearDiscordPresence();
       };
     }
-  }, [
-    isElectron,
-    deferredMeta,
-    chart?.meta.published,
-    chart?.meta.ytId,
-    t,
-  ]);
+  }, [isElectron, deferredMeta, chart?.meta.published, chart?.meta.ytId, t]);
 
   const [sessionId, setSessionId] = useState<number>();
   const sessionDataRef = useRef<SessionData | null>(null);
@@ -222,7 +216,7 @@ export default function Edit(props: {
               window.removeEventListener("beforeunload", onUnload);
               window.electronAPI!.close();
             }
-          })
+          });
         }
 
         (e || window.event).returnValue = confirmationMessage; //Gecko + IE
