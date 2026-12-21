@@ -75,6 +75,7 @@ export function InitPlay({ locale }: { locale: string }) {
   const [lvHash, setLvHash] = useState<string>();
   const [chartSeq, setChartSeq] = useState<ChartSeqData>();
   const [editing, setEditing] = useState<boolean>(false);
+  const [published, setPublished] = useState<boolean>(false);
 
   const [errorMsg, setErrorMsg] = useState<string | Error>();
   useEffect(() => {
