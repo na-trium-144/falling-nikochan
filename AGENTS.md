@@ -12,7 +12,6 @@
 - **Backend**: Hono (Node.js, Bun, Cloudflare Workers, Vercel等で動作)
 - **Database**: MongoDB (Local開発時は `localhost:27017` を使用)
 - **Common Logic**: `chart/` ディレクトリに譜面データ形式と変換ロジックが集約されている。
-- **Native app with Tauri**: Rust側コードは `src-tauri/` ディレクトリに置き、フロントエンドはweb版と共通
 - **Package Manager**: pnpm (v10以上)
 - **Formatter**: Prettier
 - **Linter**: ESLint
@@ -56,16 +55,6 @@ AIエージェントは以下の特殊な構成に注意してください。
 ### 4. Localization (i18n)
 - 言語リソースは `i18n/[locale]/` に配置されています。
 - UIテキストの追加・変更時は、`next-intl` のルールに従い、多言語対応を維持してください。
-
-### 5. Tauri
-
-- Tauriに関連するファイルは `src-tauri/` にあり、 `src-tauri` は独立したpnpmワークスペースでもあります。(ワークスペース名 `@falling-nikochan/tauri`)
-- Tauri CLIは `src-tauri` の内側にしかインストールしていないため、 `src-tauri` ディレクトリ内で `pnpm exec tauri ...` を実行するか、ルートディレクトリから `pnpm --filter tauri exec tauri ...` で実行できます。
-- Tauriで使用するアイコンをリポジトリにコミットしておらず、ビルド前に生成が必要です。アイコンの生成とビルドをルートディレクトリから `pnpm run tbuild` で行えます。
-  - ビルドの際、Tauriアプリで使用しないアセット(ogTemplate, app-icon)が `frontend/public/assets/` から削除されます。これらのファイルの削除をgitにコミットしないでください。
-- フロントエンドはweb版と同一のコードベースを使用します。
-  - フロントエンド側で使用するTauriのプラグインは `frontend` ワークスペースにインストールする必要があります。`tauri add` コマンドで追加したプラグインはデフォルトで `src-tauri` にインストールされてしまうので、移動が必要です
-  - webとTauriでコードを分岐する必要がある場合は、Tauri専用のロジックはできるだけRust側に記述し、フロントエンドは `isTauri()` または `useTauriDetector()` (common/pwaInstall.tsx) をチェックして分岐しコマンドをinvokeします。
 
 ## Development Workflow Commands
 - **全依存インストール**: `pnpm install`

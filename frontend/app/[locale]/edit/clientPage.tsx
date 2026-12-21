@@ -43,7 +43,6 @@ import {
   updatePlayCountForReview,
   useInsideFrameDetector,
   useStandaloneDetector,
-  useTauriDetector,
   useElectronDetector,
 } from "@/common/pwaInstall.jsx";
 import { useSE } from "@/common/se.js";
@@ -59,7 +58,6 @@ import { captureAndWrap } from "@/common/fetch.js";
 import Range from "@/common/range.js";
 import CheckBox from "@/common/checkBox.js";
 import { DisableScrollable } from "@/common/scrollable.js";
-import { invoke } from "@tauri-apps/api/core";
 
 const stepUnitRangeValues = [4, 8, 12, 16, 24, 32, 48] as const;
 
@@ -73,7 +71,6 @@ export default function Edit(props: {
   const t = useTranslations("edit");
   const { isTouch, isMobileEdit } = useDisplayMode();
   const standalone = useStandaloneDetector();
-  const isTauri = useTauriDetector();
   const isElectron = useElectronDetector();
   const insideFrame = useInsideFrameDetector();
 
@@ -147,19 +144,7 @@ export default function Edit(props: {
         cid: deferredMeta.cid || "",
       })
     );
-    if (isTauri) {
-      invoke("set_discord_presence", {
-        details: `${deferredMeta.title} / ${deferredMeta.composer}`,
-        isEditing: true,
-        publicCid:
-          chart?.meta.published && deferredMeta.cid ? deferredMeta.cid : null,
-        ytid: chart?.meta.ytId,
-      });
-
-      return () => {
-        invoke("clear_discord_presence", {});
-      };
-    } else if (isElectron) {
+    if (isElectron) {
       window.electronAPI!.setDiscordPresence({
         details: `${deferredMeta.title} / ${deferredMeta.composer}`,
         isEditing: true,
@@ -173,7 +158,6 @@ export default function Edit(props: {
       };
     }
   }, [
-    isTauri,
     isElectron,
     deferredMeta,
     chart?.meta.published,

@@ -4,7 +4,6 @@ packages:
   - frontend
   - route
   - worker
-  - src-tauri
   - src-electron
 
 allowBuilds:
@@ -81,10 +80,6 @@ catalogs:
   tailwindcss:
     "@tailwindcss/postcss": 4.3.5
     tailwindcss: 4.3.5
-  tauri:
-    # .github/workflows/rust-check.yml also has hardcoded tauri-cli version
-    '@tauri-apps/api': 2.13.0
-    '@tauri-apps/cli': 2.13.0
 
 cleanupUnusedCatalogs: true
 dedupePeers: true

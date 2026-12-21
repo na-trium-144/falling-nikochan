@@ -119,6 +119,10 @@ copyFileSync(
   join(process.cwd(), "public/LICENSE")
 );
 
+env.RESULT_BUILD_PUBLIC_JWK = readFileSync(
+  "public/resultBuildKey.json",
+  "utf8"
+);
 const resultBuildPrivKeyBase64 = readFileSync(".resultBuildPrivKey").toString(
   "base64"
 );
@@ -240,12 +244,6 @@ let nextConfig = {
                 // chartのdocSchemaからimportされwarningが出るので除外
                 "hono-openapi": false,
               }),
-          ...(process.env.TAURI_ENV_PLATFORM !== undefined
-            ? {
-                // windowsにはNotoSansJPが標準搭載されており、importしなくても表示されるはずなので、削除して5MBをケチる
-                "@fontsource-variable/noto-sans-jp": false,
-              }
-            : {}),
           ...config.resolve?.alias,
         },
       },

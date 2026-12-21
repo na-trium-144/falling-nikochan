@@ -97,7 +97,7 @@ export function useShareLink(
     navigator.share(shareData!);
   }, [shareData, ogPath]);
   useEffect(() => {
-    setOrigin(process.env.BACKEND_PREFIX || window.location.origin);
+    setOrigin(window.location.origin);
     setHasClipboard(!!navigator?.clipboard);
   }, []);
   useEffect(() => {

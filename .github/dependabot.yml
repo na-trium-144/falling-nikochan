@@ -5,11 +5,6 @@
 
 version: 2
 updates:
-  - package-ecosystem: "cargo"
-    directory: "src-tauri/"
-    schedule:
-      interval: "monthly"
-    open-pull-requests-limit: 50
   - package-ecosystem: "npm"
     directory: "/"
     schedule:

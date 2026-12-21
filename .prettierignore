@@ -7,5 +7,4 @@
 out/
 dist/
 .vercel/
-src-tauri/target/
 src-electron/release/
