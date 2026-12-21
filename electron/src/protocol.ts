@@ -12,7 +12,7 @@ import {
 } from "@falling-nikochan/route";
 import { app, net, protocol } from "electron";
 import { Context, Hono } from "hono";
-import path from "node:path";
+import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
 import { BACKEND_ALT_PREFIX, BACKEND_PREFIX } from "./webRequest.js";
@@ -49,7 +49,7 @@ async function fetchBrief(_e: unknown, cid: string) {
 }
 
 export function registerAppProtocol(): void {
-  const root = path.join(process.resourcesPath, "frontend-out");
+  const root = join(dirname(import.meta.dirname), "renderer");
 
   const serveStatic = honoServeStatic({
     root,

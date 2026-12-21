@@ -16,3 +16,4 @@
 */.resultBuildPrivKey*
 */public/embed-play/docs/
 /electron/release/
+/electron/renderer/

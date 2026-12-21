@@ -6,10 +6,9 @@ directories:
 files:
   - dist/**/*
   - ./preload.cjs
-extraResources:
-  - from: ../frontend/out
-    to: frontend-out
+  # Copy frontend/out to electron/renderer before build
+  - renderer/**/*
 win:
   target:
-    - portable
+    - nsis
   icon: ../frontend/public/assets/app-icon-transparent.svg
