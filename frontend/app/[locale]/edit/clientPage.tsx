@@ -231,13 +231,23 @@ export default function Edit(props: {
       if (chart?.hasChange) {
         const confirmationMessage = t("confirmUnsaved");
 
+        if (isElectron) {
+          // electronでは、undefined以外の値を返した場合確認メッセージを出さずにunloadをキャンセルするので、ここで確認メッセージを出す
+          setTimeout(() => {
+            if (confirm(confirmationMessage) === true) {
+              window.removeEventListener("beforeunload", onUnload);
+              window.electronAPI!.close();
+            }
+          })
+        }
+
         (e || window.event).returnValue = confirmationMessage; //Gecko + IE
         return confirmationMessage; //Gecko + Webkit, Safari, Chrome etc.
       }
     };
     window.addEventListener("beforeunload", onUnload);
     return () => window.removeEventListener("beforeunload", onUnload);
-  }, [chart, t]);
+  }, [chart, t, isElectron]);
 
   const ref = useRef<HTMLDivElement | null>(null);
 

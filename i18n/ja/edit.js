@@ -12,7 +12,7 @@ export default {
     submitPasswd: "進む",
     savePasswd: "パスワードを保存",
     bypassPasswd: "パスワード入力をスキップ (dev環境限定)",
-    confirmUnsaved: "未保存の変更があります",
+    confirmUnsaved: "未保存の変更があります。このページを離れてもよろしいですか？",
     touchMode:
       "タッチ操作モード: {mode, select, p {<var>x</var> 移動} v {<var>vx</var>, <var>vy</var> 移動} other {オフ}}",
     dragStyleSymmetry: "左右対称モード",
