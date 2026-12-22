@@ -11,6 +11,9 @@ files:
 extraFiles:
   - from: ../LICENSE
     to: LICENSE
+electronLanguages:
+  - en-US
+  - ja
 win:
   target:
     - nsis
