@@ -18,9 +18,11 @@ win:
   target:
     - portable
   icon: ../frontend/public/assets/app-icon-transparent.svg
+  executableName: nikochan
 linux:
   target:
     - AppImage
   icon: ../frontend/public/assets/app-icon-transparent.svg
+  executableName: nikochan
 toolsets:
   appimage: 1.0.3
