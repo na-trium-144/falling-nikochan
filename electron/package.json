@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/na-trium-144/falling-nikochan"
   },
-  "version": "19.2.0",
+  "version": "19.3.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
