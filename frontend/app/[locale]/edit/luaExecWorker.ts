@@ -8,6 +8,7 @@ import {
 } from "@falling-nikochan/chart";
 import * as v from "valibot";
 import { LuaEngine, LuaFactory } from "wasmoon";
+import { encodeBase64 } from "hono/utils/encode";
 
 const worker = self as unknown as Worker;
 
@@ -25,10 +26,7 @@ worker.addEventListener(
     if ("wasmBuffer" in data) {
       factory = new LuaFactory(
         // 直接fetchするとTauriにCORSで弾かれるので、メインスレッドでfetchしたものをmessageで渡す
-        // process.env.ASSET_PREFIX + "/wasmoon_glue.wasm"
-        URL.createObjectURL(
-          new Blob([data.wasmBuffer], { type: "application/wasm" })
-        )
+        `data:application/wasm;base64,` + encodeBase64(data.wasmBuffer)
       );
       await factory.mountFile(
         "/usr/local/share/lua/5.4/fn-commands.lua",
