@@ -19,14 +19,39 @@ import ProgressBar from "./progressBar";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
-import { isTauri } from "@tauri-apps/api/core";
 
 const SW_ALLOWED_ORIGINS = ["https://nikochan.utcode.net"];
 
-export function useTauriDetector() {
+export function isElectron(): boolean {
+  return (
+    typeof window !== "undefined" && Boolean(window.electronAPI?.isElectron)
+  );
+}
+export function useElectronDetector() {
   const [state, setState] = useState<boolean | null>(null);
-  useEffect(() => setState(isTauri()), []);
+  useEffect(() => setState(isElectron()), []);
   return state;
+}
+/**
+ * Electronで複数ウィンドウを開いておりその中で最前面でない場合trueを返す。
+ * trueの場合、canvasの更新頻度を落としたりYouTube埋め込みを画面外に移動したりして負荷を減らす。
+ *
+ * Electron以外ではfalse
+ */
+export function useElectronBackground() {
+  const [isElectronBackground, setIsElectronBackground] = useState(false);
+  useEffect(() => {
+    if (isElectron()) {
+      const update = () => {
+        window
+          .electronAPI!.isLastFocusedWindow()
+          .then((result) => setIsElectronBackground(!result));
+      };
+      update();
+      return window.electronAPI!.onLastFocusedWindowChanged(update);
+    }
+  }, []);
+  return isElectronBackground;
 }
 export function useStandaloneDetector() {
   const [state, setState] = useState<boolean | null>(null);
@@ -272,13 +297,13 @@ export function PWAInstallProvider(props: { children: ReactNode }) {
     }
     Sentry.setContext("pwaInstall.mode", {
       standalone: isStandalone(),
-      tauri: isTauri(),
+      electron: isElectron(),
       androidTWA: isAndroidTWA(),
       insideFrame: isInsideFrame(),
     });
     setDismissed(
       isStandalone() ||
-        isTauri() ||
+        isElectron() ||
         localStorage.getItem("PWADismissed") === "1"
     );
   }, []);
@@ -531,8 +556,8 @@ export function PWAInstallDesc(props: { block?: boolean; className?: string }) {
   const { deferredPrompt, install } = usePWAInstall();
   const { os } = useOSDetector();
   const isStandalone = useStandaloneDetector();
-  const isTauri = useTauriDetector();
-  if (isStandalone === false && isTauri === false) {
+  const isElectron = useElectronDetector();
+  if (isStandalone === false && isElectron === false) {
     if (os === "android") {
       if (deferredPrompt) {
         if (props.block) {

@@ -1,7 +1,15 @@
+## ver. 19.3 - 2026/12/22 [#1542](https://github.com/na-trium-144/falling-nikochan/pull/1542)
+
+- ElectronでネイティブWindowsアプリを作成
+- Electronで起動時、バックグラウンドのウィンドウではyoutubeを隠す & topDemoを止める
+- canvasに何も描画していない間はclearRectを行わない
+- テストプレイ時にページを再読み込みしなくてもstorageイベントで自動的に編集内容が反映されるようにする
+- wasmoon_glueの読み込みをworkerではなくページ側で行いmessageで渡す
+
 ## ver. 19.1 - 2026/12/16 [#1517](https://github.com/na-trium-144/falling-nikochan/pull/1517)
 
-- TauriでネイティブWindowsアプリを作成
-- Discord Rich Presence 連携を実装
+- <del>TauriでネイティブWindowsアプリを作成</del>
+- <del>Discord Rich Presence 連携を実装</del>
 - Discord表示用 /og/drpThumbnail API を追加
 - 正式リリースの予定は未定。(現在はリポジトリの Releases からWindows用だけダウンロードできます)
 

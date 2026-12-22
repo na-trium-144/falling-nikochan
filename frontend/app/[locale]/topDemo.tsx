@@ -20,7 +20,7 @@ import { fetchBackend } from "./common/fetch";
 import { fetchBrief } from "./common/briefCache";
 import { useFlash } from "./common/targetLine";
 import { useDisplayMode } from "./scale";
-import { useSafariDetector } from "./common/pwaInstall";
+import { useElectronBackground, useSafariDetector } from "./common/pwaInstall";
 import { IrasutoyaLikeGrass } from "./common/irasutoyaLike";
 import { useRouter } from "next/navigation";
 import { useSharePageModal } from "./common/sharePageModal";
@@ -154,6 +154,7 @@ export function WithTopDemo(props: { children: ReactNode }) {
   const [initAnim, setInitAnim] = useState<boolean>(false);
   const [demoVisible, setDemoVisible] = useState<boolean>(false);
   const [demoChart, setDemoChart] = useState<DemoChart>();
+  const isElectronBackground = useElectronBackground();
   useEffect(() => {
     if (isSafari !== undefined) {
       setTimeout(
@@ -303,7 +304,11 @@ export function WithTopDemo(props: { children: ReactNode }) {
           >
             {props.children}
           </section>
-          <TopDemo {...demoChart} bottom={grassHeight} visible={demoVisible} />
+          <TopDemo
+            {...demoChart}
+            bottom={grassHeight}
+            visible={demoVisible && !isElectronBackground}
+          />
         </div>
       </div>
     </>

@@ -12,7 +12,7 @@ export default {
     submitPasswd: "Go",
     savePasswd: "Save password",
     bypassPasswd: "Skip password input (dev only)",
-    confirmUnsaved: "There are unsaved changes.",
+    confirmUnsaved: "There are unsaved changes. Are you shre you want to exit?",
     touchMode:
       "Touch mode: {mode, select, p {Move <var>x</var>} v {Move <var>vx</var>, <var>vy</var>} other {Off}}",
     dragStyleSymmetry: "Symmetric",

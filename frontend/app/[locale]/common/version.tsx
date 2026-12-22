@@ -4,8 +4,8 @@ import { CSSProperties, useEffect, useState } from "react";
 import * as v from "valibot";
 
 const versionKey = "lastVisited";
-const latestChangelogMajor = 18;
-const latestChangelogMinor = 13;
+const latestChangelogMajor = 19;
+const latestChangelogMinor = 3;
 function lastVisitedOld(): boolean {
   try {
     if (localStorage.getItem(versionKey)) {

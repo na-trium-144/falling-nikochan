@@ -13,7 +13,7 @@ export default {
         "the <pause></pause> button at the top of the screen.",
       editingNotification:
         "Changes made in the editing screen will be " +
-        "reflected here after reloading the page.",
+        "automatically reflected here.",
       option: "Options",
       // auto play or manual play
       auto: "Auto Play",
