@@ -36,11 +36,18 @@ export async function fetchBrief(cid: string, callbacks: Callbacks) {
   let hasResult = false;
   let cachePromise: Promise<void> | undefined = undefined;
 
+  const cacheKey = new URL(
+    `/api/brief/${cid}`,
+    location.protocol === "https:"
+      ? location.origin
+      : "https://nikochan.utcode.net"
+  );
+
   try {
     const staleLS = localStorage.getItem(briefKeyOld(cid));
     if (staleLS) {
       const staleLSBrief = v.parse(ChartBriefSchema(), JSON.parse(staleLS));
-      cache?.put(`/api/brief/${cid}`, new Response(staleLS));
+      cache?.put(cacheKey, new Response(staleLS));
       localStorage.removeItem(briefKeyOld(cid));
       callbacks.onResult({ ...staleLSBrief, etag: "" });
       hasResult = true;
@@ -53,7 +60,7 @@ export async function fetchBrief(cid: string, callbacks: Callbacks) {
   }
   if (!hasResult) {
     cachePromise = cache
-      ?.match(`/api/brief/${cid}`)
+      ?.match(cacheKey)
       .then(async (res) => {
         if (res) {
           const cacheBrief = v.parse(ChartBriefSchema(), await res.json());
@@ -84,7 +91,7 @@ export async function fetchBrief(cid: string, callbacks: Callbacks) {
     .notFound(async () => {
       await cachePromise;
       if ("caches" in window) {
-        cache?.delete(`/api/brief/${cid}`);
+        cache?.delete(cacheKey);
       }
       localStorage.removeItem(briefKeyOld(cid));
       callbacks.onNotFound?.();
@@ -98,7 +105,7 @@ export async function fetchBrief(cid: string, callbacks: Callbacks) {
         etag: res.headers.get("ETag")?.match(/\d+-[a-zA-Z0-9+/]+=*/)?.[0] ?? "",
       });
       hasResult = true;
-      await cache?.put(`/api/brief/${cid}`, res);
+      await cache?.put(cacheKey, res);
     })
     .catch(async (e: unknown) => {
       await cachePromise;

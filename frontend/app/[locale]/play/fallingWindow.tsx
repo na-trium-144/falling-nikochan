@@ -229,6 +229,8 @@ export default function FallingWindow(props: Props) {
     }
   }, [notes]);
   const lastNow = useRef<number>(0);
+  // canvasに何か描画されている間だけtrue、何も描画していないときはclearRectを行わない
+  const canvasHasContent = useRef(false);
 
   useStableFrame({
     setRunFPS,
@@ -281,25 +283,29 @@ export default function FallingWindow(props: Props) {
         displayNotes.current.reverse(); // 奥に表示されるものが最初
 
         if (ectx && nctx && ctx) {
-          ectx.clearRect(
-            0,
-            0,
-            canvasRect.width * effectsCanvasDPR,
-            canvasRect.height * effectsCanvasDPR
-          );
-          nctx.clearRect(
-            0,
-            0,
-            canvasRect.width * nikochanCanvasDPR,
-            canvasRect.height * nikochanCanvasDPR
-          );
-          ctx.clearRect(
-            0,
-            0,
-            canvasRect.width * tailsCanvasDPR,
-            canvasRect.height * tailsCanvasDPR
-          );
+          if (canvasHasContent.current) {
+            canvasHasContent.current = false;
+            ectx.clearRect(
+              0,
+              0,
+              canvasRect.width * effectsCanvasDPR,
+              canvasRect.height * effectsCanvasDPR
+            );
+            nctx.clearRect(
+              0,
+              0,
+              canvasRect.width * nikochanCanvasDPR,
+              canvasRect.height * nikochanCanvasDPR
+            );
+            ctx.clearRect(
+              0,
+              0,
+              canvasRect.width * tailsCanvasDPR,
+              canvasRect.height * tailsCanvasDPR
+            );
+          }
           for (const dn of displayNotes.current) {
+            canvasHasContent.current = true;
             if (!displayNikochan.current[dn.id]) {
               displayNikochan.current[dn.id] = new DisplayNikochan(
                 notes[dn.id],
@@ -324,29 +330,32 @@ export default function FallingWindow(props: Props) {
       } else {
         if (!noClear) {
           displayNotes.current = [];
-          if (ctx) {
-            ctx.clearRect(
-              0,
-              0,
-              canvasRect.width * tailsCanvasDPR,
-              canvasRect.height * tailsCanvasDPR
-            );
-          }
-          if (nctx) {
-            nctx.clearRect(
-              0,
-              0,
-              canvasRect.width * nikochanCanvasDPR,
-              canvasRect.height * nikochanCanvasDPR
-            );
-          }
-          if (ectx) {
-            ectx.clearRect(
-              0,
-              0,
-              canvasRect.width * effectsCanvasDPR,
-              canvasRect.height * effectsCanvasDPR
-            );
+          if (canvasHasContent.current) {
+            canvasHasContent.current = false;
+            if (ctx) {
+              ctx.clearRect(
+                0,
+                0,
+                canvasRect.width * tailsCanvasDPR,
+                canvasRect.height * tailsCanvasDPR
+              );
+            }
+            if (nctx) {
+              nctx.clearRect(
+                0,
+                0,
+                canvasRect.width * nikochanCanvasDPR,
+                canvasRect.height * nikochanCanvasDPR
+              );
+            }
+            if (ectx) {
+              ectx.clearRect(
+                0,
+                0,
+                canvasRect.width * effectsCanvasDPR,
+                canvasRect.height * effectsCanvasDPR
+              );
+            }
           }
         }
         displayNikochan.current = [];

@@ -40,8 +40,7 @@ import { captureAndWrap, fetchBackend } from "@/common/fetch";
 import { markAsExpected } from "@/common/apiError";
 import { removeRecent } from "@/common/recent";
 import type Ace from "ace-builds";
-import { isTauri } from "@tauri-apps/api/core";
-import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { isElectron } from "@/common/pwaInstall";
 
 interface Props {
   onLoad: (cid: string) => void;
@@ -126,10 +125,10 @@ const chartAuthorization = (currentPasswd: CurrentPasswd) => {
   }
   return undefined;
 };
-const credentials =
-  process.env.NODE_ENV === "development" ? "include" : "same-origin";
-const xCredentialsHeader: Record<string, string> =
-  process.env.NODE_ENV === "development" ? { "X-Credentials": "include" } : {};
+const credentials = process.env.CROSS_ORIGIN_EDIT ? "include" : "same-origin";
+const xCredentialsHeader: Record<string, string> = process.env.CROSS_ORIGIN_EDIT
+  ? { "X-Credentials": "include" }
+  : {};
 
 export function useChartState(props: Props) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -389,8 +388,8 @@ export function useChartState(props: Props) {
           removeRecent("edit", chartState.chart.cid!);
           if (isStandalone() || isInsideFrame()) {
             history.back();
-          } else if (isTauri()) {
-            getCurrentWebviewWindow().close();
+          } else if (isElectron()) {
+            window.electronAPI!.close();
           } else {
             window.close();
           }

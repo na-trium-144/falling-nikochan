@@ -69,6 +69,7 @@ const ogApp = (config: {
   fetchBrief: (e: Bindings, cid: string) => Promise<{ brief: ChartBrief }>;
   fetchStatic: (e: Bindings, url: URL) => Promise<ResponseOK>;
   sharp: Awaited<typeof import("sharp")>;
+  noResultVerify?: boolean;
 }) =>
   new Hono<{ Bindings: Bindings; Variables: { logger: BaseLogger } }>({
     strict: false,
@@ -199,6 +200,7 @@ const ogApp = (config: {
           throw new HTTPException(400, { message: "invalidResultParam" });
         }
         if (
+          !config.noResultVerify &&
           !env(c).API_NO_RESULT_VERIFY &&
           isVerificationRequired(resultParams) &&
           !(await verifyResultParams(

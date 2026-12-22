@@ -22,7 +22,6 @@ import { SlimeSVG } from "@/common/slime.js";
 import {
   useInsideFrameDetector,
   useStandaloneDetector,
-  useTauriDetector,
 } from "@/common/pwaInstall.js";
 import { getRecent, recentKey, updateRecent } from "@/common/recent.js";
 import { BadgeStatus, getBadge, LevelBadge } from "@/common/levelBadge.jsx";
@@ -36,7 +35,6 @@ import { captureAndWrap, fetchBackend, formatError } from "@/common/fetch.js";
 import * as v from "valibot";
 import { useDisplayMode } from "@/scale.js";
 import PlayOne from "@icon-park/react/lib/icons/PlayOne.js";
-import { invoke } from "@tauri-apps/api/core";
 
 export type ChartListType = "recent" | "recentEdit" | "popular" | "latest";
 
@@ -590,7 +588,6 @@ interface CProps {
 }
 export function ChartListItem(props: CProps) {
   const isStandalone = useStandaloneDetector();
-  const isTauri = useTauriDetector();
   const isInsideFrame = useInsideFrameDetector();
   const { isMobileMain } = useDisplayMode();
 
@@ -621,10 +618,6 @@ export function ChartListItem(props: CProps) {
           }
           if (props.onClickMobile && isMobileMain) {
             props.onClickMobile();
-            e.preventDefault();
-          }
-          if (props.newTab && isTauri) {
-            invoke("open", { path: props.href });
             e.preventDefault();
           }
         }}

@@ -11,11 +11,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY chart/package.json ./chart/
 COPY i18n/package.json ./i18n/
 COPY route/package.json ./route/
+COPY electron/package.json ./electron/
 
 RUN pnpm install --frozen-lockfile --ignore-scripts \
     --filter chart \
     --filter i18n \
-    --filter route
+    --filter route \
+    --filter electron
 
 COPY . .
 
@@ -34,11 +36,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY chart/package.json ./chart/
 COPY i18n/package.json ./i18n/
 COPY route/package.json ./route/
+COPY electron/package.json ./electron/
 
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts \
     --filter chart \
     --filter i18n \
-    --filter route
+    --filter route \
+    --filter electron
 
 COPY . .
 

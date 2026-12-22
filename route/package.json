@@ -1,6 +1,6 @@
 {
   "name": "@falling-nikochan/route",
-  "version": "19.2.0",
+  "version": "19.3.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -36,7 +36,7 @@
     "mongodb": "catalog:",
     "pino": "10.4.0",
     "react": "catalog:react",
-    "sharp": "^0.34",
+    "sharp": "catalog:",
     "sitemap": "10.0.0",
     "twitter-text": "3.1.0",
     "valibot": "catalog:",

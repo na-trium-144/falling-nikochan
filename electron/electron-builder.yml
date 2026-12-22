@@ -1,0 +1,26 @@
+appId: net.utcode.nikochan.electron
+productName: Falling Nikochan
+copyright: Copyright © 2026 na-trium-144
+directories:
+  output: release
+files:
+  - dist/**/*
+  - ./preload.cjs
+  - from: ../frontend/out
+    to: renderer
+extraFiles:
+  - from: ../LICENSE
+    to: LICENSE
+electronLanguages:
+  - en-US
+  - ja
+win:
+  target:
+    - portable
+  icon: ../frontend/public/assets/app-icon-transparent.svg
+linux:
+  target:
+    - AppImage
+  icon: ../frontend/public/assets/app-icon-transparent.svg
+toolsets:
+  appimage: 1.0.3

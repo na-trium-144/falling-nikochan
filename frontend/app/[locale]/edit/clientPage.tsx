@@ -43,7 +43,7 @@ import {
   updatePlayCountForReview,
   useInsideFrameDetector,
   useStandaloneDetector,
-  useTauriDetector,
+  useElectronDetector,
 } from "@/common/pwaInstall.jsx";
 import { useSE } from "@/common/se.js";
 import { useSETimer } from "./seTimer.js";
@@ -58,7 +58,6 @@ import { captureAndWrap } from "@/common/fetch.js";
 import Range from "@/common/range.js";
 import CheckBox from "@/common/checkBox.js";
 import { DisableScrollable } from "@/common/scrollable.js";
-import { invoke } from "@tauri-apps/api/core";
 
 const stepUnitRangeValues = [4, 8, 12, 16, 24, 32, 48] as const;
 
@@ -72,7 +71,7 @@ export default function Edit(props: {
   const t = useTranslations("edit");
   const { isTouch, isMobileEdit } = useDisplayMode();
   const standalone = useStandaloneDetector();
-  const isTauri = useTauriDetector();
+  const isElectron = useElectronDetector();
   const insideFrame = useInsideFrameDetector();
 
   const luaExecutor = useLuaExecutor();
@@ -110,55 +109,89 @@ export default function Edit(props: {
   const currentLevel = chart?.currentLevel;
   const cur = currentLevel?.current;
 
+  // ytPlayerが再生中
+  const [playing, setPlaying] = useState<boolean>(false);
+  // ytPlayerが準備完了
+  const [ready, setReady] = useState<boolean>(false);
+  const onReady = useCallback(() => {
+    console.log("ready");
+    setReady(true);
+  }, []);
+  const onStart = useCallback(() => {
+    console.log("start");
+    setPlaying(true);
+  }, []);
+  const onStop = useCallback(() => {
+    console.log("stop");
+    setPlaying(false);
+  }, []);
+
   const [deferredMeta, setDeferredMeta] = useState<{
     title?: string;
     composer?: string;
     cid?: string;
     ytId?: string;
   }>({});
-  // Next.jsがtitleを勝手に書き換える場合があるので頻繁に上書きする必要があるが、
-  // title変更がcss再計算をトリガーして重い場合があるため、更新頻度を減らし、さらに再生中を避ける
   useEffect(() => {
+    const update = () => {
+      if (
+        chart &&
+        (deferredMeta.title !== chart.meta.title ||
+          deferredMeta.composer !== chart.meta.composer ||
+          deferredMeta.cid !== chart.cid ||
+          deferredMeta.ytId !== chart.meta.ytId)
+      ) {
+        setDeferredMeta({
+          title: chart?.meta.title,
+          composer: chart?.meta.composer,
+          cid: chart?.cid,
+          ytId: chart?.meta.ytId,
+        });
+      }
+    };
+    update();
+    chart?.on("change", update);
+    return () => {
+      chart?.off("change", update);
+    };
+  }, [chart, deferredMeta]);
+  useEffect(() => {
+    // Next.jsがtitleを勝手に書き換える場合があるので頻繁に上書きする必要があるが、
+    // title変更がcss再計算をトリガーして重い場合があるため、更新頻度を減らし、さらに再生中を避ける
+    let i: ReturnType<typeof setInterval> | null = null;
     if (!playing) {
-      const i = setInterval(() => {
-        setDeferredMeta((meta) =>
-          meta.title !== chart?.meta.title ||
-          meta.composer !== chart?.meta.composer ||
-          meta.cid !== chart?.cid ||
-          meta.ytId !== chart?.meta.ytId
-            ? {
-                title: chart?.meta.title,
-                composer: chart?.meta.composer,
-                cid: chart?.cid,
-                ytId: chart?.meta.ytId,
-              }
-            : meta
+      i = setInterval(() => {
+        document.title = titleWithSiteName(
+          t("title", {
+            title: deferredMeta.title || "",
+            cid: deferredMeta.cid || "",
+          })
         );
       }, 1000);
-      return () => clearInterval(i);
     }
-  });
-  useEffect(() => {
-    document.title = titleWithSiteName(
-      t("title", {
-        title: deferredMeta.title || "",
-        cid: deferredMeta.cid || "",
-      })
-    );
-    if (isTauri) {
-      invoke("set_discord_presence", {
+    if (isElectron) {
+      window.electronAPI!.setDiscordPresence({
         details: `${deferredMeta.title} / ${deferredMeta.composer}`,
         isEditing: true,
         publicCid:
           chart?.meta.published && deferredMeta.cid ? deferredMeta.cid : null,
         ytid: chart?.meta.ytId,
       });
-
-      return () => {
-        invoke("clear_discord_presence", {});
-      };
     }
-  }, [isTauri, deferredMeta, chart?.meta.published, chart?.meta.ytId, t]);
+    return () => {
+      window.electronAPI?.clearDiscordPresence();
+      if (i !== null) {
+        clearInterval(i);
+      }
+    };
+  }, [
+    isElectron,
+    deferredMeta,
+    chart?.meta.published,
+    chart?.meta.ytId,
+    t,
+    playing,
+  ]);
 
   const [sessionId, setSessionId] = useState<number>();
   const sessionDataRef = useRef<SessionData | null>(null);
@@ -210,13 +243,23 @@ export default function Edit(props: {
       if (chart?.hasChange) {
         const confirmationMessage = t("confirmUnsaved");
 
+        if (isElectron) {
+          // electronでは、undefined以外の値を返した場合確認メッセージを出さずにunloadをキャンセルするので、ここで確認メッセージを出す
+          setTimeout(() => {
+            if (confirm(confirmationMessage) === true) {
+              window.removeEventListener("beforeunload", onUnload);
+              window.electronAPI!.close();
+            }
+          });
+        }
+
         (e || window.event).returnValue = confirmationMessage; //Gecko + IE
         return confirmationMessage; //Gecko + Webkit, Safari, Chrome etc.
       }
     };
     window.addEventListener("beforeunload", onUnload);
     return () => window.removeEventListener("beforeunload", onUnload);
-  }, [chart, t]);
+  }, [chart, t, isElectron]);
 
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -226,22 +269,6 @@ export default function Edit(props: {
     ytPlayer.current?.setPlaybackRate?.(rate);
   }, []);
 
-  // ytPlayerが再生中
-  const [playing, setPlaying] = useState<boolean>(false);
-  // ytPlayerが準備完了
-  const [ready, setReady] = useState<boolean>(false);
-  const onReady = useCallback(() => {
-    console.log("ready");
-    setReady(true);
-  }, []);
-  const onStart = useCallback(() => {
-    console.log("start");
-    setPlaying(true);
-  }, []);
-  const onStop = useCallback(() => {
-    console.log("stop");
-    setPlaying(false);
-  }, []);
   const start = useCallback(() => {
     if (chart && cur) {
       // scroll中などallowSeekAhead=falseでseekした状態で再生するとカーソル位置がバグる
