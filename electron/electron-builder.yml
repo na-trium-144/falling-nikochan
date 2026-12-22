@@ -16,5 +16,11 @@ electronLanguages:
   - ja
 win:
   target:
-    - nsis
+    - portable
   icon: ../frontend/public/assets/app-icon-transparent.svg
+linux:
+  target:
+    - AppImage
+  icon: ../frontend/public/assets/app-icon-transparent.svg
+toolsets:
+  appimage: 1.0.3
