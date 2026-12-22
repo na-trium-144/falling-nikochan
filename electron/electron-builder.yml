@@ -6,8 +6,11 @@ directories:
 files:
   - dist/**/*
   - ./preload.cjs
-  # Copy frontend/out to electron/renderer before build
-  - renderer/**/*
+  - from: ../frontend/out
+    to: renderer
+extraFiles:
+  - from: ../LICENSE
+    to: LICENSE
 win:
   target:
     - nsis
