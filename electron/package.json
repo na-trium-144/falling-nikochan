@@ -1,5 +1,12 @@
 {
-  "name": "@falling-nikochan/electron",
+  "name": "falling-nikochan-electron",
+  "description": "Simple and cute rhythm game, where anyone can create and share charts.",
+  "author": "na-trium-144",
+  "homepage": "https://nikochan.utcode.net",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/na-trium-144/falling-nikochan"
+  },
   "version": "19.2.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
