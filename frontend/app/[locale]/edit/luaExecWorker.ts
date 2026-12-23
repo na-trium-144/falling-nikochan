@@ -20,6 +20,9 @@ export type WorkerInput =
   | { wasmBuffer: ArrayBuffer };
 
 let factory: LuaFactory | null = null;
+
+const { promise: pFactoryInit, resolve: pFactoryInitResolve } =
+  Promise.withResolvers<void>();
 worker.addEventListener(
   "message",
   async ({ data }: MessageEvent<WorkerInput>) => {
@@ -33,6 +36,7 @@ worker.addEventListener(
         fnCommandsLib
       );
       worker.postMessage("initDone");
+      pFactoryInitResolve();
     } else {
       const { code, options } = data;
       let result: LuaExecResult = {
@@ -45,6 +49,7 @@ worker.addEventListener(
       };
       let lua: LuaEngine | null = null;
       try {
+        await pFactoryInit;
         if (!factory) {
           throw new Error("Factory not initialized");
         }
