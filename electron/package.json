@@ -16,18 +16,22 @@
   "scripts": {
     "lint": "tsc --noEmit && eslint src/",
     "t": "tsc",
-    "dev": "pnpm run t && electron ."
+    "dev": "pnpm run t && electron .",
+    "build": "node ./build.mjs"
   },
   "dependencies": {
+    "@vercel/og": "catalog:",
+    "bytenode": "2.3.0",
+    "sharp": "catalog:"
+  },
+  "devDependencies": {
     "@falling-nikochan/i18n": "workspace:*",
     "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
     "@xhayper/discord-rpc": "1.5.1",
-    "hono": "catalog:",
-    "sharp": "catalog:"
-  },
-  "devDependencies": {
     "electron": "45.8.0",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "hono": "catalog:",
+    "webpack-obfuscator": "3.7.0"
   }
 }
