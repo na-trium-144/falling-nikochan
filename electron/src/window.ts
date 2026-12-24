@@ -167,6 +167,9 @@ export function createBaseWindow(
   });
 
   win.on("focus", () => {
+    if (win.isDestroyed()) {
+      return;
+    }
     const topView = getTopWebView(win);
     if (topView && !topView.webContents.isDestroyed()) {
       topView.webContents.focus();
@@ -175,12 +178,9 @@ export function createBaseWindow(
   });
 
   win.on("closed", () => {
-    for (const child of [...win.contentView.children]) {
-      if (child instanceof WebContentsView) {
-        win.contentView.removeChildView(child);
-        if (!child.webContents.isDestroyed()) {
-          child.webContents.close();
-        }
+    for (const [wc, entry] of [...webViewMap.entries()]) {
+      if (entry.win === win && !wc.isDestroyed()) {
+        wc.close();
       }
     }
   });
