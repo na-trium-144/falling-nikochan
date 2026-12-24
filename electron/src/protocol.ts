@@ -138,6 +138,11 @@ export function registerAppProtocol(): void {
     .all("/api", (c) => fetchAPI(c.req.raw))
     .get("/sitemap.xml", (c) => fetchAPI(c.req.raw))
     .get("/rss.xml", (c) => fetchAPI(c.req.raw))
+    .get("/og/*", async (c, next) => {
+      // ogはバックエンドにも同時に送る、レスポンスは見ない
+      void fetchAPI(c.req.raw);
+      await next();
+    })
     .route(
       "/og",
       ogApp({
