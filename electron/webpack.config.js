@@ -7,6 +7,27 @@ const config = {
   entry: "./dist/main.js",
   target: "electron-main",
   mode: "production",
+  module: {
+    rules: [
+      {
+        test: /\.js$/,
+        enforce: "post",
+        use: {
+          loader: WebpackObfuscator.loader,
+          options: {
+            target: "node",
+            controlFlowFlattening: true,
+            ignoreImports: true,
+            splitStrings: true,
+            stringArray: true,
+            stringArrayCallsTransform: true,
+            stringArrayEncoding: ["rc4"],
+            stringArrayThreshold: 1,
+          }
+        }
+      }
+    ],
+  },
   plugins: [
     new webpack.DefinePlugin({
       "import.meta.dirname": "__dirname",
@@ -18,12 +39,6 @@ const config = {
         return packageName.startsWith("@falling-nikochan");
       },
     }),
-    new WebpackObfuscator(
-      {
-        target: "node",
-      },
-      []
-    ),
   ],
   resolve: {
     alias: {
@@ -31,7 +46,7 @@ const config = {
       mongodb: false,
       "discord.js": false,
       wasmoon: false,
-      "@falling-nikochan/chart": false,
+      "hono-openapi": false,
       "./api/app.js": false,
       "./api/brief.js": false,
       "./cron/app.js": false,

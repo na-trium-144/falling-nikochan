@@ -12,12 +12,13 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "main": "dist/main.js",
+  "main": "dist/main.bundle.loader.cjs",
   "scripts": {
     "lint": "tsc --noEmit && eslint src/",
     "t": "tsc",
-    "dev": "pnpm run t && electron .",
-    "build": "node ./build.mjs"
+    "build-main": "tsc && webpack && bytenode -c dist/main.bundle.cjs -e -l main.bundle.loader.cjs",
+    "dev": "pnpm run build-main && electron .",
+    "build": "pnpm run build-main && electron-builder"
   },
   "dependencies": {
     "@vercel/og": "catalog:",
