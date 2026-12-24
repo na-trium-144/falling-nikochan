@@ -1,29 +1,69 @@
-import { app, BrowserWindow, shell } from "electron";
+import { app, BaseWindow, shell, WebContents, WebContentsView } from "electron";
 import path from "node:path";
-import { updateFocus } from "./focus.js";
-import { APP_ORIGIN, getSystemLang } from "./protocol.js";
 import { removeActivity } from "./discord.js";
+import { clearFocusIfMatch, updateFocus } from "./focus.js";
+import { APP_ORIGIN, getSystemLang } from "./protocol.js";
 
 const MIN_WIDTH = 800; // フロントエンドがPC表示になる最小サイズ 50rem
 const MIN_HEIGHT = MIN_WIDTH / 2;
 
-export function createBrowserWindow(
-  targetPath: string,
-  options: {
-    maximized?: boolean;
-    width?: number;
-    height?: number;
-  } = {}
-): BrowserWindow {
+const webViewMap = new Map<
+  WebContents,
+  { win: BaseWindow; view: WebContentsView }
+>();
+
+function getAppOrigin(): string {
+  return app.isPackaged ? APP_ORIGIN : "http://localhost:3000";
+}
+
+function getTopWebView(win: BaseWindow): WebContentsView | null {
+  const children = win.contentView.children;
+  for (let i = children.length - 1; i >= 0; i--) {
+    const child = children[i];
+    if (child instanceof WebContentsView) {
+      return child;
+    }
+  }
+  return null;
+}
+
+function updateWebViewBounds(win: BaseWindow): void {
+  if (win.isDestroyed()) {
+    return;
+  }
+  const [width, height] = win.getContentSize();
+  for (const child of win.contentView.children) {
+    if (child instanceof WebContentsView) {
+      child.setBounds({ x: 0, y: 0, width, height });
+    }
+  }
+}
+
+function activateTopWebView(win: BaseWindow): void {
+  if (win.isDestroyed()) {
+    return;
+  }
+  const topView = getTopWebView(win);
+  if (topView) {
+    topView.setVisible(true);
+    updateWebViewBounds(win);
+    if (!topView.webContents.isDestroyed()) {
+      topView.webContents.focus();
+      updateFocus(topView.webContents);
+    }
+  } else {
+    win.close();
+  }
+}
+
+function createWebView(win: BaseWindow, targetPath: string): WebContentsView {
+  const appOrigin = getAppOrigin();
+  if (!app.isPackaged && targetPath === "/") {
+    targetPath = `/${getSystemLang()}`;
+  }
   console.log(`opening: ${targetPath}`);
 
-  const win = new BrowserWindow({
-    title: "Falling Nikochan",
-    width: options.width ?? MIN_WIDTH,
-    height: options.height ?? MIN_HEIGHT,
-    minWidth: MIN_WIDTH,
-    minHeight: MIN_HEIGHT,
-    autoHideMenuBar: true,
+  const view = new WebContentsView({
     webPreferences: {
       preload: path.join(path.dirname(import.meta.dirname), "preload.cjs"),
       contextIsolation: true,
@@ -33,30 +73,14 @@ export function createBrowserWindow(
     },
   });
 
-  win.setMenuBarVisibility(false);
-  // win.webContents.openDevTools();
+  const wc = view.webContents;
+  webViewMap.set(wc, { win, view });
 
-  if (options.maximized) {
-    win.maximize();
-  }
-
-  const appOrigin = app.isPackaged ? APP_ORIGIN : "http://localhost:3000";
-  if (!app.isPackaged && targetPath == "/") {
-    targetPath = `/${getSystemLang()}`;
-  }
-
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  wc.setWindowOpenHandler(({ url }) => {
     try {
       const parsed = new URL(url);
       if (`${parsed.protocol}//${parsed.host}` === appOrigin) {
-        let childWin: BrowserWindow;
-        if (win.isMaximized()) {
-          childWin = createBrowserWindow(url, { maximized: true });
-        } else {
-          const [width, height] = win.getContentSize();
-          childWin = createBrowserWindow(url, { width, height });
-        }
-        updateFocus(childWin);
+        addWebView(win, url);
       } else if (parsed.protocol === "http:" || parsed.protocol === "https:") {
         void shell.openExternal(url);
       }
@@ -66,15 +90,102 @@ export function createBrowserWindow(
     return { action: "deny" };
   });
 
+  wc.on("destroyed", () => {
+    const entry = webViewMap.get(wc);
+    webViewMap.delete(wc);
+    removeActivity(wc);
+    if (entry && !entry.win.isDestroyed()) {
+      entry.win.contentView.removeChildView(entry.view);
+      activateTopWebView(entry.win);
+    }
+    clearFocusIfMatch(wc);
+  });
+
+  void wc.loadURL(new URL(targetPath, appOrigin).toString());
+
+  return view;
+}
+
+function addWebView(win: BaseWindow, targetPath: string): WebContentsView {
+  const prevTop = getTopWebView(win);
+  if (prevTop) {
+    prevTop.setVisible(false);
+  }
+
+  const view = createWebView(win, targetPath);
+  win.contentView.addChildView(view);
+  updateWebViewBounds(win);
+  view.setVisible(true);
+  view.webContents.focus();
+  updateFocus(view.webContents);
+
+  return view;
+}
+
+export function closeWebView(wc: WebContents): void {
+  const entry = webViewMap.get(wc);
+  if (!entry) {
+    return;
+  }
+  const { win, view } = entry;
+  webViewMap.delete(wc);
+
+  if (!win.isDestroyed()) {
+    win.contentView.removeChildView(view);
+    activateTopWebView(win);
+  }
+  if (!wc.isDestroyed()) {
+    wc.close();
+  }
+}
+
+export function createBaseWindow(
+  targetPath: string,
+  options: {
+    maximized?: boolean;
+    width?: number;
+    height?: number;
+  } = {}
+): BaseWindow {
+  const win = new BaseWindow({
+    title: "Falling Nikochan",
+    width: options.width ?? MIN_WIDTH,
+    height: options.height ?? MIN_HEIGHT,
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
+    autoHideMenuBar: true,
+  });
+
+  win.setMenuBarVisibility(false);
+
+  if (options.maximized) {
+    win.maximize();
+  }
+
+  win.on("resize", () => {
+    updateWebViewBounds(win);
+  });
+
   win.on("focus", () => {
-    updateFocus(win);
+    const topView = getTopWebView(win);
+    if (topView && !topView.webContents.isDestroyed()) {
+      topView.webContents.focus();
+      updateFocus(topView.webContents);
+    }
   });
 
   win.on("closed", () => {
-    removeActivity(win);
+    for (const child of [...win.contentView.children]) {
+      if (child instanceof WebContentsView) {
+        win.contentView.removeChildView(child);
+        if (!child.webContents.isDestroyed()) {
+          child.webContents.close();
+        }
+      }
+    }
   });
 
-  void win.loadURL(new URL(targetPath, appOrigin).toString());
+  addWebView(win, targetPath);
 
   return win;
 }
