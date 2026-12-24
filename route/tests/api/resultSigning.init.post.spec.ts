@@ -3,6 +3,7 @@ import { expect } from "chai";
 import { app, getTestResultBuildKeyPair, dummyCid } from "./init.js";
 import { sign, verify } from "hono/jwt";
 import { resultSecretKey } from "../../src/env.js";
+import { appBuildKeys } from "@falling-nikochan/route";
 
 describe("POST /api/resultSigning/init", () => {
   test("should issue session token signed with ResultSecret", async () => {
@@ -149,5 +150,98 @@ describe("POST /api/resultSigning/init", () => {
     expect(body).to.have.property("message", "unauthorizedResultBuildKey");
     expect(body).to.have.property("cause");
     expect(body.cause).to.be.a("string");
+  });
+
+  test("should issue session token when signed with appBuildKey (with kid)", async () => {
+    const sessionKeyPair = await crypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" },
+      true,
+      ["sign", "verify"]
+    );
+    const appBuildKeyPair = await crypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" },
+      true,
+      ["sign", "verify"]
+    );
+    const sessionPubJWK = await crypto.subtle.exportKey(
+      "jwk",
+      sessionKeyPair.publicKey
+    );
+    const appBuildPubJWK = {
+      ...(await crypto.subtle.exportKey("jwk", appBuildKeyPair.publicKey)),
+      kid: "test-app-build-kid",
+    };
+    const appBuildPrivJWK = {
+      ...(await crypto.subtle.exportKey("jwk", appBuildKeyPair.privateKey)),
+      alg: "ES256" as const,
+      kid: "test-app-build-kid",
+    };
+
+    appBuildKeys.keys.push(appBuildPubJWK);
+    try {
+      const buildToken = await sign(
+        {
+          key: sessionPubJWK,
+          cid: dummyCid,
+          date: Date.now(),
+        },
+        appBuildPrivJWK,
+        "ES256"
+      );
+
+      const res = await app.request("/api/resultSigning/init", {
+        method: "POST",
+        body: buildToken,
+      });
+
+      expect(res.status).to.equal(200);
+      const sessionToken = await res.text();
+      const verifiedPayload = (await verify(
+        sessionToken,
+        await resultSecretKey(process.env as any),
+        "HS256"
+      )) as Record<string, unknown>;
+      expect(verifiedPayload).to.have.property("cid", dummyCid);
+      expect(verifiedPayload.key).to.deep.equal(sessionPubJWK);
+    } finally {
+      appBuildKeys.keys.pop();
+    }
+  });
+
+  test("should return 401 when kid is not found in appBuildKeys", async () => {
+    const sessionKeyPair = await crypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" },
+      true,
+      ["sign", "verify"]
+    );
+    const appBuildKeyPair = await crypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" },
+      true,
+      ["sign", "verify"]
+    );
+    const appBuildPrivJWK = {
+      ...(await crypto.subtle.exportKey("jwk", appBuildKeyPair.privateKey)),
+      alg: "ES256" as const,
+      kid: "unknown-kid",
+    };
+
+    const buildToken = await sign(
+      {
+        key: await crypto.subtle.exportKey("jwk", sessionKeyPair.publicKey),
+        cid: dummyCid,
+        date: Date.now(),
+      },
+      appBuildPrivJWK,
+      "ES256"
+    );
+
+    const res = await app.request("/api/resultSigning/init", {
+      method: "POST",
+      body: buildToken,
+    });
+
+    expect(res.status).to.equal(401);
+    const body = (await res.json()) as { message: string };
+    expect(body).to.have.property("message", "unauthorizedResultBuildKey");
   });
 });

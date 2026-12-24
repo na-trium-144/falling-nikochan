@@ -1,7 +1,44 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import webpack from "webpack";
 import LicensePlugin from "webpack-license-plugin";
 import WebpackObfuscator from "webpack-obfuscator";
+
+const resultBuildKeyPath = path.resolve(
+  import.meta.dirname,
+  "../frontend/out/resultBuildKey.json"
+);
+const resultBuildKey = JSON.parse(fs.readFileSync(resultBuildKeyPath, "utf8"));
+
+let appBuildSecretKey = process.env.APP_BUILD_SECRET_KEY;
+let appBuildKid = process.env.APP_BUILD_KID;
+if (Boolean(appBuildSecretKey) !== Boolean(appBuildKid)) {
+  throw new Error(
+    "APP_BUILD_SECRET_KEY and APP_BUILD_KID must both be set or both be unset"
+  );
+}
+if (!appBuildSecretKey || !appBuildKid) {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ec", {
+    namedCurve: "P-256",
+  });
+  appBuildKid = crypto.randomUUID();
+  appBuildSecretKey = JSON.stringify(privateKey.export({ format: "jwk" }));
+  const pubJwk = {
+    ...publicKey.export({ format: "jwk" }),
+    kid: appBuildKid,
+  };
+  fs.writeFileSync(
+    path.resolve(import.meta.dirname, ".appBuildPrivKey"),
+    appBuildSecretKey,
+    "utf8"
+  );
+  fs.writeFileSync(
+    path.resolve(import.meta.dirname, "appBuildKey.json"),
+    JSON.stringify(pubJwk),
+    "utf8"
+  );
+}
 
 const config = {
   entry: "./dist/main.js",
@@ -23,14 +60,17 @@ const config = {
             stringArrayCallsTransform: true,
             stringArrayEncoding: ["rc4"],
             stringArrayThreshold: 1,
-          }
-        }
-      }
+          },
+        },
+      },
     ],
   },
   plugins: [
     new webpack.DefinePlugin({
       "import.meta.dirname": "__dirname",
+      RESULT_BUILD_KEY: JSON.stringify(resultBuildKey),
+      APP_BUILD_SECRET_KEY: JSON.stringify(appBuildSecretKey),
+      APP_BUILD_KID: JSON.stringify(appBuildKid),
     }),
     new LicensePlugin({
       outputFilename: "oss-licenses/electron.json",

@@ -17,3 +17,5 @@
 */public/embed-play/docs/
 /electron/release/
 /electron/renderer/
+/electron/.appBuildPrivKey
+/electron/appBuildKey.json

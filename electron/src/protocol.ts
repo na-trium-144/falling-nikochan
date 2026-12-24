@@ -12,6 +12,9 @@ import {
 } from "@falling-nikochan/route";
 import { app, net, protocol } from "electron";
 import { Context, Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { sign, verify } from "hono/jwt";
+import { createPrivateKey, type JsonWebKey } from "node:crypto";
 import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
@@ -22,6 +25,24 @@ import sharp from "sharp";
 export const APP_SCHEME = "app";
 export const APP_HOST = "localhost";
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
+
+declare const RESULT_BUILD_KEY: JsonWebKey;
+declare const APP_BUILD_SECRET_KEY: string;
+declare const APP_BUILD_KID: string;
+
+function getAppBuildSecretJwk(): JsonWebKey & { alg: "ES256"; kid: string } {
+  const trimmed = APP_BUILD_SECRET_KEY.trim();
+  const jwk = trimmed.startsWith("{")
+    ? (JSON.parse(trimmed) as JsonWebKey)
+    : createPrivateKey(trimmed.replaceAll("\\n", "\n")).export({
+        format: "jwk",
+      });
+  return {
+    ...jwk,
+    alg: "ES256",
+    kid: APP_BUILD_KID,
+  };
+}
 
 export function getSystemLang() {
   const systemLangs = app.getPreferredSystemLanguages().map((l) => {
@@ -84,6 +105,27 @@ export function registerAppProtocol(): void {
         languageDetector,
       })
     )
+    .post("/api/resultSigning/init", async (c) => {
+      const appBuildSecretJwk = getAppBuildSecretJwk();
+      const token = await c.req.text();
+      let payload: Record<string, unknown>;
+      try {
+        payload = await verify(token, RESULT_BUILD_KEY, "ES256");
+      } catch (e) {
+        throw new HTTPException(401, {
+          message: "unauthorizedResultBuildKey",
+          cause: e,
+        });
+      }
+      const reSignedToken = await sign(payload, appBuildSecretJwk, "ES256");
+      const headers = new Headers(c.req.raw.headers);
+      headers.delete("content-length");
+      return fetchAPI(c.req.url, {
+        method: c.req.method,
+        headers,
+        body: reSignedToken,
+      });
+    })
     .all("/api/*", (c) => fetchAPI(c.req.raw))
     .all("/api", (c) => fetchAPI(c.req.raw))
     .get("/sitemap.xml", (c) => fetchAPI(c.req.raw))

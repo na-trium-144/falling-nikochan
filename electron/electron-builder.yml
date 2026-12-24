@@ -14,6 +14,8 @@ files:
 extraFiles:
   - from: ../LICENSE
     to: LICENSE
+  - from: appBuildKey.json
+    to: appBuildKey.json
 electronLanguages:
   - en-US
   - ja

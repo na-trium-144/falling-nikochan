@@ -9,7 +9,8 @@ import {
 import { env } from "hono/adapter";
 import { describeRoute, resolver, validator } from "hono-openapi";
 import * as v from "valibot";
-import { sign, verify } from "hono/jwt";
+import { decode, sign, verify, verifyWithJwks } from "hono/jwt";
+import { appBuildKeys } from "../additionalKeys.js";
 import {
   errorLiteral,
   errorLiteralWithCause,
@@ -148,16 +149,26 @@ const resultSigningApp = async (config: {
         },
       }),
       async (c) => {
-        const payload = await verify(
-          await c.req.text(),
-          await buildPubKey(c, config.fetchStatic),
-          "ES256"
-        ).catch((e) => {
+        const token = await c.req.text();
+        let payload: Record<string, unknown>;
+        try {
+          const { header } = decode(token);
+          payload = header.kid
+            ? await verifyWithJwks(token, {
+                keys: appBuildKeys.keys,
+                allowedAlgorithms: ["ES256"],
+              })
+            : await verify(
+                token,
+                await buildPubKey(c, config.fetchStatic),
+                "ES256"
+              );
+        } catch (e) {
           throw new HTTPException(401, {
             message: "unauthorizedResultBuildKey",
             cause: e,
           });
-        });
+        }
         const tokenPayload = v.parse(SessionTokenPayloadSchema(), payload); // ValiError -> 400
 
         /*
