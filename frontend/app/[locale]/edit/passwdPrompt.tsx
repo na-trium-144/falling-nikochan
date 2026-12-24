@@ -15,6 +15,7 @@ import {
 } from "@/common/errorPageComponent";
 import {
   historyBackWithReview,
+  useElectronDetector,
   useInsideFrameDetector,
   useStandaloneDetector,
 } from "@/common/pwaInstall";
@@ -39,6 +40,7 @@ export function PasswdPrompt(props: PasswdProps) {
   const te = useTranslations("error");
   const standalone = useStandaloneDetector();
   const insideFrame = useInsideFrameDetector();
+  const isElectron = useElectronDetector();
 
   const [cid, setCId] = useState<string>("");
   useEffect(() => {
@@ -81,7 +83,7 @@ export function PasswdPrompt(props: PasswdProps) {
           }
           error={props.loadStatus}
         />
-        {(standalone || insideFrame) && (
+        {(standalone || insideFrame || isElectron) && (
           <p>
             <Button text={t("back")} onClick={historyBackWithReview} />
           </p>

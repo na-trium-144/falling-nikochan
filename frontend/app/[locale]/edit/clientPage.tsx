@@ -570,7 +570,7 @@ export default function Edit(props: {
         >
           <MobileHeader
             className="flex-1 edit-wide:hidden"
-            noBackButton={!standalone && !insideFrame}
+            noBackButton={!standalone && !insideFrame && !isElectron}
           >
             {t("titleShort")} ID: {chart?.cid}
           </MobileHeader>
@@ -663,7 +663,7 @@ export default function Edit(props: {
               )}
             >
               <div className="hidden edit-wide:flex flex-row items-baseline mb-3 space-x-2">
-                {(standalone || insideFrame) && (
+                {(standalone || insideFrame || isElectron) && (
                   <button
                     className={clsx("fn-link-1")}
                     onClick={() => {
