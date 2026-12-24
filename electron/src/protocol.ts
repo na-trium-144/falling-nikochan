@@ -22,7 +22,7 @@ import { BACKEND_ALT_PREFIX, BACKEND_PREFIX } from "./webRequest.js";
 import { ImageResponse } from "@vercel/og";
 import sharp from "sharp";
 
-export const APP_SCHEME = "app";
+export const APP_SCHEME = "nikochan-electron";
 export const APP_HOST = "localhost";
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
