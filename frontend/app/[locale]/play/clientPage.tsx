@@ -260,7 +260,7 @@ function Play(props: Props) {
 
   useEffect(() => {
     let canceled = false;
-    if (cid && !queryOptions.nosigning && !isElectron()) {
+    if (cid && !queryOptions.nosigning) {
       initResultSigning(
         cid,
         (key, token) => {

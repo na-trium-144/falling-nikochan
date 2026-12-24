@@ -88,6 +88,14 @@ export function registerAppProtocol(): void {
   - apiは nikochan.utcode.net にリダイレクトし、webRequest.ts でcorsを書き換えてバイパス
   - og, share はここで返す
   - フロントエンドはBACKEND_PREFIXなしでビルドしapp:/にリクエストすることを想定している
+
+  /api/resultSigning/init はここでプロキシし、
+  - フロントエンドから送られたトークンをフロントエンドの公開鍵(RESULT_BUILD_KEY)で検証
+  - それをアプリの秘密鍵(APP_BUILD_SECRET_KEY)で署名してバックエンドに送る
+  - アプリの公開鍵は route/src/additionalKeys.js に登録しておく必要がある
+  - それ以降の認証手順は通常のフロントエンドと同様
+  - RESULT_BUILD_KEY, APP_BUILD_SECRET_KEY はビルド時にwebpack.config.jsで埋め込まれ、
+    未指定でビルド時に生成された場合はelectronディレクトリ以下に書き出される
   */
   const honoApp = new Hono<{ Bindings: Bindings }>({ strict: false })
     .use(
