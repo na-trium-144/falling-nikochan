@@ -31,7 +31,7 @@
     "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
     "@xhayper/discord-rpc": "1.5.1",
-    "electron": "45.8.0",
+    "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "hono": "catalog:",
     "webpack-obfuscator": "3.7.0"
