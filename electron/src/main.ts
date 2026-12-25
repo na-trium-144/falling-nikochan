@@ -10,7 +10,8 @@ import { APP_SCHEME, getSystemLang, registerAppProtocol } from "./protocol.js";
 import { closeWebView, createBaseWindow } from "./window.js";
 import { registerWebRequestHandlers } from "./webRequest.js";
 
-const WINDOWS_PIPE_NAME = "\\\\.\\pipe\\io.github.na-trium-144.falling-nikochan.electron";
+const WINDOWS_PIPE_NAME =
+  "\\\\.\\pipe\\io.github.na-trium-144.falling-nikochan.electron";
 
 /**
  * Windowsでは実行ファイル名が異なる場合にrequestSingleInstanceLockが効かないため、
