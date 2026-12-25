@@ -38,7 +38,7 @@ catalog:
   next-intl: 4.15.1
   "@noble/curves": 2.4.0
   postcss: 8.5.32
-  sharp: ^0.34
+  sharp: ^0.35
   valibot: 1.5.0
   wasmoon: 1.16.0
 
