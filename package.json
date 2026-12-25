@@ -63,7 +63,7 @@
     "next": "catalog:next",
     "prettier": "3.10.0",
     "semver": "^7.8.5",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-eslint": "8.70.0",
     "webpack": "5.112.2",
