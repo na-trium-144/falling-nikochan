@@ -35,8 +35,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - if: matrix.os == 'windows-latest'
-        run: pnpm run nbuild
+      - run: pnpm run nbuild
         env:
           FORM_URL: ${{ vars.FORM_URL }}
           FORM_ID_FIELD: ${{ vars.FORM_ID_FIELD }}
@@ -45,19 +44,16 @@ jobs:
           SENTRY_URL: ${{ secrets.SENTRY_URL }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+
+      - if: matrix.os == 'windows-latest'
+        run: pnpm run --filter electron build-main
+        env:
           APP_BUILD_SECRET_KEY: ${{ secrets.ELECTRON_APP_BUILD_SECRET_KEY_WIN }}
           APP_BUILD_KID: ${{ secrets.ELECTRON_APP_BUILD_KID_WIN }}
 
       - if: matrix.os == 'ubuntu-latest'
-        run: pnpm run nbuild
+        run: pnpm run --filter electron build-main
         env:
-          FORM_URL: ${{ vars.FORM_URL }}
-          FORM_ID_FIELD: ${{ vars.FORM_ID_FIELD }}
-          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
-          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
-          SENTRY_URL: ${{ secrets.SENTRY_URL }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           APP_BUILD_SECRET_KEY: ${{ secrets.ELECTRON_APP_BUILD_SECRET_KEY_LINUX }}
           APP_BUILD_KID: ${{ secrets.ELECTRON_APP_BUILD_KID_LINUX }}
 
