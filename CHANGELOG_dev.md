@@ -1,3 +1,17 @@
+## ver. 19.5 - 2026/12/26 [#1565](https://github.com/na-trium-144/falling-nikochan/pull/1565)
+
+- Electronアプリ版実装2
+    - mainプロセスをwebpackでバンドルするプロセスを追加
+    - 環境変数で指定またはビルド時に生成したelectronアプリ側でresultSigningのjwtを再署名
+    - 二重起動防止
+    - play, editの画面遷移は新ウィンドウにせず、単一ウィンドウ内の複数webviewを切り替えて表示する
+    - edit画面の左上に戻るボタンを追加
+    - schemeを nikochan-electron: に変更
+    - ogはバックエンドにも同時にリクエストを送る
+    - asar integrityを有効化
+    - linux用にアイコンとcategoryとdesktopNameの指定を追加
+    - appidを変更
+
 ## ver. 19.3 - 2026/12/22 [#1542](https://github.com/na-trium-144/falling-nikochan/pull/1542)
 
 - ElectronでネイティブWindowsアプリを作成
