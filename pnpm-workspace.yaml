@@ -39,7 +39,7 @@ catalog:
   "@noble/curves": 2.4.0
   postcss: 8.5.32
   sharp: ^0.34
-  valibot: 1.5.0
+  valibot: 1.6.0
   wasmoon: 1.16.0
 
 # catalogMode: strict  # not working until v11.5.2 https://github.com/pnpm/pnpm/issues/11570
