@@ -32,7 +32,7 @@ electronFuses:
   grantFileProtocolExtraPrivileges: false
 win:
   target:
-    - portable
+    - zip
   icon: ../frontend/public/assets/app-icon-transparent.svg
   executableName: nikochan
 linux:
