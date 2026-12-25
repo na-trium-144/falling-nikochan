@@ -209,8 +209,8 @@ catalogs:
       specifier: 1.5.0
       version: 1.5.0
     isbot:
-      specifier: ~5.2.3
-      version: 5.2.3
+      specifier: ~5.2.6
+      version: 5.2.6
     mongodb:
       specifier: 7.9.0
       version: 7.9.0
@@ -534,7 +534,7 @@ importers:
         version: 1.1.0
       isbot:
         specifier: 'catalog:'
-        version: 5.2.3
+        version: 5.2.6
       keyboard-css:
         specifier: 1.2.4
         version: 1.2.4
@@ -700,7 +700,7 @@ importers:
         version: 1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.5.0)(zod@4.6.7)
       isbot:
         specifier: 'catalog:'
-        version: 5.2.3
+        version: 5.2.6
       moji:
         specifier: 0.5.1
         version: 0.5.1
@@ -4375,6 +4375,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -4725,8 +4726,8 @@ packages:
     resolution: {integrity: sha512-gnWD14Jh3FzS3CPhF0AxNOJ8CxqeblPTADzI38r0wt8ZyQl5edpy75myt08EG2oKvpyiqSqsx+Wkz9vtkbTqYQ==}
     engines: {node: '>= 18.0.0'}
 
-  isbot@5.2.3:
-    resolution: {integrity: sha512-e8gGz3VzAuImtTMnB5PqNRRWGAswObTc+X+X5a8PttKT78VSSFec98w9ZwUoy6jJdlvJkVdLiN+WMgA8TewoZg==}
+  isbot@5.2.6:
+    resolution: {integrity: sha512-o2QvNgpEkbUBUiFaQ0rJyFV4ZArNNFalAFqbK0fKMLAs4icBnDYZQGpwF1jg4IkwlTE6DVcFSJBg9SnXS4fNWw==}
     engines: {node: '>=18'}
 
   isexe@2.0.0:
@@ -5585,6 +5586,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -10934,7 +10936,7 @@ snapshots:
 
   isbinaryfile@5.0.7: {}
 
-  isbot@5.2.3: {}
+  isbot@5.2.6: {}
 
   isexe@2.0.0: {}
 
