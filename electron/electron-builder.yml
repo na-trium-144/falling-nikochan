@@ -19,6 +19,8 @@ extraFiles:
 electronLanguages:
   - en-US
   - ja
+asarUnpack:
+  - '**/sharp-libvips-*/**'
 electronFuses:
   runAsNode: false
   enableCookieEncryption: true
