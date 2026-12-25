@@ -41,7 +41,7 @@
     "fn-commands": "catalog:",
     "isbot": "catalog:",
     "keyboard-css": "1.2.4",
-    "mathjs": "15.2.0",
+    "mathjs": "15.3.0",
     "next": "catalog:next",
     "next-intl": "catalog:",
     "next-license-list": "1.0.1",
