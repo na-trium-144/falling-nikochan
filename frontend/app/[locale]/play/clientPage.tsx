@@ -710,6 +710,9 @@ function Play(props: Props) {
               setResultSign(e);
             }
           );
+        } else {
+          // resultSigningが利用できない場合
+          setResultSerialized(resultSerialized);
         }
       }
     }

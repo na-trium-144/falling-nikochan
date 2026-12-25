@@ -11,6 +11,7 @@
     - asar integrityを有効化
     - linux用にアイコンとcategoryとdesktopNameの指定を追加
     - appidを変更
+- resultSigningが初期化できなくても共有URLを表示する
 
 ## ver. 19.3 - 2026/12/22 [#1542](https://github.com/na-trium-144/falling-nikochan/pull/1542)
 
