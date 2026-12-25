@@ -58,7 +58,7 @@
     "core-js": "3.49.0",
     "eslint": "catalog:eslint",
     "eslint-config-next": "catalog:next",
-    "eslint-config-prettier": "10.1.8",
+    "eslint-config-prettier": "10.2.0",
     "globals": "^17.14.0",
     "next": "catalog:next",
     "prettier": "3.10.0",
