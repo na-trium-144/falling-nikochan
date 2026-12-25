@@ -1,21 +1,35 @@
-import { BrowserWindow, ipcMain } from "electron";
+import { BaseWindow, ipcMain, WebContents, WebContentsView } from "electron";
 
-let lastFocusedWindow: BrowserWindow | null = null;
+let lastFocusedWebContents: WebContents | null = null;
 
 export function registerFocusHandlers() {
   ipcMain.handle("focus:is-last-focused-window", (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    return win !== null && lastFocusedWindow === win;
+    return (
+      lastFocusedWebContents !== null && lastFocusedWebContents === event.sender
+    );
   });
 }
 
-export function updateFocus(win: BrowserWindow | null): void {
-  if (lastFocusedWindow !== win) {
-    lastFocusedWindow = win;
-    console.log(`Focus changed: ${win ? `window-${win.id}` : "none"}`);
-    for (const w of BrowserWindow.getAllWindows()) {
+export function clearFocusIfMatch(wc: WebContents): void {
+  if (lastFocusedWebContents === wc) {
+    updateFocus(null);
+  }
+}
+
+export function updateFocus(wc: WebContents | null): void {
+  if (lastFocusedWebContents !== wc) {
+    lastFocusedWebContents = wc;
+    console.log(`Focus changed: ${wc ? `webview-${wc.id}` : "none"}`);
+    for (const w of BaseWindow.getAllWindows()) {
       if (!w.isDestroyed()) {
-        w.webContents.send("focus:last-focused-window-changed");
+        for (const view of w.contentView.children) {
+          if (
+            view instanceof WebContentsView &&
+            !view.webContents.isDestroyed()
+          ) {
+            view.webContents.send("focus:last-focused-window-changed");
+          }
+        }
       }
     }
   }

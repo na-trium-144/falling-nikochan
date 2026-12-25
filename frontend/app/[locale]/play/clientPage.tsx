@@ -260,7 +260,7 @@ function Play(props: Props) {
 
   useEffect(() => {
     let canceled = false;
-    if (cid && !queryOptions.nosigning && !isElectron()) {
+    if (cid && !queryOptions.nosigning) {
       initResultSigning(
         cid,
         (key, token) => {
@@ -710,6 +710,9 @@ function Play(props: Props) {
               setResultSign(e);
             }
           );
+        } else {
+          // resultSigningが利用できない場合
+          setResultSerialized(resultSerialized);
         }
       }
     }

@@ -258,28 +258,26 @@ export default function Result(props: Props) {
             {formatError(props.resultSign, te)}
           </div>
         )}
-        {props.showShareButton &&
-          typeof props.resultSerialized === "string" &&
-          typeof props.resultSign === "string" && (
-            <div
-              className={clsx(
-                "mb-2",
-                props.largeResult
-                  ? "flex flex-row items-baseline justify-center space-x-2"
-                  : "flex flex-col items-center"
-              )}
-              style={{ ...appearingAnimation3(7) }}
-            >
-              <span>{t("shareResult")}</span>
-              <span className="inline-block">
-                {shareLink.buttons}
-                <ShareImageModalButton
-                  ogPath={shareLink.ogPath}
-                  cid={props.cid}
-                />
-              </span>
-            </div>
-          )}
+        {props.showShareButton && (
+          <div
+            className={clsx(
+              "mb-2",
+              props.largeResult
+                ? "flex flex-row items-baseline justify-center space-x-2"
+                : "flex flex-col items-center"
+            )}
+            style={{ ...appearingAnimation3(7) }}
+          >
+            <span>{t("shareResult")}</span>
+            <span className="inline-block">
+              {shareLink.buttons}
+              <ShareImageModalButton
+                ogPath={shareLink.ogPath}
+                cid={props.cid}
+              />
+            </span>
+          </div>
+        )}
         {props.showRecord &&
           !(props.record instanceof Error) &&
           props.record?.histogram &&

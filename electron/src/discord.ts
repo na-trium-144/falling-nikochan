@@ -1,5 +1,5 @@
 import { Client, type SetActivity } from "@xhayper/discord-rpc";
-import { BrowserWindow, ipcMain } from "electron";
+import { ipcMain, WebContents } from "electron";
 import { BACKEND_PREFIX } from "./webRequest.js";
 
 const CLIENT_ID = "1581006850273444003";
@@ -7,7 +7,7 @@ const CLIENT_ID = "1581006850273444003";
 let client: Client | null = null;
 let connected = false;
 let connecting = false;
-let activities = new Map<BrowserWindow, SetActivity>();
+let activities = new Map<WebContents, SetActivity>();
 
 interface DiscordPresencePayload {
   details: string;
@@ -20,20 +20,12 @@ export function registerDiscordHandlers() {
   ipcMain.handle(
     "discord:set-discord-presence",
     (event, payload: DiscordPresencePayload) => {
-      const win = BrowserWindow.fromWebContents(event.sender);
-      if (!win) {
-        return;
-      }
-      updateActivity(win, payload);
+      updateActivity(event.sender, payload);
     }
   );
 
   ipcMain.handle("discord:clear-discord-presence", (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    if (!win) {
-      return;
-    }
-    clearActivity(win);
+    clearActivity(event.sender);
   });
 }
 
@@ -105,23 +97,23 @@ export async function connectDRPCClient(): Promise<void> {
 }
 
 function updateActivity(
-  win: BrowserWindow,
+  wc: WebContents,
   payload: DiscordPresencePayload
 ): void {
-  console.log(`Discord presence update for window-${win.id}`);
-  activities.set(win, formatActivity(payload));
+  console.log(`Discord presence update for webview-${wc.id}`);
+  activities.set(wc, formatActivity(payload));
   void syncActivity();
 }
 
-export function removeActivity(win: BrowserWindow): void {
-  if (activities.delete(win)) {
-    console.log(`Discord presence removed for window-${win.id}`);
+export function removeActivity(wc: WebContents): void {
+  if (activities.delete(wc)) {
+    console.log(`Discord presence removed for webview-${wc.id}`);
   }
   void syncActivity();
 }
 
-function clearActivity(win: BrowserWindow): void {
-  activities.delete(win);
+function clearActivity(wc: WebContents): void {
+  activities.delete(wc);
   void syncActivity();
 }
 

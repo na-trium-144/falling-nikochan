@@ -1,5 +1,6 @@
 export { onError, notFound, fetchError, finalRoutePath } from "./error.js";
 export { default as apiApp, getBrief } from "./api/app.js";
+export { appBuildKeys } from "./additionalKeys.js";
 export { default as ogApp } from "./og/app.js";
 export { default as shareApp } from "./share.js";
 export { default as redirectApp } from "./redirect.js";

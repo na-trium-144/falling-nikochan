@@ -12,6 +12,9 @@ import {
 } from "@falling-nikochan/route";
 import { app, net, protocol } from "electron";
 import { Context, Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { sign, verify } from "hono/jwt";
+import { createPrivateKey, type JsonWebKey } from "node:crypto";
 import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
@@ -19,9 +22,27 @@ import { BACKEND_ALT_PREFIX, BACKEND_PREFIX } from "./webRequest.js";
 import { ImageResponse } from "@vercel/og";
 import sharp from "sharp";
 
-export const APP_SCHEME = "app";
+export const APP_SCHEME = "nikochan-electron";
 export const APP_HOST = "localhost";
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
+
+declare const RESULT_BUILD_KEY: JsonWebKey;
+declare const APP_BUILD_SECRET_KEY: string;
+declare const APP_BUILD_KID: string;
+
+function getAppBuildSecretJwk(): JsonWebKey & { alg: "ES256"; kid: string } {
+  const trimmed = APP_BUILD_SECRET_KEY.trim();
+  const jwk = trimmed.startsWith("{")
+    ? (JSON.parse(trimmed) as JsonWebKey)
+    : createPrivateKey(trimmed.replaceAll("\\n", "\n")).export({
+        format: "jwk",
+      });
+  return {
+    ...jwk,
+    alg: "ES256",
+    kid: APP_BUILD_KID,
+  };
+}
 
 export function getSystemLang() {
   const systemLangs = app.getPreferredSystemLanguages().map((l) => {
@@ -48,11 +69,12 @@ async function fetchBrief(_e: unknown, cid: string) {
   }
 }
 
+export function frontendRootPath() {
+  return join(dirname(import.meta.dirname), "renderer");
+}
 export function registerAppProtocol(): void {
-  const root = join(dirname(import.meta.dirname), "renderer");
-
   const serveStatic = honoServeStatic({
-    root,
+    root: frontendRootPath(),
     rewriteRequestPath,
   });
   const fetchStatic = requestServeStatic(serveStatic);
@@ -67,6 +89,14 @@ export function registerAppProtocol(): void {
   - apiは nikochan.utcode.net にリダイレクトし、webRequest.ts でcorsを書き換えてバイパス
   - og, share はここで返す
   - フロントエンドはBACKEND_PREFIXなしでビルドしapp:/にリクエストすることを想定している
+
+  /api/resultSigning/init はここでプロキシし、
+  - フロントエンドから送られたトークンをフロントエンドの公開鍵(RESULT_BUILD_KEY)で検証
+  - それをアプリの秘密鍵(APP_BUILD_SECRET_KEY)で署名してバックエンドに送る
+  - アプリの公開鍵は route/src/additionalKeys.js に登録しておく必要がある
+  - それ以降の認証手順は通常のフロントエンドと同様
+  - RESULT_BUILD_KEY, APP_BUILD_SECRET_KEY はビルド時にwebpack.config.jsで埋め込まれ、
+    未指定でビルド時に生成された場合はelectronディレクトリ以下に書き出される
   */
   const honoApp = new Hono<{ Bindings: Bindings }>({ strict: false })
     .use(
@@ -84,10 +114,36 @@ export function registerAppProtocol(): void {
         languageDetector,
       })
     )
+    .post("/api/resultSigning/init", async (c) => {
+      const appBuildSecretJwk = getAppBuildSecretJwk();
+      const token = await c.req.text();
+      let payload: Record<string, unknown>;
+      try {
+        payload = await verify(token, RESULT_BUILD_KEY, "ES256");
+      } catch (e) {
+        throw new HTTPException(401, {
+          message: "unauthorizedResultBuildKey",
+          cause: e,
+        });
+      }
+      const reSignedToken = await sign(payload, appBuildSecretJwk, "ES256");
+      const headers = new Headers(c.req.raw.headers);
+      headers.delete("content-length");
+      return fetchAPI(c.req.url, {
+        method: c.req.method,
+        headers,
+        body: reSignedToken,
+      });
+    })
     .all("/api/*", (c) => fetchAPI(c.req.raw))
     .all("/api", (c) => fetchAPI(c.req.raw))
     .get("/sitemap.xml", (c) => fetchAPI(c.req.raw))
     .get("/rss.xml", (c) => fetchAPI(c.req.raw))
+    .get("/og/*", async (c, next) => {
+      // ogはバックエンドにも同時に送る、レスポンスは見ない
+      void fetchAPI(c.req.raw);
+      await next();
+    })
     .route(
       "/og",
       ogApp({

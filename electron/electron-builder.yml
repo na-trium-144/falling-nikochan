@@ -1,19 +1,35 @@
-appId: net.utcode.nikochan.electron
+appId: io.github.na-trium-144.falling-nikochan.electron
 productName: Falling Nikochan
 copyright: Copyright © 2026 na-trium-144
 directories:
   output: release
 files:
-  - dist/**/*
+  - dist/main.bundle.jsc
+  - dist/main.bundle.loader.cjs
   - ./preload.cjs
   - from: ../frontend/out
     to: renderer
+  - from: dist/oss-licenses
+    to: renderer/oss-licenses
 extraFiles:
   - from: ../LICENSE
     to: LICENSE
+  - from: appBuildKey.json
+    to: appBuildKey.json
 electronLanguages:
   - en-US
   - ja
+asarUnpack:
+  - '**/sharp-libvips-*/**'
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false
 win:
   target:
     - portable
@@ -24,5 +40,6 @@ linux:
     - AppImage
   icon: ../frontend/public/assets/app-icon-transparent.svg
   executableName: nikochan
+  category: Game
 toolsets:
   appimage: 1.0.3
