@@ -321,7 +321,7 @@ importers:
         version: 0.1.0(hono@4.13.18)
       '@sentry/hono':
         specifier: catalog:sentry
-        version: 10.73.0(@hono/node-server@2.1.7)(@sentry/bun@10.73.0)(@sentry/cloudflare@10.73.0)(@sentry/node@10.73.0)(hono@4.13.18)
+        version: 10.73.0(@hono/node-server@2.2.0)(@sentry/bun@10.73.0)(@sentry/cloudflare@10.73.0)(@sentry/node@10.73.0)(hono@4.13.18)
       '@vercel/functions':
         specifier: 3.11.1
         version: 3.11.1(ws@8.21.3)
@@ -452,8 +452,8 @@ importers:
         specifier: workspace:*
         version: link:../route
       '@hono/node-server':
-        specifier: 2.1.7
-        version: 2.1.7(hono@4.13.18)
+        specifier: 2.2.0
+        version: 2.2.0(hono@4.13.18)
       '@xhayper/discord-rpc':
         specifier: 1.5.1
         version: 1.5.1
@@ -657,8 +657,8 @@ importers:
         specifier: workspace:*
         version: link:../i18n
       '@hono/node-server':
-        specifier: 2.1.7
-        version: 2.1.7(hono@4.13.18)
+        specifier: 2.2.0
+        version: 2.2.0(hono@4.13.18)
       '@hono/standard-validator':
         specifier: 0.4.1
         version: 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.18)
@@ -1615,9 +1615,9 @@ packages:
   '@gerrit0/mini-shiki@3.23.0':
     resolution: {integrity: sha512-bEMORlG0cqdjVyCEuU0cDQbORWX+kYCeo0kV1lbxF5bt4r7SID2l9bqsxJEM0zndaxpOUT7riCyIVEuqq/Ynxg==}
 
-  '@hono/node-server@2.1.7':
-    resolution: {integrity: sha512-Wr0E6S+v2Bw9FkpGNP5BQ5QbJvclUa06UVehd65WFZe6XeJwbrKQQ5wPDevc0IC+QyzbO7v3Llh5uo45IZcSnA==}
-    engines: {node: '>=20'}
+  '@hono/node-server@2.2.0':
+    resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
@@ -7709,7 +7709,7 @@ snapshots:
       '@shikijs/types': 3.23.0
       '@shikijs/vscode-textmate': 10.1.0
 
-  '@hono/node-server@2.1.7(hono@4.13.18)':
+  '@hono/node-server@2.2.0(hono@4.13.18)':
     dependencies:
       hono: 4.13.18
 
@@ -8427,14 +8427,14 @@ snapshots:
     dependencies:
       '@sentry/core': 10.73.0
 
-  '@sentry/hono@10.73.0(@hono/node-server@2.1.7)(@sentry/bun@10.73.0)(@sentry/cloudflare@10.73.0)(@sentry/node@10.73.0)(hono@4.13.18)':
+  '@sentry/hono@10.73.0(@hono/node-server@2.2.0)(@sentry/bun@10.73.0)(@sentry/cloudflare@10.73.0)(@sentry/node@10.73.0)(hono@4.13.18)':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@sentry/conventions': 0.16.0
       '@sentry/core': 10.73.0
       hono: 4.13.18
     optionalDependencies:
-      '@hono/node-server': 2.1.7(hono@4.13.18)
+      '@hono/node-server': 2.2.0(hono@4.13.18)
       '@sentry/bun': 10.73.0(@opentelemetry/core@2.9.0)(supports-color@8.1.1)
       '@sentry/cloudflare': 10.73.0
       '@sentry/node': 10.73.0(@opentelemetry/core@2.9.0)(supports-color@8.1.1)
