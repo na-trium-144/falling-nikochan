@@ -40,5 +40,6 @@ linux:
     - AppImage
   icon: ../frontend/public/assets/app-icon-transparent.svg
   executableName: nikochan
+  category: Game
 toolsets:
   appimage: 1.0.3

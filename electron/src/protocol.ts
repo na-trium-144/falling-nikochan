@@ -69,11 +69,12 @@ async function fetchBrief(_e: unknown, cid: string) {
   }
 }
 
+export function frontendRootPath() {
+  return join(dirname(import.meta.dirname), "renderer");
+}
 export function registerAppProtocol(): void {
-  const root = join(dirname(import.meta.dirname), "renderer");
-
   const serveStatic = honoServeStatic({
-    root,
+    root: frontendRootPath(),
     rewriteRequestPath,
   });
   const fetchStatic = requestServeStatic(serveStatic);

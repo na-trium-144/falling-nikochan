@@ -1,8 +1,8 @@
 import { app, BaseWindow, shell, WebContents, WebContentsView } from "electron";
-import path from "node:path";
+import path, { join } from "node:path";
 import { removeActivity } from "./discord.js";
 import { clearFocusIfMatch, updateFocus } from "./focus.js";
-import { APP_ORIGIN, getSystemLang } from "./protocol.js";
+import { APP_ORIGIN, frontendRootPath, getSystemLang } from "./protocol.js";
 
 const MIN_WIDTH = 800; // フロントエンドがPC表示になる最小サイズ 50rem
 const MIN_HEIGHT = MIN_WIDTH / 2;
@@ -154,6 +154,10 @@ export function createBaseWindow(
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
     autoHideMenuBar: true,
+    icon:
+      process.platform === "linux"
+        ? join(frontendRootPath(), "assets", "app-icon-256-transparent.png")
+        : undefined,
   });
 
   win.setMenuBarVisibility(false);
