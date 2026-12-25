@@ -13,6 +13,13 @@ jobs:
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest]
+        includes:
+          - os: windows-latest
+            secret_key_name: ELECTRON_APP_BUILD_SECRET_KEY_WIN
+            kid_name: ELECTRON_APP_BUILD_KID_WIN
+          - os: linux-latest
+            secret_key_name: ELECTRON_APP_BUILD_SECRET_KEY_LINUX
+            kid_name: ELECTRON_APP_BUILD_KID_LINUX
 
     runs-on: ${{ matrix.os }}
 
@@ -44,6 +51,8 @@ jobs:
           SENTRY_URL: ${{ secrets.SENTRY_URL }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          APP_BUILD_SECRET_KEY: ${{ secrets[matrix.secret_key_name] }}
+          APP_BUILD_KID: ${{ secrets[matrix.secret_kid_name] }}
 
       - run: pnpm exec --filter electron electron-builder --publish always
         env:

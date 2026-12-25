@@ -38,6 +38,13 @@ if (!appBuildSecretKey || !appBuildKid) {
     JSON.stringify(pubJwk),
     "utf8"
   );
+  console.log(
+    `electron/webpack.config.js: Generated new key (kid=${appBuildKid}), public key = ${JSON.stringify(pubJwk)}`
+  );
+} else {
+  console.log(
+    `electron/webpack.config.js: Using existing key (kid=${appBuildKid})`
+  );
 }
 
 const config = {
