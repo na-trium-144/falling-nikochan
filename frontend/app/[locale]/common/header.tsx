@@ -34,6 +34,7 @@ interface MProps {
   className?: string;
   children: ReactNode | ReactNode[];
   noBackButton?: boolean;
+  onBackButtonClick?: () => void;
 }
 export function MobileHeader(props: MProps) {
   return (
@@ -48,7 +49,11 @@ export function MobileHeader(props: MProps) {
         <button
           className="fn-back fn-icon-button h-max m-auto"
           onClick={() => {
-            historyBackWithReview();
+            if (props.onBackButtonClick) {
+              props.onBackButtonClick();
+            } else {
+              historyBackWithReview();
+            }
           }}
         >
           <ButtonHighlight />

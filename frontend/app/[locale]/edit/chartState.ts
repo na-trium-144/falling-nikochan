@@ -71,6 +71,8 @@ export class LocalLoadError {
 }
 export type LocalLoadState = undefined | "loading" | "ok" | LocalLoadError;
 export type SaveState = undefined | "saving" | "ok" | Error;
+export type LocalSaveState =
+  undefined | "savingAs" | "savingOverwrite" | "ok" | Error;
 const EditSessionSchema = () =>
   v.object({
     cid: v.optional(v.string()),
@@ -400,50 +402,129 @@ export function useChartState(props: Props) {
     }
   }, [chartState, t]);
 
-  const [localSaveState, setLocalSaveState] = useState<SaveState>(undefined);
+  const [localFileName, setLocalFileName] = useState<string | null>(null);
+  const [localFileFormat, setLocalFileFormat] = useState<
+    "lua" | "yaml" | "msgpack" | null
+  >(null);
+  const localFileNameRef = useRef<string | null>(null);
+  localFileNameRef.current = localFileName;
+
+  const [localSaveState, setLocalSaveState] =
+    useState<LocalSaveState>(undefined);
+  const buildLocalSavePayload = useCallback(
+    (format: "lua") => {
+      if (chartState.state !== "ok") {
+        return null;
+      }
+      let bytes: Uint8Array;
+      let extension: string;
+      switch (format) {
+        // case "yml":
+        //   extension = `fn${currentChartVer}.yml`;
+        //   bytes = new TextEncoder().encode(
+        //     YAML.stringify(chartState.chart.toMin(), { indentSeq: false })
+        //   );
+        //   break;
+        case "lua": {
+          extension = `fn.lua`;
+          const code = chartToLuaTableCode(
+            chartState.chart.toObject(),
+            fnCommandsPackageJson.version.split(".").slice(0, 2).join(".")
+          );
+          bytes = new TextEncoder().encode(code);
+          break;
+        }
+        default:
+          format satisfies never;
+          throw new Error(`invalid format ${format}`);
+      }
+      const filename = `${chartState.chart.cid}_${chartState.chart.meta.title}.${extension}`;
+      return { bytes, filename };
+    },
+    [chartState]
+  );
+
   const localSave = useCallback(
     (format: "lua") => {
       setLocalLoadState(undefined);
-      if (chartState.state === "ok") {
-        setLocalSaveState("saving");
-        let blob: Blob;
-        let extension: string;
-        switch (format) {
-          // case "yml":
-          //   extension = `fn${currentChartVer}.yml`;
-          //   blob = new Blob([
-          //     YAML.stringify(chartState.chart.toMin(), { indentSeq: false }),
-          //   ]);
-          //   break;
-          case "lua":
-            extension = `fn.lua`;
-            blob = new Blob([
-              chartToLuaTableCode(
-                chartState.chart.toObject(),
-                fnCommandsPackageJson.version.split(".").slice(0, 2).join(".")
-              ),
-            ]);
-            break;
-          default:
-            format satisfies never;
-            throw new Error(`invalid format ${format}`);
-        }
-        const filename = `${chartState.chart.cid}_${chartState.chart.meta.title}.${extension}`;
-        saveAs(blob, filename);
+      const payload = buildLocalSavePayload(format);
+      if (payload) {
+        setLocalSaveState("savingOverwrite");
+        saveAs(
+          new Blob([payload.bytes as Uint8Array<ArrayBuffer>]),
+          payload.filename
+        );
         setLocalSaveState("ok");
-        return filename;
+        return payload.filename;
       } else {
         return "";
       }
     },
-    [chartState]
+    [buildLocalSavePayload]
   );
+
+  const localSaveAs = useCallback(
+    async (format: "lua") => {
+      setLocalLoadState(undefined);
+      const payload = buildLocalSavePayload(format);
+      if (!payload) {
+        return "";
+      }
+      setLocalSaveState("savingAs");
+      try {
+        const res = await window.electronAPI!.saveChartFileAs({
+          defaultFileName: payload.filename,
+          data: payload.bytes,
+        });
+        if (res.canceled) {
+          setLocalSaveState(undefined);
+          return "";
+        }
+        setLocalFileName(res.fileName);
+        setLocalFileFormat("lua");
+        setLocalSaveState("ok");
+        return res.fileName;
+      } catch (e) {
+        Sentry.captureException(e, { extra: { captured: "localSaveAs" } });
+        setLocalSaveState(captureAndWrap(e));
+        return "";
+      }
+    },
+    [buildLocalSavePayload]
+  );
+
+  const localSaveOverwrite = useCallback(
+    async (format: "lua") => {
+      if (!localFileName || localFileFormat !== "lua") {
+        return "";
+      }
+      setLocalLoadState(undefined);
+      const payload = buildLocalSavePayload(format);
+      if (!payload) {
+        return "";
+      }
+      setLocalSaveState("savingOverwrite");
+      try {
+        const res = await window.electronAPI!.saveChartFile(payload.bytes);
+        setLocalFileName(res.fileName);
+        setLocalFileFormat("lua");
+        setLocalSaveState("ok");
+        return res.fileName;
+      } catch (e) {
+        Sentry.captureException(e, {
+          extra: { captured: "localSaveOverwrite" },
+        });
+        setLocalSaveState(captureAndWrap(e));
+        return "";
+      }
+    },
+    [buildLocalSavePayload, localFileFormat, localFileName]
+  );
+
   const [localLoadState, setLocalLoadState] =
     useState<LocalLoadState>(undefined);
-  const localLoad = useCallback(
+  const parseChartBuffer = useCallback(
     async (buffer: ArrayBuffer) => {
-      setLocalLoadState("loading");
-      setLocalSaveState(undefined);
       const validateAndExec = async (newChartMin: unknown) => {
         if (
           typeof newChartMin === "object" &&
@@ -504,16 +585,22 @@ export function useChartState(props: Props) {
           throw new Error("invalid chart format");
         }
       };
-      let result: Awaited<ReturnType<typeof validateAndExec>> | null = null;
+
       const YAML = await import("yaml");
       try {
-        result = await validateAndExec(
-          YAML.parse(new TextDecoder().decode(buffer))
-        );
+        return {
+          ...(await validateAndExec(
+            YAML.parse(new TextDecoder().decode(buffer))
+          )),
+          format: "yaml" as const,
+        };
       } catch (e1) {
         console.log("yaml deserialize failed:", e1);
         try {
-          result = await validateAndExec(msgpack.decode(buffer));
+          return {
+            ...(await validateAndExec(msgpack.decode(buffer))),
+            format: "msgpack" as const,
+          };
         } catch (e2) {
           console.log("msgpack deserialize failed:", e2);
           try {
@@ -527,13 +614,14 @@ export function useChartState(props: Props) {
               throw new LocalLoadError(luaResult.err.join(", "));
             }
             console.log("lua rawReturnValue:", luaResult.rawReturnValue);
-            result = {
+            return {
               originalVer: (luaResult.rawReturnValue as ChartEdit).ver,
               newChart: await validateChart({
                 ...(luaResult.rawReturnValue as ChartEdit),
                 lua: findLuaLevelCode(rawCode),
                 locale,
               }),
+              format: "lua" as const,
             };
           } catch (e3: unknown) {
             console.log("lua execution failed:", e3);
@@ -547,48 +635,168 @@ export function useChartState(props: Props) {
             }
 
             if (e1 instanceof LocalLoadError) {
-              setLocalLoadState(e1);
+              throw e1;
             } else if (e2 instanceof LocalLoadError) {
-              setLocalLoadState(e2);
+              throw e2;
             } else if (e3 instanceof LocalLoadError) {
-              setLocalLoadState(e3);
+              throw e3;
             } else {
               // いずれにおいてもvalidation以前のエラー → たぶんnikochanのファイルではない
-              setLocalLoadState(new LocalLoadError(""));
+              throw new LocalLoadError("");
             }
-            return;
           }
         }
       }
+    },
+    [locale]
+  );
+
+  const applyLoadedChart = useCallback(
+    (result: Awaited<ReturnType<typeof parseChartBuffer>>) => {
+      try {
+        setChartState({
+          chart: new ChartEditing(result.newChart, {
+            luaExecutorRef,
+            locale,
+            cid: chartState.state === "ok" ? chartState.chart.cid : undefined,
+            currentPasswd:
+              chartState.state === "ok"
+                ? chartState.chart.currentPasswd
+                : undefined,
+            convertedFrom: result.originalVer,
+          }),
+          state: "ok",
+        });
+        setLocalLoadState("ok");
+        return true;
+      } catch (e) {
+        // ここでエラーが出るのはバグ、でも失敗したことは伝えなければならない
+        Sentry.captureException(e, { extra: { captured: "localLoadState" } });
+        setLocalLoadState(new LocalLoadError(String(e)));
+        return false;
+      }
+    },
+    [chartState, locale]
+  );
+
+  const localLoad = useCallback(
+    async (buffer: ArrayBuffer, fileName?: string) => {
+      setLocalLoadState("loading");
+      setLocalSaveState(undefined);
+      let result: Awaited<ReturnType<typeof parseChartBuffer>>;
+      try {
+        result = await parseChartBuffer(buffer);
+      } catch (e) {
+        setLocalLoadState(
+          e instanceof LocalLoadError ? e : new LocalLoadError(String(e))
+        );
+        return;
+      }
 
       if (confirm(t("meta.confirmLoad"))) {
-        try {
-          setChartState({
-            chart: new ChartEditing(result.newChart, {
-              luaExecutorRef,
-              locale,
-              cid: chartState.state === "ok" ? chartState.chart.cid : undefined,
-              currentPasswd:
-                chartState.state === "ok"
-                  ? chartState.chart.currentPasswd
-                  : undefined,
-              convertedFrom: result.originalVer,
-            }),
-            state: "ok",
-          });
-          setLocalLoadState("ok");
-          return;
-        } catch (e) {
-          // ここでエラーが出るのはバグ、でも失敗したことは伝えなければならない
-          Sentry.captureException(e, { extra: { captured: "localLoadState" } });
-          setLocalLoadState(new LocalLoadError(String(e)));
-          return;
+        if (applyLoadedChart(result)) {
+          if (fileName) {
+            setLocalFileName(fileName);
+            setLocalFileFormat(result.format);
+            void window.electronAPI?.watchChartFile();
+          } else if (isElectron()) {
+            setLocalFileName(null);
+            setLocalFileFormat(null);
+            void window.electronAPI?.unwatchChartFile();
+          }
         }
+        return;
       }
       return setLocalLoadState(undefined);
     },
-    [chartState, locale, t]
+    [applyLoadedChart, parseChartBuffer, t]
   );
+
+  const localOpenElectron = useCallback(async () => {
+    const res = await window.electronAPI!.openChartFile();
+    if (res.canceled) {
+      return;
+    }
+    const buffer = new Uint8Array(res.data).buffer;
+    await localLoad(buffer, res.fileName);
+  }, [localLoad]);
+
+  const localDropElectron = useCallback(
+    async (file: File) => {
+      const res = await window.electronAPI!.dropChartFile(file);
+      if (res.ok) {
+        const buffer = new Uint8Array(res.data).buffer;
+        await localLoad(buffer, res.fileName);
+      } else {
+        const buffer = await file.arrayBuffer();
+        await localLoad(buffer);
+      }
+    },
+    [localLoad]
+  );
+
+  const reloadExternalChart = useCallback(
+    async (buffer: ArrayBuffer) => {
+      setLocalLoadState("loading");
+      setLocalSaveState(undefined);
+      try {
+        const result = await parseChartBuffer(buffer);
+        if (applyLoadedChart(result)) {
+          setLocalFileFormat(result.format);
+        }
+      } catch (e) {
+        setLocalLoadState(
+          e instanceof LocalLoadError ? e : new LocalLoadError(String(e))
+        );
+      }
+    },
+    [applyLoadedChart, parseChartBuffer]
+  );
+
+  const isConfirmingReloadRef = useRef(false);
+  const pendingReloadRef = useRef<{
+    fileName: string;
+    data: Uint8Array;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isElectron()) {
+      return;
+    }
+    const processChanged = async (payload: {
+      fileName: string;
+      data: Uint8Array;
+    }) => {
+      if (!localFileNameRef.current) {
+        return;
+      }
+      if (isConfirmingReloadRef.current) {
+        pendingReloadRef.current = payload;
+        return;
+      }
+      isConfirmingReloadRef.current = true;
+      try {
+        const confirmed = confirm(
+          t("meta.confirmExternalReload", { fileName: payload.fileName })
+        );
+        const latestPayload = pendingReloadRef.current ?? payload;
+        pendingReloadRef.current = null;
+        if (confirmed) {
+          const buffer = new Uint8Array(latestPayload.data).buffer;
+          await reloadExternalChart(buffer);
+        }
+      } finally {
+        isConfirmingReloadRef.current = false;
+      }
+    };
+    const unsubscribe = window.electronAPI!.onChartFileChanged((payload) => {
+      void processChanged(payload);
+    });
+    return () => {
+      unsubscribe();
+      void window.electronAPI!.unwatchChartFile();
+    };
+  }, [reloadExternalChart, t]);
 
   useEffect(() => {
     if (chartState.state !== undefined) {
@@ -710,6 +918,12 @@ export function useChartState(props: Props) {
     remoteDelete,
     localSaveState,
     localSave,
+    localSaveAs,
+    localSaveOverwrite,
+    localOpenElectron,
+    localDropElectron,
+    localFileName,
+    canOverwriteLocal: localFileName !== null && localFileFormat === "lua",
     localLoadState,
     localLoad,
     aceSessionRef,

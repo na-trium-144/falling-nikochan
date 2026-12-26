@@ -88,6 +88,12 @@ export default function Edit(props: {
     remoteDelete,
     localSaveState,
     localSave,
+    localSaveAs,
+    localSaveOverwrite,
+    localOpenElectron,
+    localDropElectron,
+    localFileName,
+    canOverwriteLocal,
     localLoadState,
     localLoad,
     aceSessionRef,
@@ -571,6 +577,9 @@ export default function Edit(props: {
           <MobileHeader
             className="flex-1 edit-wide:hidden"
             noBackButton={!standalone && !insideFrame && !isElectron}
+            onBackButtonClick={
+              isElectron ? () => window.electronAPI!.close() : undefined
+            }
           >
             {t("titleShort")} ID: {chart?.cid}
           </MobileHeader>
@@ -626,11 +635,15 @@ export default function Edit(props: {
               setDragOver(false);
               const file = e.dataTransfer.files[0];
               if (file) {
-                const reader = new FileReader();
-                reader.onload = async (event) => {
-                  await localLoad(event.target!.result as ArrayBuffer);
-                };
-                reader.readAsArrayBuffer(file);
+                if (isElectron) {
+                  void localDropElectron(file);
+                } else {
+                  const reader = new FileReader();
+                  reader.onload = async (event) => {
+                    await localLoad(event.target!.result as ArrayBuffer);
+                  };
+                  reader.readAsArrayBuffer(file);
+                }
               }
             }}
           >
@@ -667,7 +680,11 @@ export default function Edit(props: {
                   <button
                     className={clsx("fn-link-1")}
                     onClick={() => {
-                      historyBackWithReview();
+                      if (isElectron) {
+                        window.electronAPI!.close();
+                      } else {
+                        historyBackWithReview();
+                      }
                     }}
                   >
                     <ArrowLeft className="inline-block align-middle mr-2 " />
@@ -1040,6 +1057,11 @@ export default function Edit(props: {
                     remoteDelete={remoteDelete}
                     localSaveState={localSaveState}
                     localSave={localSave}
+                    localSaveAs={localSaveAs}
+                    localSaveOverwrite={localSaveOverwrite}
+                    localOpenElectron={localOpenElectron}
+                    localFileName={localFileName}
+                    canOverwriteLocal={canOverwriteLocal}
                     localLoadState={localLoadState}
                     localLoad={localLoad}
                   />

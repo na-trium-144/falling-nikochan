@@ -1,6 +1,7 @@
 import { app, BaseWindow, shell, WebContents, WebContentsView } from "electron";
 import path, { join } from "node:path";
 import { removeActivity } from "./discord.js";
+import { unwatchChartFile } from "./chartFile.js";
 import { clearFocusIfMatch, updateFocus } from "./focus.js";
 import { APP_ORIGIN, frontendRootPath, getSystemLang } from "./protocol.js";
 
@@ -94,6 +95,7 @@ function createWebView(win: BaseWindow, targetPath: string): WebContentsView {
     const entry = webViewMap.get(wc);
     webViewMap.delete(wc);
     removeActivity(wc);
+    unwatchChartFile(wc);
     if (entry && !entry.win.isDestroyed()) {
       entry.win.contentView.removeChildView(entry.view);
       activateTopWebView(entry.win);
@@ -120,6 +122,12 @@ function addWebView(win: BaseWindow, targetPath: string): WebContentsView {
   updateFocus(view.webContents);
 
   return view;
+}
+
+export function getWindowForWebContents(
+  wc: WebContents
+): BaseWindow | undefined {
+  return webViewMap.get(wc)?.win;
 }
 
 export function closeWebView(wc: WebContents): void {

@@ -85,7 +85,16 @@ export function PasswdPrompt(props: PasswdProps) {
         />
         {(standalone || insideFrame || isElectron) && (
           <p>
-            <Button text={t("back")} onClick={historyBackWithReview} />
+            <Button
+              text={t("back")}
+              onClick={() => {
+                if (isElectron) {
+                  window.electronAPI!.close();
+                } else {
+                  historyBackWithReview();
+                }
+              }}
+            />
           </p>
         )}
       </>

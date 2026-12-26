@@ -17,5 +17,31 @@ interface Window {
     clearDiscordPresence: () => Promise<void>;
     isLastFocusedWindow: () => Promise<boolean>;
     onLastFocusedWindowChanged: (callback: () => void) => () => void;
+    openChartFile: () => Promise<
+      | { canceled: true }
+      | {
+          canceled: false;
+          fileName: string;
+          data: Uint8Array;
+        }
+    >;
+    dropChartFile: (file: File) => Promise<
+      | { ok: false }
+      | {
+          ok: true;
+          fileName: string;
+          data: Uint8Array;
+        }
+    >;
+    saveChartFileAs: (args: {
+      defaultFileName: string;
+      data: Uint8Array;
+    }) => Promise<{ canceled: true } | { canceled: false; fileName: string }>;
+    saveChartFile: (data: Uint8Array) => Promise<{ fileName: string }>;
+    watchChartFile: () => Promise<void>;
+    unwatchChartFile: () => Promise<void>;
+    onChartFileChanged: (
+      callback: (payload: { fileName: string; data: Uint8Array }) => void
+    ) => () => void;
   };
 }
