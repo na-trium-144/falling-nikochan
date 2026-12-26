@@ -16,7 +16,11 @@ import { useTranslations } from "next-intl";
 import { HelpIcon } from "@/common/caption";
 import { chartMaxEvent } from "@falling-nikochan/chart";
 import { useShareLink } from "@/common/shareLinkAndImage";
-import { isInsideFrame, isStandalone } from "@/common/pwaInstall";
+import {
+  isInsideFrame,
+  isStandalone,
+  useElectronDetector,
+} from "@/common/pwaInstall";
 import { useRouter } from "next/navigation";
 import { LocalLoadError, LocalLoadState, SaveState } from "./chartState";
 import { captureAndWrap, formatError } from "@/common/fetch";
@@ -122,6 +126,11 @@ interface Props2 {
   saveState: SaveState;
   remoteDelete: () => Promise<void>;
   localSave: (format: "lua") => void;
+  localSaveAs: (format: "lua") => Promise<string>;
+  localSaveOverwrite: (format: "lua") => Promise<string>;
+  localOpenElectron: () => Promise<void>;
+  localFileName: string | null;
+  canOverwriteLocal: boolean;
   localSaveState: SaveState;
   localLoad: (buffer: ArrayBuffer) => Promise<void>;
   localLoadState: LocalLoadState;
@@ -130,6 +139,7 @@ export function MetaTab(props: Props2) {
   const t = useTranslations("edit.meta");
   const te = useTranslations("error");
   const router = useRouter();
+  const isElectron = useElectronDetector();
   const shareLink = useShareLink(
     props.chart?.cid,
     props.chart?.toObject(),
@@ -286,39 +296,71 @@ export function MetaTab(props: Props2) {
             })}
           </HelpIcon>
           <span className="inline-block ml-1">
-            <Button
-              text={t("saveToLocal")}
-              onClick={() => props.localSave("lua")}
-            />
-            <ButtonStyledLabel htmlFor="upload-bin">
-              {t("loadFromLocal")}
-            </ButtonStyledLabel>
+            {isElectron ? (
+              <>
+                <Button
+                  text={t("saveAsLocal")}
+                  onClick={() => void props.localSaveAs("lua")}
+                  loading={props.localSaveState === "saving"}
+                />
+                <Button
+                  text={t("saveOverwriteLocal")}
+                  onClick={() => void props.localSaveOverwrite("lua")}
+                  disabled={!props.canOverwriteLocal}
+                  loading={props.localSaveState === "saving"}
+                />
+                <Button
+                  text={t("loadFromLocal")}
+                  onClick={() => void props.localOpenElectron()}
+                />
+              </>
+            ) : (
+              <>
+                <Button
+                  text={t("saveToLocal")}
+                  onClick={() => props.localSave("lua")}
+                />
+                <ButtonStyledLabel htmlFor="upload-bin">
+                  {t("loadFromLocal")}
+                </ButtonStyledLabel>
+                <input
+                  type="file"
+                  className="hidden"
+                  id="upload-bin"
+                  name="upload-bin"
+                  onChange={async (e: ChangeEvent) => {
+                    const target = e.target as HTMLInputElement;
+                    if (target.files && target.files.length >= 1) {
+                      const f = target.files[0];
+                      const buffer = await f.arrayBuffer();
+                      target.value = "";
+                      await props.localLoad(buffer);
+                    }
+                  }}
+                />
+              </>
+            )}
             <span className="inline-block ml-1">
               {props.localSaveState === "ok"
                 ? t("saveDone")
-                : props.localLoadState === "ok"
-                  ? null
-                  : props.localLoadState instanceof LocalLoadError
-                    ? `${t("loadFail")}: ${props.localLoadState.message}`
-                    : null}
+                : props.localSaveState instanceof Error
+                  ? formatError(props.localSaveState, te)
+                  : props.localLoadState === "ok"
+                    ? null
+                    : props.localLoadState instanceof LocalLoadError
+                      ? `${t("loadFail")}: ${props.localLoadState.message}`
+                      : null}
             </span>
-            <input
-              type="file"
-              className="hidden"
-              id="upload-bin"
-              name="upload-bin"
-              onChange={async (e: ChangeEvent) => {
-                const target = e.target as HTMLInputElement;
-                if (target.files && target.files.length >= 1) {
-                  const f = target.files[0];
-                  const buffer = await f.arrayBuffer();
-                  target.value = "";
-                  await props.localLoad(buffer);
-                }
-              }}
-            />
           </span>
         </div>
+        {isElectron && (
+          <div className="ml-2">
+            <span>{t("openedFile")}:</span>
+            <span className="ml-1">
+              {props.localFileName || t("noOpenedFile")}
+            </span>
+          </div>
+        )}
         {!isTouch && <div className="ml-2">{t("dragDropPossible")}</div>}
       </div>
       <MetaEdit

@@ -6,6 +6,7 @@ import {
   registerDiscordHandlers,
 } from "./discord.js";
 import { registerFocusHandlers } from "./focus.js";
+import { registerChartFileHandlers } from "./chartFile.js";
 import { APP_SCHEME, getSystemLang, registerAppProtocol } from "./protocol.js";
 import { closeWebView, createBaseWindow } from "./window.js";
 import { registerWebRequestHandlers } from "./webRequest.js";
@@ -107,6 +108,7 @@ async function start(): Promise<void> {
     connectDRPCClient();
 
     registerFocusHandlers();
+    registerChartFileHandlers();
 
     registerWebRequestHandlers();
 

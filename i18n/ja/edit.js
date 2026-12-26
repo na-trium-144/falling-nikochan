@@ -122,7 +122,13 @@ export default {
         "旧バージョンのファイルの読み込みにも対応しています。<br></br>" +
         "保存したファイルにはパスワードはかかっていません。",
       saveToLocal: "保存",
+      saveAsLocal: "別名保存",
+      saveOverwriteLocal: "上書き保存",
       loadFromLocal: "ファイルを開く",
+      openedFile: "開いているファイル",
+      noOpenedFile: "(なし)",
+      confirmExternalReload:
+        "開いているファイル ({fileName}) が外部で変更されました。再読み込みしますか？",
       dragDropPossible:
         "ファイルをドラッグ&ドロップして読み込むこともできます。",
     },
