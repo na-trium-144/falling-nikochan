@@ -22,7 +22,12 @@ import {
   useElectronDetector,
 } from "@/common/pwaInstall";
 import { useRouter } from "next/navigation";
-import { LocalLoadError, LocalLoadState, SaveState } from "./chartState";
+import {
+  LocalLoadError,
+  LocalLoadState,
+  LocalSaveState,
+  SaveState,
+} from "./chartState";
 import { captureAndWrap, formatError } from "@/common/fetch";
 import { useDisplayMode } from "@/scale";
 
@@ -131,7 +136,7 @@ interface Props2 {
   localOpenElectron: () => Promise<void>;
   localFileName: string | null;
   canOverwriteLocal: boolean;
-  localSaveState: SaveState;
+  localSaveState: LocalSaveState;
   localLoad: (buffer: ArrayBuffer) => Promise<void>;
   localLoadState: LocalLoadState;
 }
@@ -301,13 +306,17 @@ export function MetaTab(props: Props2) {
                 <Button
                   text={t("saveAsLocal")}
                   onClick={() => void props.localSaveAs("lua")}
-                  loading={props.localSaveState === "saving"}
+                  disabled={props.localSaveState === "savingOverwrite"}
+                  loading={props.localSaveState === "savingAs"}
                 />
                 <Button
                   text={t("saveOverwriteLocal")}
                   onClick={() => void props.localSaveOverwrite("lua")}
-                  disabled={!props.canOverwriteLocal}
-                  loading={props.localSaveState === "saving"}
+                  disabled={
+                    !props.canOverwriteLocal ||
+                    props.localSaveState === "savingAs"
+                  }
+                  loading={props.localSaveState === "savingOverwrite"}
                 />
                 <Button
                   text={t("loadFromLocal")}

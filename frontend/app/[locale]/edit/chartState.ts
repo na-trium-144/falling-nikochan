@@ -71,6 +71,8 @@ export class LocalLoadError {
 }
 export type LocalLoadState = undefined | "loading" | "ok" | LocalLoadError;
 export type SaveState = undefined | "saving" | "ok" | Error;
+export type LocalSaveState =
+  undefined | "savingAs" | "savingOverwrite" | "ok" | Error;
 const EditSessionSchema = () =>
   v.object({
     cid: v.optional(v.string()),
@@ -407,7 +409,8 @@ export function useChartState(props: Props) {
   const localFileNameRef = useRef<string | null>(null);
   localFileNameRef.current = localFileName;
 
-  const [localSaveState, setLocalSaveState] = useState<SaveState>(undefined);
+  const [localSaveState, setLocalSaveState] =
+    useState<LocalSaveState>(undefined);
   const buildLocalSavePayload = useCallback(
     (format: "lua") => {
       if (chartState.state !== "ok") {
@@ -446,7 +449,7 @@ export function useChartState(props: Props) {
       setLocalLoadState(undefined);
       const payload = buildLocalSavePayload(format);
       if (payload) {
-        setLocalSaveState("saving");
+        setLocalSaveState("savingOverwrite");
         saveAs(
           new Blob([payload.bytes as Uint8Array<ArrayBuffer>]),
           payload.filename
@@ -467,7 +470,7 @@ export function useChartState(props: Props) {
       if (!payload) {
         return "";
       }
-      setLocalSaveState("saving");
+      setLocalSaveState("savingAs");
       try {
         const res = await window.electronAPI!.saveChartFileAs({
           defaultFileName: payload.filename,
@@ -500,7 +503,7 @@ export function useChartState(props: Props) {
       if (!payload) {
         return "";
       }
-      setLocalSaveState("saving");
+      setLocalSaveState("savingOverwrite");
       try {
         const res = await window.electronAPI!.saveChartFile(payload.bytes);
         setLocalFileName(res.fileName);
