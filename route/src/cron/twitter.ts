@@ -123,7 +123,7 @@ export async function postChart(
       // `ID: ${cid}\n`,
       song + "\n\n",
       // messageAboutLevel,
-      "#fallingnikochan #リズムゲーム #音ゲー",
+      "#リズムゲーム #音ゲー",
     ]
       .join("")
       .replaceAll("@", "＠");
