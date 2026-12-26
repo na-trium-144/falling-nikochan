@@ -140,7 +140,7 @@ export function registerChartFileHandlers(): void {
       filters: [
         {
           name: "Falling Nikochan Chart",
-          extensions: ["lua", "yml", "yaml", "mpk"],
+          extensions: ["lua", "yml", "mpk", "bin", "txt"],
         },
         { name: "All Files", extensions: ["*"] },
       ],
@@ -182,7 +182,7 @@ export function registerChartFileHandlers(): void {
       const options: Electron.SaveDialogOptions = {
         defaultPath: sanitizeFileName(args.defaultFileName),
         filters: [
-          { name: "Falling Nikochan Chart (*.fn.lua)", extensions: ["lua"] },
+          { name: "Falling Nikochan Chart", extensions: ["fn.lua"] },
           { name: "All Files", extensions: ["*"] },
         ],
       };
