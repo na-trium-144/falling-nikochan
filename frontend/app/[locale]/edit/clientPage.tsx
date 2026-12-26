@@ -577,6 +577,9 @@ export default function Edit(props: {
           <MobileHeader
             className="flex-1 edit-wide:hidden"
             noBackButton={!standalone && !insideFrame && !isElectron}
+            onBackButtonClick={
+              isElectron ? () => window.electronAPI!.close() : undefined
+            }
           >
             {t("titleShort")} ID: {chart?.cid}
           </MobileHeader>
@@ -677,7 +680,11 @@ export default function Edit(props: {
                   <button
                     className={clsx("fn-link-1")}
                     onClick={() => {
-                      historyBackWithReview();
+                      if (isElectron) {
+                        window.electronAPI!.close();
+                      } else {
+                        historyBackWithReview();
+                      }
                     }}
                   >
                     <ArrowLeft className="inline-block align-middle mr-2 " />
