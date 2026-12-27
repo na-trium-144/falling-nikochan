@@ -74,7 +74,7 @@ if (typeof window !== "undefined") {
   };
 }
 
-export function useLuaExecutor(): LuaExecutor {
+export function useLuaExecutor(useNativeLua = false): LuaExecutor {
   // 1回目のworker起動時に出たエラーのみレンダリング時に再throwし、エラーページの表示にする
   const initDoneRef = useRef(false);
   const [initError, setInitError] = useState<Error>();
@@ -90,6 +90,8 @@ export function useLuaExecutor(): LuaExecutor {
   // コードが実行中の場合、promiseに結果を返し上2つのstateを更新するコールバックを保持する。
   // 実行が完了したらresolverを呼び出した後これをnullにする。
   const workerResolver = useRef<((result: LuaExecResult) => void) | null>(null);
+  const nativeExecIdRef = useRef(0);
+  const nativeResolver = useRef<((result: LuaExecResult) => void) | null>(null);
 
   const wasmBuffer = useRef<Promise<ArrayBuffer> | null>(null);
   useEffect(() => {
@@ -173,6 +175,19 @@ export function useLuaExecutor(): LuaExecutor {
   }
 
   const abortExec = useCallback(() => {
+    if (nativeResolver.current !== null) {
+      nativeExecIdRef.current++;
+      void window.electronAPI?.abortLua();
+      nativeResolver.current({
+        stdout: [],
+        err: ["Terminated"],
+        errorLine: null,
+        levelFreezed: null,
+        rawReturnValue: null,
+        step: null,
+      });
+      nativeResolver.current = null;
+    }
     if (workerResolver.current !== null) {
       if (worker.current !== null) {
         worker.current.terminate();
@@ -193,8 +208,69 @@ export function useLuaExecutor(): LuaExecutor {
   const exec = useCallback(
     (code: string, levelIndex: number, options: LuaExecOptions) => {
       abortExec();
-      initWorker();
       setRunning(true);
+      if (useNativeLua && window.electronAPI?.execLua) {
+        const execId = ++nativeExecIdRef.current;
+        const p = new Promise<LuaExecResult>((resolve, reject) => {
+          nativeResolver.current = (data) => {
+            setRunning(false);
+            setResult({
+              stdout: data.stdout,
+              err: data.err,
+              errLine: data.errorLine,
+              levelIndex,
+            });
+            if (!options.catchError && data.err.length >= 1) {
+              reject(new Error(data.err.join("\n")));
+            } else {
+              resolve(data);
+            }
+          };
+        });
+        window.electronAPI.execLua({ code, options }).then(
+          (rawData) => {
+            if (execId !== nativeExecIdRef.current) {
+              return;
+            }
+            try {
+              nativeResolver.current?.(v.parse(LuaExecResultSchema(), rawData));
+            } catch (e) {
+              console.error("Invalid result from native Lua", rawData, e);
+              nativeResolver.current?.({
+                stdout: [],
+                err: [
+                  String(e),
+                  ...(v.isValiError(e)
+                    ? [JSON.stringify(v.flatten(e.issues))]
+                    : []),
+                ],
+                errorLine: null,
+                levelFreezed: null,
+                rawReturnValue: null,
+                step: null,
+              });
+            } finally {
+              nativeResolver.current = null;
+            }
+          },
+          (e) => {
+            if (execId !== nativeExecIdRef.current) {
+              return;
+            }
+            nativeResolver.current?.({
+              stdout: [],
+              err: [e instanceof Error ? e.message : String(e)],
+              errorLine: null,
+              levelFreezed: null,
+              rawReturnValue: null,
+              step: null,
+            });
+            nativeResolver.current = null;
+          }
+        );
+        return p;
+      }
+      initWorker();
       const p = new Promise<LuaExecResult>((resolve, reject) => {
         workerResolver.current = (data) => {
           setRunning(false);
@@ -214,7 +290,7 @@ export function useLuaExecutor(): LuaExecutor {
       worker.current!.postMessage({ code, options } satisfies WorkerInput);
       return p;
     },
-    [abortExec, initWorker]
+    [abortExec, initWorker, useNativeLua]
   );
 
   return {

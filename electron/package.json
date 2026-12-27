@@ -24,16 +24,21 @@
   "dependencies": {
     "@vercel/og": "catalog:",
     "bytenode": "2.3.0",
+    "koffi": "3.5.1",
     "sharp": "catalog:"
   },
   "devDependencies": {
+    "@falling-nikochan/chart": "workspace:*",
     "@falling-nikochan/i18n": "workspace:*",
     "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
+    "@msgpack/msgpack": "catalog:",
     "@xhayper/discord-rpc": "1.5.1",
     "electron": "45.8.0",
     "electron-builder": "26.18.0",
+    "fn-commands": "catalog:",
     "hono": "catalog:",
+    "valibot": "catalog:",
     "webpack-obfuscator": "3.7.0"
   }
 }

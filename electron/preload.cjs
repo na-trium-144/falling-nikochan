@@ -30,4 +30,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
       ipcRenderer.removeListener("chart-file:changed", listener);
     };
   },
+  execLua: (args) => ipcRenderer.invoke("lua:exec", args),
+  abortLua: () => ipcRenderer.invoke("lua:abort"),
 });

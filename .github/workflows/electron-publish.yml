@@ -45,6 +45,44 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
 
+      - if: matrix.os == 'ubuntu-latest'
+        name: Build Lua 5.5 (Linux)
+        run: |
+          curl -fsSL https://www.lua.org/ftp/lua-5.5.1.tar.gz -o /tmp/lua-5.5.1.tar.gz
+          tar -xzf /tmp/lua-5.5.1.tar.gz -C /tmp
+          cd /tmp/lua-5.5.1/src
+          gcc -O2 -Wall -Wextra -fPIC -DLUA_USE_LINUX -shared -o liblua55.so $(ls *.c | grep -vE '^(lua|luac|onelua)\.c$') -lm -ldl
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p electron/lua
+          cp /tmp/lua-5.5.1/src/liblua55.so electron/lua/
+          curl -fsSL https://framagit.org/fperrad/lua-MessagePack/-/raw/master/src5.3/MessagePack.lua -o electron/lua/MessagePack.lua
+
+      - if: matrix.os == 'windows-latest'
+        name: Build Lua 5.5 (Windows / llvm-mingw)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "falling-nikochan-ci" }
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/mstorsjo/llvm-mingw/releases/latest" -Headers $headers
+          $asset = $release.assets | Where-Object { $_.name -match '^llvm-mingw-.*-ucrt-x86_64\.zip$' } | Select-Object -First 1
+          if (-not $asset) { throw "llvm-mingw ucrt x86_64 asset not found" }
+          $llvmZip = "$env:TEMP\$($asset.name)"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $llvmZip
+          Expand-Archive -Path $llvmZip -DestinationPath "C:\tools\llvm-mingw" -Force
+          $llvmBin = (Get-ChildItem -Path "C:\tools\llvm-mingw" -Directory | Select-Object -First 1).FullName + "\bin"
+          $env:Path = "$llvmBin;$env:Path"
+
+          $luaTar = "$env:TEMP\lua-5.5.1.tar.gz"
+          Invoke-WebRequest -Uri "https://www.lua.org/ftp/lua-5.5.1.tar.gz" -OutFile $luaTar
+          tar -xzf $luaTar -C "$env:TEMP"
+          $srcDir = "$env:TEMP\lua-5.5.1\src"
+          $cFiles = Get-ChildItem -Path $srcDir -Filter "*.c" | Where-Object { $_.Name -notin @("lua.c", "luac.c", "onelua.c") } | ForEach-Object { $_.FullName }
+          New-Item -ItemType Directory -Force -Path "electron\lua" | Out-Null
+          & clang -O2 -Wall -Wextra -DLUA_BUILD_AS_DLL -shared -o "electron\lua\lua55.dll" @cFiles -lm
+          if ($LASTEXITCODE -ne 0) { throw "clang failed with exit code $LASTEXITCODE" }
+          Invoke-WebRequest -Uri "https://framagit.org/fperrad/lua-MessagePack/-/raw/master/src5.3/MessagePack.lua" -OutFile "electron\lua\MessagePack.lua"
+
       - if: matrix.os == 'windows-latest'
         run: pnpm run --filter electron build-main
         env:

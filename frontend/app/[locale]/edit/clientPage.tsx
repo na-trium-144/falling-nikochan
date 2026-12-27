@@ -74,7 +74,9 @@ export default function Edit(props: {
   const isElectron = useElectronDetector();
   const insideFrame = useInsideFrameDetector();
 
-  const luaExecutor = useLuaExecutor();
+  const [useNativeLua, setUseNativeLua] = useState<boolean>(false);
+
+  const luaExecutor = useLuaExecutor(useNativeLua);
 
   const {
     chart,
@@ -1064,6 +1066,8 @@ export default function Edit(props: {
                     canOverwriteLocal={canOverwriteLocal}
                     localLoadState={localLoadState}
                     localLoad={localLoad}
+                    useNativeLua={useNativeLua}
+                    setUseNativeLua={setUseNativeLua}
                   />
                 ) : tab === 1 ? (
                   <TimingTab

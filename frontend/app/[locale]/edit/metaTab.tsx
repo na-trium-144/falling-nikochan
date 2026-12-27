@@ -139,6 +139,8 @@ interface Props2 {
   localSaveState: LocalSaveState;
   localLoad: (buffer: ArrayBuffer) => Promise<void>;
   localLoadState: LocalLoadState;
+  useNativeLua: boolean;
+  setUseNativeLua: (b: boolean) => void;
 }
 export function MetaTab(props: Props2) {
   const t = useTranslations("edit.meta");
@@ -372,6 +374,20 @@ export function MetaTab(props: Props2) {
         )}
         {!isTouch && <div className="ml-2">{t("dragDropPossible")}</div>}
       </div>
+      {isElectron && (
+        <div className="mb-4">
+          <CheckBox
+            id="use-native-lua"
+            value={props.useNativeLua}
+            onChange={props.setUseNativeLua}
+          >
+            {t("useNativeLua")}
+          </CheckBox>
+          <HelpIcon>
+            {t.rich("useNativeLuaHelp", { br: () => <br /> })}
+          </HelpIcon>
+        </div>
+      )}
       <MetaEdit
         {...props}
         savePasswd={props.savePasswd}

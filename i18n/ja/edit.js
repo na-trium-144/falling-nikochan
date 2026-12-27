@@ -131,6 +131,10 @@ export default {
         "開いているファイル ({fileName}) が外部で変更されました。再読み込みしますか？",
       dragDropPossible:
         "ファイルをドラッグ&ドロップして読み込むこともできます。",
+      useNativeLua: "Luaをネイティブ環境で実行",
+      useNativeLuaHelp:
+        "WebAssembly版の代わりにElectronに同梱されたネイティブのLuaを使用して<br></br>" +
+        "譜面のLuaスクリプトを実行します。",
     },
     timing: {
       title: "タイミング",

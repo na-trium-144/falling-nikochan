@@ -6,6 +6,7 @@ directories:
 files:
   - dist/main.bundle.jsc
   - dist/main.bundle.loader.cjs
+  - dist/luaWorker.bundle.cjs
   - ./preload.cjs
   - from: ../frontend/out
     to: renderer
@@ -16,11 +17,15 @@ extraFiles:
     to: LICENSE
   - from: appBuildKey.json
     to: appBuildKey.json
+extraResources:
+  - from: lua
+    to: lua
 electronLanguages:
   - en-US
   - ja
 asarUnpack:
   - '**/sharp-libvips-*/**'
+  - '**/koffi/**'
 electronFuses:
   runAsNode: false
   enableCookieEncryption: true

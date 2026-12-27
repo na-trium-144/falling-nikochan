@@ -128,6 +128,10 @@ export default {
       confirmExternalReload:
         "The open file ({fileName}) has been modified externally. Reload it?",
       dragDropPossible: "You can also drag & drop the file to load.",
+      useNativeLua: "Run Lua in native environment",
+      useNativeLuaHelp:
+        "Execute chart Lua scripts using the native Lua bundled with Electron<br></br>" +
+        "instead of the WebAssembly version.",
     },
     timing: {
       title: "Timing",

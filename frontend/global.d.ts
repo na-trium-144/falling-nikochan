@@ -43,5 +43,10 @@ interface Window {
     onChartFileChanged: (
       callback: (payload: { fileName: string; data: Uint8Array }) => void
     ) => () => void;
+    execLua: (args: {
+      code: string;
+      options: import("@falling-nikochan/chart").LuaExecOptions;
+    }) => Promise<import("@falling-nikochan/chart").LuaExecResult>;
+    abortLua: () => Promise<void>;
   };
 }

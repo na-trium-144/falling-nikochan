@@ -48,11 +48,18 @@ if (!appBuildSecretKey || !appBuildKid) {
 }
 
 const config = {
-  entry: "./dist/main.js",
+  entry: {
+    main: "./dist/main.js",
+    luaWorker: "./dist/luaWorker.js",
+  },
   target: "electron-main",
   mode: "production",
   module: {
     rules: [
+      {
+        resourceQuery: /raw/,
+        type: "asset/source",
+      },
       {
         test: /\.js$/,
         enforce: "post",
@@ -105,12 +112,13 @@ const config = {
     },
   },
   externals: {
+    koffi: "commonjs koffi",
     sharp: "commonjs sharp",
     "@vercel/og": "commonjs @vercel/og",
   },
   output: {
     path: path.resolve(import.meta.dirname, "dist"),
-    filename: "main.bundle.cjs",
+    filename: "[name].bundle.cjs",
     library: {
       type: "commonjs2",
     },
