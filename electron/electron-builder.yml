@@ -36,8 +36,34 @@ electronFuses:
 win:
   target:
     - zip
+    - msix
   icon: ../frontend/public/assets/app-icon-transparent.svg
   executableName: nikochan
+msix:
+  identityName: na-trium-144.FallingNikochan
+  publisher: CN=E7E832D8-8094-4B21-9087-2063FEDD09C4
+  publisherDisplayName: na-trium-144
+  displayName: Falling Nikochan
+  applicationId: nikochan
+  capabilities:
+    - runFullTrust
+    - internetClient
+    # - privateNetworkClientServer
+  backgroundColor: "#b8e6fe"
+  languages:
+    - en-US
+    - ja-JP
+  minVersion: 10.0.17763.0
+  maxVersionTested: 10.0.22621.0
+  enforcePackageIntegrity: true
+  createMsixbundle: false
+  createMsixupload: false
+protocols:
+  name: "Falling Nikochan"
+  schemes: ["nikochan"]
+fileAssociations:
+  - ext: lua
+    name: "Lua Source File"
 linux:
   target:
     - AppImage
@@ -48,3 +74,4 @@ linux:
     - x-scheme-handler/nikochan
 toolsets:
   appimage: 1.0.3
+  winCodeSign: 1.1.0
