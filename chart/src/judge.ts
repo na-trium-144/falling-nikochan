@@ -13,6 +13,8 @@ import {
 } from "./gameConstant.js";
 import { displayNote, NoteInGame } from "./seq.js";
 
+export type InputId = string | number;
+
 export interface HitCandidate {
   note: NoteInGame;
   judge: 1 | 2 | 3 | 4 | 5;
@@ -49,9 +51,33 @@ export class Judge {
   bigTotal: number;
   currentChain: number = 0;
   /**
-   * まだ判定していないNote
+   * まだ判定していないNote (始点または通常音符)
    */
   #notesYetDone: NoteInGame[] = [];
+  /**
+   * まだ判定していないロングノーツの中間点・終点
+   */
+  #notesLongYetDone: NoteInGame[] = [];
+  /**
+   * ロングノーツの中間点・終点 -> 始点
+   */
+  #longStartOf: Map<NoteInGame, NoteInGame> = new Map();
+  /**
+   * ロングノーツの始点 -> 終点
+   */
+  #longEndOf: Map<NoteInGame, NoteInGame> = new Map();
+  /**
+   * ロングノーツの始点一覧 (notesAll順)
+   */
+  #longStartNotes: NoteInGame[] = [];
+  /**
+   * 音符に対応づけられた現在押されている入力の候補
+   */
+  #noteInputs: Map<NoteInGame, InputId[]> = new Map();
+  /**
+   * 最近Good/OK判定された音符とその判定時刻 (okSec以内の入力候補共有用)
+   */
+  #recentJudgedNotes: { note: NoteInGame; judgedAt: number }[] = [];
   /**
    * 通常判定が終わってBig判定がまだのNote
    */
@@ -69,10 +95,36 @@ export class Judge {
     // note.done などを書き換えるため、このクラスの外にある元データを壊さないようdeepcopy
     // このクラスの内部では同じnoteを表すNoteInGameのインスタンスは常に1つとする
     this.notesAll = structuredClone(notes);
-    this.#notesYetDone = this.notesAll.slice();
+    this.#notesYetDone = [];
+    this.#notesLongYetDone = [];
+    this.#longStartOf = new Map();
+    this.#longEndOf = new Map();
+    this.#longStartNotes = [];
+    this.#noteInputs = new Map();
+    this.#recentJudgedNotes = [];
     this.#notesBigYetDone = [];
     this.#iosThruNote = null;
     this.#iosPrevRelease = null;
+
+    for (let i = 0; i < this.notesAll.length; i++) {
+      const n = this.notesAll[i];
+      const longFrom = n.longFrom ?? [];
+      if (longFrom.length > 0) {
+        const prevIdx = i + longFrom[0];
+        if (prevIdx >= 0 && prevIdx < i) {
+          const prevNote = this.notesAll[prevIdx];
+          const rootStart = this.#longStartOf.get(prevNote) ?? prevNote;
+          this.#longStartOf.set(n, rootStart);
+          if (!this.#longEndOf.has(rootStart)) {
+            this.#longStartNotes.push(rootStart);
+          }
+          this.#longEndOf.set(rootStart, n);
+          this.#notesLongYetDone.push(n);
+          continue;
+        }
+      }
+      this.#notesYetDone.push(n);
+    }
 
     this.opts = opts ?? defaultJudgeOpts;
 
@@ -97,11 +149,102 @@ export class Judge {
           this.#judge({ note: n, judge: 5, late: 0 }, now);
         }
       }
+      while (
+        this.#notesLongYetDone.length > 0 &&
+        this.#notesLongYetDone[0].hitTimeSec < now
+      ) {
+        const n = this.#notesLongYetDone.shift()!;
+        this.#judge({ note: n, judge: 5, late: 0 }, now);
+        if (n.big) {
+          this.#judge({ note: n, judge: 5, late: 0 }, now);
+        }
+      }
     }
   }
 
   iosRelease(now: number): void {
     this.#iosPrevRelease = now;
+  }
+
+  #addNoteInput(note: NoteInGame, inputId: InputId): void {
+    const list = this.#noteInputs.get(note);
+    if (list) {
+      if (!list.includes(inputId)) {
+        list.push(inputId);
+      }
+    } else {
+      this.#noteInputs.set(note, [inputId]);
+    }
+  }
+
+  #recordNoteInput(
+    now: number,
+    inputId: InputId | undefined,
+    judgedNote: NoteInGame | null
+  ): void {
+    if (inputId === undefined) return;
+    const windowSec = okSec * this.opts.playbackRate;
+    const nearbyEntries = this.#recentJudgedNotes.filter(
+      (entry) => Math.abs(now - entry.judgedAt) <= windowSec
+    );
+    this.#recentJudgedNotes = nearbyEntries;
+
+    for (const entry of nearbyEntries) {
+      this.#addNoteInput(entry.note, inputId);
+    }
+
+    if (judgedNote !== null) {
+      this.#addNoteInput(judgedNote, inputId);
+      for (const entry of nearbyEntries) {
+        const prevInputs = this.#noteInputs.get(entry.note);
+        if (prevInputs) {
+          for (const prevId of prevInputs) {
+            this.#addNoteInput(judgedNote, prevId);
+          }
+        }
+      }
+      this.#recentJudgedNotes.push({ note: judgedNote, judgedAt: now });
+    }
+  }
+
+  /**
+   * 入力が離された時に呼び出し、対応する入力候補を外す
+   */
+  release(inputId: InputId): void {
+    for (const inputs of this.#noteInputs.values()) {
+      const idx = inputs.indexOf(inputId);
+      if (idx !== -1) {
+        inputs.splice(idx, 1);
+      }
+    }
+
+    // 現在のすべてのロングノーツ(始点判定済み かつ 終点判定前)について1対1対応できるか確認
+    const assignedNote = new Map<InputId, NoteInGame>();
+    const tryAugment = (note: NoteInGame, visited: Set<InputId>): boolean => {
+      const candidates = this.#noteInputs.get(note);
+      if (!candidates) return false;
+      for (const id of candidates) {
+        if (visited.has(id)) continue;
+        visited.add(id);
+        const owner = assignedNote.get(id);
+        if (!owner || tryAugment(owner, visited)) {
+          assignedNote.set(id, note);
+          return true;
+        }
+      }
+      return false;
+    };
+
+    for (const startNote of this.#longStartNotes) {
+      if (startNote.done === 0) continue;
+      const endNote = this.#longEndOf.get(startNote)!;
+      if (endNote.done !== 0) continue;
+      const candidates = this.#noteInputs.get(startNote);
+      if (!candidates || candidates.length === 0) continue;
+      if (!tryAugment(startNote, new Set())) {
+        this.#noteInputs.set(startNote, []);
+      }
+    }
   }
 
   /**
@@ -140,7 +283,10 @@ export class Judge {
     }
   }
 
-  hit(now: number): {
+  hit(
+    now: number,
+    inputId?: InputId
+  ): {
     candidate: HitCandidate | null;
     type: "thru" | "prevThru" | "normal" | "big" | null;
   } {
@@ -292,6 +438,11 @@ export class Judge {
       if (candidateThru1.note.big) {
         this.#notesBigYetDone.push(candidateThru1.note);
       }
+      this.#recordNoteInput(
+        now,
+        inputId,
+        candidateThru1.judge <= 2 ? candidateThru1.note : null
+      );
       return { candidate: candidateThru1, type: "thru" };
     } else if (
       candidatePrevThru &&
@@ -302,6 +453,7 @@ export class Judge {
     ) {
       this.opts.onPlaySE("hit");
       console.log("prev thru");
+      this.#recordNoteInput(now, inputId, null);
       return { candidate: null, type: "prevThru" };
     } else if (
       candidate &&
@@ -315,6 +467,11 @@ export class Judge {
       if (candidate.note.big) {
         this.#notesBigYetDone.push(candidate.note);
       }
+      this.#recordNoteInput(
+        now,
+        inputId,
+        candidate.judge <= 2 ? candidate.note : null
+      );
       return { candidate: candidate, type: "normal" };
     } else if (candidateBig) {
       this.opts.onPlaySE("hitBig");
@@ -323,9 +480,11 @@ export class Judge {
       this.#notesBigYetDone = this.#notesBigYetDone.filter(
         (n) => n !== candidateBig!.note
       );
+      this.#recordNoteInput(now, inputId, null);
       return { candidate: candidateBig, type: "big" };
     } else {
       this.opts.onPlaySE("hit");
+      this.#recordNoteInput(now, inputId, null);
       return { candidate: null, type: null };
     }
   }
@@ -385,6 +544,32 @@ export class Judge {
     return nextMissTime.length > 0 ? Math.min(...nextMissTime) : null;
   }
 
+  checkLong(now: number): number | null {
+    while (this.#notesLongYetDone.length >= 1) {
+      const n = this.#notesLongYetDone[0];
+      const late = now - n.hitTimeSec;
+      if (late >= 0) {
+        const startNote = this.#longStartOf.get(n)!;
+        const inputs = this.#noteInputs.get(startNote);
+        if (inputs && inputs.length > 0) {
+          this.opts.onPlaySE("hit");
+          this.#judge({ note: n, judge: 1, late: 0 }, now);
+          this.opts.onFlash({ targetX: n.targetX });
+        } else {
+          this.#judge({ note: n, judge: 4, late }, now);
+          if (n.big) {
+            this.#judge({ note: n, judge: 4, late }, now);
+          }
+        }
+        this.#notesLongYetDone.shift();
+        continue;
+      } else {
+        return -late;
+      }
+    }
+    return null;
+  }
+
   checkAuto(now: number): number | null {
     const nextHitTime: number[] = [];
     while (this.#notesYetDone.length >= 1) {
@@ -392,7 +577,7 @@ export class Judge {
       const late = now - n.hitTimeSec;
       if (late >= 0) {
         if (this.opts.judgeForAuto) {
-          this.hit(now);
+          this.hit(now, n.id);
         } else {
           this.opts.onPlaySE("hit");
           this.#judge({ note: n, judge: 1, late: 0 }, now);
@@ -402,6 +587,24 @@ export class Judge {
           }
         }
         this.opts.onFlash({ targetX: n.targetX });
+        continue;
+      } else {
+        nextHitTime.push(-late);
+        break;
+      }
+    }
+    while (this.#notesLongYetDone.length >= 1) {
+      const n = this.#notesLongYetDone[0];
+      const late = now - n.hitTimeSec;
+      if (late >= 0) {
+        if (this.opts.judgeForAuto) {
+          this.checkLong(now);
+        } else {
+          this.opts.onPlaySE("hit");
+          this.#judge({ note: n, judge: 1, late: 0 }, now);
+          this.#notesLongYetDone.shift();
+          this.opts.onFlash({ targetX: n.targetX });
+        }
         continue;
       } else {
         nextHitTime.push(-late);

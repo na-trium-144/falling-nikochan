@@ -1,4 +1,6 @@
 import { NoteCommand, NoteCommandWithLua } from "../command.js";
+import { NoteCommand15 } from "../legacy/chart15.js";
+import { NoteCommand20 } from "../legacy/chart20.js";
 import { NoteCommand3 } from "../legacy/chart3.js";
 import { Step, stepCmp } from "../step.js";
 import {
@@ -9,8 +11,14 @@ import {
   replaceLua,
 } from "./edit.js";
 
-function noteLuaCommand(n: NoteCommand | NoteCommand3) {
-  if ("fall" in n) {
+function noteLuaCommand(n: NoteCommand20 | NoteCommand15 | NoteCommand3) {
+  if ("longFrom" in n) {
+    return (
+      `Note(${n.hitX}, ${n.hitVX}, ${n.hitVY}, ` +
+      `${n.big ? "true" : "false"}, ${n.fall ? "true" : "false"}, ` +
+      `{${n.longFrom.join(", ")}})`
+    );
+  } else if ("fall" in n) {
     return (
       `Note(${n.hitX}, ${n.hitVX}, ${n.hitVY}, ` +
       `${n.big ? "true" : "false"}, ${n.fall ? "true" : "false"})`

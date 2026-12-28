@@ -2,9 +2,9 @@ import fnCommandsLib from "fn-commands?raw";
 import {
   StepSchema,
   stepZero,
-  LevelFreezeSchema15,
   LuaExecOptions,
   LuaExecResult,
+  LevelFreezeSchema,
 } from "@falling-nikochan/chart";
 import * as v from "valibot";
 import { LuaEngine, LuaFactory } from "wasmoon";
@@ -89,7 +89,7 @@ worker.addEventListener(
           codeStatic.push(
             lineStr
               .replace(
-                /^( *)Note\(( *-?[\d.]+ *(?:, *-?[\d.]+ *){2}(?:, *(?:true|false) *){1,2})\)( *)$/,
+                /^( *)Note\(( *-?[\d.]+ *(?:, *-?[\d.]+ *){2}(?:, *(?:true|false) *){1,2}(?:, *{[-\d., ]+} *){0,1})\)( *)$/,
                 `$1NoteStatic(${ln - levelBeginLn},$2)$3`
               )
               .replace(
@@ -143,7 +143,7 @@ worker.addEventListener(
         if (fnState) {
           result = {
             ...result,
-            levelFreezed: v.parse(LevelFreezeSchema15(), {
+            levelFreezed: v.parse(LevelFreezeSchema(), {
               notes: parseArrayOrEmpty(fnState.notes),
               rest: parseArrayOrEmpty(fnState.rest),
               bpmChanges: parseArrayOrEmpty(fnState.bpmChanges),
