@@ -1,5 +1,6 @@
 import { app, BaseWindow, dialog, ipcMain, Menu, protocol } from "electron";
 import net from "node:net";
+import path from "node:path";
 import {
   connectDRPCClient,
   disconnectDRPCClient,
@@ -13,6 +14,34 @@ import { registerWebRequestHandlers } from "./webRequest.js";
 
 const WINDOWS_PIPE_NAME =
   "\\\\.\\pipe\\io.github.na-trium-144.falling-nikochan.electron";
+const DEEP_LINK_SCHEME = "nikochan";
+
+function parseDeepLink(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== `${DEEP_LINK_SCHEME}:`) {
+      return null;
+    }
+    const cid =
+      parsed.hostname || parsed.pathname.replace(/^\/+/, "").split("/")[0];
+    if (!cid || !/^[0-9]+$/.test(cid)) {
+      return null;
+    }
+    return `/share/${cid}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+function findDeepLinkInArgv(argv: string[]): string | null {
+  for (const arg of argv) {
+    const targetPath = parseDeepLink(arg);
+    if (targetPath !== null) {
+      return targetPath;
+    }
+  }
+  return null;
+}
 
 /**
  * Windowsでは実行ファイル名が異なる場合にrequestSingleInstanceLockが効かないため、
@@ -93,13 +122,47 @@ async function start(): Promise<void> {
     pipeServer = server;
   }
 
-  app.on("second-instance", () => {
-    // 2回起動された場合、新しいウィンドウを作る
-    const win = createBaseWindow("/", { maximized: true });
+  let pendingDeepLinkPath = findDeepLinkInArgv(process.argv);
+
+  const openTargetInNewWindow = (targetPath: string) => {
+    const win = createBaseWindow(targetPath, { maximized: true });
     win.focus();
+  };
+
+  app.on("open-url", (event, url) => {
+    event.preventDefault();
+    const targetPath = parseDeepLink(url);
+    if (!targetPath) {
+      return;
+    }
+    if (app.isReady()) {
+      openTargetInNewWindow(targetPath);
+    } else {
+      pendingDeepLinkPath = targetPath;
+    }
+  });
+
+  app.on("second-instance", (_event, commandLine) => {
+    // 2回起動された場合、ディープリンクがあればそのページ、なければトップを新しいウィンドウで開く
+    const targetPath = findDeepLinkInArgv(commandLine) ?? "/";
+    if (app.isReady()) {
+      openTargetInNewWindow(targetPath);
+    } else if (targetPath !== "/") {
+      pendingDeepLinkPath = targetPath;
+    }
   });
 
   app.whenReady().then(() => {
+    if (process.defaultApp) {
+      if (process.argv.length >= 2) {
+        app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME, process.execPath, [
+          path.resolve(process.argv[1]),
+        ]);
+      }
+    } else {
+      app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
+    }
+
     Menu.setApplicationMenu(null);
 
     registerAppProtocol();
@@ -116,7 +179,9 @@ async function start(): Promise<void> {
       closeWebView(event.sender);
     });
 
-    createBaseWindow("/", { maximized: true });
+    const initialPath = pendingDeepLinkPath ?? "/";
+    pendingDeepLinkPath = null;
+    createBaseWindow(initialPath, { maximized: true });
 
     app.on("activate", () => {
       if (BaseWindow.getAllWindows().length === 0) {

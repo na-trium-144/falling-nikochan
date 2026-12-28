@@ -41,5 +41,7 @@ linux:
   icon: ../frontend/public/assets/app-icon-transparent.svg
   executableName: nikochan
   category: Game
+  mimeTypes:
+    - x-scheme-handler/nikochan
 toolsets:
   appimage: 1.0.3
