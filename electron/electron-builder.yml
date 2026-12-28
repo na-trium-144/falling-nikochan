@@ -3,25 +3,27 @@ productName: Falling Nikochan
 copyright: Copyright © 2026 na-trium-144
 directories:
   output: release
-files:
-  - dist/main.bundle.jsc
-  - dist/*.main.bundle.cjs
-  - dist/main.bundle.loader.cjs
-  - ./preload.cjs
-  - from: ../frontend/out
-    to: renderer
-  - from: dist/oss-licenses
-    to: renderer/oss-licenses
-extraFiles:
-  - from: ../LICENSE
-    to: LICENSE
-  - from: appBuildKey.json
-    to: appBuildKey.json
+fileOptions:
+  files:
+    - dist/main.bundle.jsc
+    - dist/*.main.bundle.cjs
+    - dist/main.bundle.loader.cjs
+    - ./preload.cjs
+    - from: ../frontend/out
+      to: renderer
+    - from: dist/oss-licenses
+      to: renderer/oss-licenses
+  extraFiles:
+    - from: ../LICENSE
+      to: LICENSE
+    - from: appBuildKey.json
+      to: appBuildKey.json
 electronLanguages:
   - en-US
   - ja
-asarUnpack:
-  - '**/sharp-libvips-*/**'
+asar:
+  unpack:
+    - "**/sharp-libvips-*/**"
 electronFuses:
   runAsNode: false
   enableCookieEncryption: true
