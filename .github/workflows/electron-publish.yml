@@ -44,6 +44,7 @@ jobs:
           SENTRY_URL: ${{ secrets.SENTRY_URL }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          FRONTEND_PREFIX: https://nikochan.utcode.net
 
       - if: matrix.os == 'windows-latest'
         run: pnpm run --filter electron build-main

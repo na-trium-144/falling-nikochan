@@ -85,6 +85,7 @@ const env = {
   ASSET_PREFIX: process.env.ASSET_PREFIX || "",
   // prefix for every API call URL
   BACKEND_PREFIX: process.env.BACKEND_PREFIX || "",
+  FRONTEND_PREFIX: process.env.FRONTEND_PREFIX || "",
   CROSS_ORIGIN_EDIT:
     process.env.NODE_ENV === "development"
       ? "1"

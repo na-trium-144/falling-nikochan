@@ -38,9 +38,9 @@ export async function fetchBrief(cid: string, callbacks: Callbacks) {
 
   const cacheKey = new URL(
     `/api/brief/${cid}`,
-    location.protocol === "https:"
+    location.protocol.startsWith("http")
       ? location.origin
-      : "https://nikochan.utcode.net"
+      : "https://nikochan.utcode.net" // inside electron app etc.
   );
 
   try {

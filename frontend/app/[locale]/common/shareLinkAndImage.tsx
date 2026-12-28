@@ -97,7 +97,7 @@ export function useShareLink(
     navigator.share(shareData!);
   }, [shareData, ogPath]);
   useEffect(() => {
-    setOrigin(window.location.origin);
+    setOrigin(process.env.FRONTEND_PREFIX || window.location.origin);
     setHasClipboard(!!navigator?.clipboard);
   }, []);
   useEffect(() => {
@@ -132,6 +132,7 @@ export function useShareLink(
         <span className="text-dim">?{shareParams}</span>
       </>
     ),
+    origin,
     path: sharePath + "?" + shareParams,
     ogPath,
     buttons: (
