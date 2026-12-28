@@ -1,6 +1,8 @@
-import { Client, type SetActivity } from "@xhayper/discord-rpc";
 import { ipcMain, WebContents } from "electron";
 import { BACKEND_PREFIX } from "./webRequest.js";
+
+// discord-rpcはなぜか大きいのでconnectDRPCClient()内で遅延読み込みする
+import type { Client, SetActivity } from "@xhayper/discord-rpc";
 
 const CLIENT_ID = "1581006850273444003";
 
@@ -72,6 +74,8 @@ export async function connectDRPCClient(): Promise<void> {
   }
   connecting = true;
   try {
+    const { Client } = await import("@xhayper/discord-rpc");
+
     const newClient = new Client({ clientId: CLIENT_ID });
     newClient.on("disconnected", () => {
       if (newClient === client) {

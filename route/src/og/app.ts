@@ -7,7 +7,6 @@ import {
   ResponseOK,
   resultSecretKey,
 } from "../env.js";
-// import { ImageResponse } from "@vercel/og";
 import { HTTPException } from "hono/http-exception";
 import {
   ChartBrief,
@@ -65,10 +64,12 @@ const ChartBriefMinArraySchema = v.tuple([
 ]);
 
 const ogApp = (config: {
-  ImageResponse: any;
+  ImageResponse: () =>
+    | (typeof import("@vercel/og"))["ImageResponse"]
+    | Promise<(typeof import("@vercel/og"))["ImageResponse"]>;
   fetchBrief: (e: Bindings, cid: string) => Promise<{ brief: ChartBrief }>;
   fetchStatic: (e: Bindings, url: URL) => Promise<ResponseOK>;
-  sharp: Awaited<typeof import("sharp")>;
+  sharp: () => typeof import("sharp") | Promise<typeof import("sharp")>;
   noResultVerify?: boolean;
 }) =>
   new Hono<{ Bindings: Bindings; Variables: { logger: BaseLogger } }>({
@@ -89,8 +90,9 @@ const ogApp = (config: {
         // たぶん404 messageは必要か?
         throw new HTTPException(424);
       }
-      const output = await config
-        .sharp(await res.arrayBuffer())
+      const output = await (
+        await config.sharp()
+      )(await res.arrayBuffer())
         .extract({
           left: 70,
           top: 0,
@@ -372,7 +374,7 @@ const ogApp = (config: {
           );
           break;
       }
-      const imRes = new config.ImageResponse(Image!, {
+      const imRes = new (await config.ImageResponse())(Image!, {
         width: 1200,
         height: 630,
         fonts: [

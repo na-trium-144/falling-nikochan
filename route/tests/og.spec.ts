@@ -31,10 +31,10 @@ app
   .route(
     "/og/",
     ogApp({
-      ImageResponse,
+      ImageResponse: () => ImageResponse,
       fetchBrief,
       fetchStatic: testFetchStatic,
-      sharp,
+      sharp: () => sharp,
     })
   )
   .onError(

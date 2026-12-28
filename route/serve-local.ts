@@ -74,7 +74,15 @@ app
   .use(etag())
   .use(methodNotAllowed(app))
   .route("/api", await apiApp({ getConnInfo, dbMiddleware, fetchStatic }))
-  .route("/og", ogApp({ ImageResponse, fetchBrief, fetchStatic, sharp }))
+  .route(
+    "/og",
+    ogApp({
+      ImageResponse: () => ImageResponse,
+      fetchBrief,
+      fetchStatic,
+      sharp: () => sharp,
+    })
+  )
   .route("/cron", cronTestApp)
   .route("/sitemap.xml", await sitemapApp({ dbMiddleware }))
   .route("/rss.xml", await rssApp({ dbMiddleware }))

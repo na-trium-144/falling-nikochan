@@ -19,8 +19,6 @@ import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
 import { BACKEND_ALT_PREFIX, BACKEND_PREFIX } from "./webRequest.js";
-import { ImageResponse } from "@vercel/og";
-import sharp from "sharp";
 
 export const APP_SCHEME = "nikochan-electron";
 export const APP_HOST = "localhost";
@@ -147,10 +145,10 @@ export function registerAppProtocol(): void {
     .route(
       "/og",
       ogApp({
-        ImageResponse,
+        ImageResponse: async () => (await import("@vercel/og")).ImageResponse,
         fetchBrief,
         fetchStatic,
-        sharp,
+        sharp: async () => (await import("sharp")).default,
         noResultVerify: true,
       })
     )

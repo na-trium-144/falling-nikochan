@@ -5,6 +5,7 @@ directories:
   output: release
 files:
   - dist/main.bundle.jsc
+  - dist/*.main.bundle.cjs
   - dist/main.bundle.loader.cjs
   - ./preload.cjs
   - from: ../frontend/out
