@@ -44,6 +44,13 @@ import {
 } from "@/common/errorPageComponent.js";
 import { titleShare } from "@/common/title.js";
 import { etagContentRegex } from "@/common/briefCache.js";
+import {
+  detectOS,
+  detectSafari,
+  isElectron,
+  isInsideFrame,
+  isStandalone,
+} from "@/common/pwaInstall.js";
 
 const YtMetaSchema = () =>
   v.object({
@@ -150,6 +157,16 @@ export function ShareBoxFromSSR(props: { locale: string }) {
           setSharedResult(te("api.invalidResultParam"));
         }
       })();
+    }
+    if (
+      !isStandalone() &&
+      !isInsideFrame() &&
+      !isElectron() &&
+      !detectSafari() &&
+      detectOS() !== "android"
+    ) {
+      // open electron app if installed on Windows or Linux
+      location.href = `nikochan://${cid}`;
     }
     return () => clearInterval(titleUpdate);
   }, [t, te]);
