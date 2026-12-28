@@ -148,17 +148,14 @@ const shareApp = (config: {
             title: brief.title,
           });
       const briefStr = JSON.stringify(brief);
-      const thisURL = new URL(
-        `/share/${cid}`,
-        env(c).BACKEND_PREFIX || new URL(c.req.url).origin
-      );
+      const thisURL = new URL(`/share/${cid}`, backendOrigin(c));
       const oembedJsonURL = new URL(
         `/api/oembed?url=${encodeURIComponent(thisURL.toString())}&format=json`,
-        env(c).BACKEND_PREFIX || new URL(c.req.url).origin
+        backendOrigin(c)
       );
       const oembedXmlURL = new URL(
         `/api/oembed?url=${encodeURIComponent(thisURL.toString())}&format=xml`,
-        env(c).BACKEND_PREFIX || new URL(c.req.url).origin
+        backendOrigin(c)
       );
       // キャッシュが正しく動作するように、クエリパラメータの順番が常に一定である必要がある
       const ogQuery = new URLSearchParams();
