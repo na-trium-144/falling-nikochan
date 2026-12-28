@@ -13,7 +13,7 @@ import { closeWebView, createBaseWindow } from "./window.js";
 import { registerWebRequestHandlers } from "./webRequest.js";
 
 const WINDOWS_PIPE_NAME =
-  "\\\\.\\pipe\\io.github.na-trium-144.falling-nikochan.electron";
+  "\\\\.\\pipe\\io.github.na_trium_144.falling-nikochan";
 const DEEP_LINK_SCHEME = "nikochan";
 
 function parseDeepLink(rawUrl: string): string | null {

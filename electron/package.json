@@ -1,7 +1,7 @@
 {
   "name": "@falling-nikochan/electron",
   "productName": "Falling Nikochan",
-  "desktopName": "io.github.na-trium-144.falling-nikochan.electron.desktop",
+  "desktopName": "io.github.na_trium_144.falling-nikochan.desktop",
   "description": "Simple and cute rhythm game, where anyone can create and share charts.",
   "author": "na-trium-144",
   "homepage": "https://nikochan.utcode.net",
