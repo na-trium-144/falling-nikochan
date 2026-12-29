@@ -37,8 +37,9 @@ win:
   target:
     - zip
     - msix
-  icon: ../frontend/public/assets/app-icon-transparent.svg
+  icon: ../frontend/out/assets/app-icon-transparent.svg
   executableName: nikochan
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 msix:
   identityName: na-trium-144.FallingNikochan
   publisher: CN=E7E832D8-8094-4B21-9087-2063FEDD09C4
@@ -48,7 +49,6 @@ msix:
   capabilities:
     - runFullTrust
     - internetClient
-    # - privateNetworkClientServer
   backgroundColor: "#b8e6fe"
   languages:
     - en-US
@@ -67,8 +67,9 @@ fileAssociations:
 linux:
   target:
     - AppImage
-  icon: ../frontend/public/assets/app-icon-transparent.svg
+  icon: ../frontend/out/assets/app-icon-transparent.svg
   executableName: nikochan
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
   category: Game
   mimeTypes:
     - x-scheme-handler/nikochan
