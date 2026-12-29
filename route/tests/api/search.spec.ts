@@ -28,6 +28,33 @@ describe("GET /api/search", () => {
     expect(res.status).to.equal(200);
     expect(await res.json()).to.deep.include({ cid: dummyCid });
   });
+  test("excluded word", async () => {
+    await initDb();
+    for (const q of [
+      "-test",
+      "－ＴＥＳＴ",
+      "てすと -test",
+      "-notfound -test",
+    ]) {
+      const res = await app.request(`/api/search?q=${encodeURIComponent(q)}`);
+      expect(res.status).to.equal(200);
+      expect(await res.json(), q).to.not.deep.include({ cid: dummyCid });
+    }
+    for (const q of ["-notfound", "てすと -notfound"]) {
+      const res = await app.request(`/api/search?q=${encodeURIComponent(q)}`);
+      expect(res.status).to.equal(200);
+      expect(await res.json(), q).to.deep.include({ cid: dummyCid });
+    }
+  });
+  test("excluded word with c parameter", async () => {
+    await initDb();
+    const res1 = await app.request(`/api/search?c=${dummyCid}&q=-test`);
+    expect(res1.status).to.equal(200);
+    expect(await res1.json()).to.deep.equal([]);
+    const res2 = await app.request(`/api/search?c=${dummyCid}&q=-notfound`);
+    expect(res2.status).to.equal(200);
+    expect(await res2.json()).to.deep.equal([{ cid: dummyCid }]);
+  });
   test("cid search", async () => {
     await initDb();
     const res = await app.request("/api/search?q=100000");
