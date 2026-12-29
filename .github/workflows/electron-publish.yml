@@ -12,9 +12,17 @@ jobs:
   build:
     strategy:
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        include:
+          - runner: windows-latest
+            os: windows
+          - runner: windows-11-arm
+            os: windows
+          - runner: ubuntu-latest
+            os: linux
+          - runner: ubuntu-26.04-arm
+            os: linux
 
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # @v6
@@ -46,13 +54,13 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           FRONTEND_PREFIX: https://nikochan.utcode.net
 
-      - if: matrix.os == 'windows-latest'
+      - if: matrix.os == 'windows'
         run: pnpm run --filter electron build-main
         env:
           APP_BUILD_SECRET_KEY: ${{ secrets.ELECTRON_APP_BUILD_SECRET_KEY_WIN }}
           APP_BUILD_KID: ${{ secrets.ELECTRON_APP_BUILD_KID_WIN }}
 
-      - if: matrix.os == 'ubuntu-latest'
+      - if: matrix.os == 'linux'
         run: pnpm run --filter electron build-main
         env:
           APP_BUILD_SECRET_KEY: ${{ secrets.ELECTRON_APP_BUILD_SECRET_KEY_LINUX }}
