@@ -71,8 +71,6 @@ linux:
   executableName: nikochan
   artifactName: ${productName}-${version}-${os}-${arch}.${ext}
   category: Game
-  mimeTypes:
-    - x-scheme-handler/nikochan
 toolsets:
   appimage: 1.0.3
   winCodeSign: 1.1.0
