@@ -1,5 +1,4 @@
 import { ipcMain, WebContents } from "electron";
-import { BACKEND_PREFIX } from "./webRequest.js";
 
 // discord-rpcはなぜか大きいのでconnectDRPCClient()内で遅延読み込みする
 import type { Client, SetActivity } from "@xhayper/discord-rpc";
@@ -33,12 +32,12 @@ export function registerDiscordHandlers() {
 
 function initialActivity(): SetActivity {
   return {
-    largeImageKey: `${BACKEND_PREFIX}/assets/app-icon-1024-apple.png`,
-    largeImageUrl: BACKEND_PREFIX,
+    largeImageKey: `${process.env.BACKEND_PREFIX}/assets/app-icon-1024-apple.png`,
+    largeImageUrl: process.env.BACKEND_PREFIX,
     buttons: [
       {
         label: "Open in browser",
-        url: BACKEND_PREFIX,
+        url: process.env.BACKEND_PREFIX!,
       },
     ],
   };
@@ -53,14 +52,14 @@ function formatActivity(payload: DiscordPresencePayload): SetActivity {
     activity.state = "Editing";
   }
   if (payload.ytid) {
-    activity.smallImageKey = `${BACKEND_PREFIX}/og/drpThumbnail/${payload.ytid}`;
+    activity.smallImageKey = `${process.env.BACKEND_PREFIX}/og/drpThumbnail/${payload.ytid}`;
     activity.smallImageText = payload.details;
     if (payload.publicCid) {
-      activity.smallImageUrl = `${BACKEND_PREFIX}/share/${payload.publicCid}`;
+      activity.smallImageUrl = `${process.env.BACKEND_PREFIX}/share/${payload.publicCid}`;
       activity.buttons = [
         {
           label: `Play chart #${payload.publicCid}`,
-          url: `${BACKEND_PREFIX}/share/${payload.publicCid}`,
+          url: `${process.env.BACKEND_PREFIX}/share/${payload.publicCid}`,
         },
       ];
     }

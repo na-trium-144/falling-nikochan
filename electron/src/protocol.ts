@@ -18,7 +18,6 @@ import { createPrivateKey, type JsonWebKey } from "node:crypto";
 import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
-import { BACKEND_ALT_PREFIX, BACKEND_PREFIX } from "./webRequest.js";
 
 export const APP_SCHEME = "nikochan-electron";
 export const APP_HOST = "localhost";
@@ -172,7 +171,7 @@ async function fetchAPI(input: string | URL | Request, init?: RequestInit) {
   const inputUrl = new URL(inputReq.url);
   const e = { IS_SERVICE_WORKER: "1" } as Bindings;
   const res = await net
-    .fetch(BACKEND_PREFIX + inputUrl.pathname + inputUrl.search, {
+    .fetch(process.env.BACKEND_PREFIX + inputUrl.pathname + inputUrl.search, {
       body: inputReq.body ? await inputReq.clone().blob() : null,
       cache: inputReq.cache,
       credentials: inputReq.credentials,
@@ -196,7 +195,7 @@ async function fetchAPI(input: string | URL | Request, init?: RequestInit) {
     !inputUrl.pathname.startsWith("/api/hashPasswd")
   ) {
     const altReq = new Request(
-      BACKEND_ALT_PREFIX + inputUrl.pathname + inputUrl.search,
+      process.env.BACKEND_ALT_PREFIX + inputUrl.pathname + inputUrl.search,
       {
         body: inputReq.body ? await inputReq.blob() : null,
         cache: inputReq.cache,
