@@ -14,7 +14,7 @@ import { app, net, protocol } from "electron";
 import { Context, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { sign, verify } from "hono/jwt";
-import { createPrivateKey, type JsonWebKey } from "node:crypto";
+import { type JsonWebKey } from "node:crypto";
 import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
@@ -25,16 +25,17 @@ export const APP_SCHEME = "nikochan-electron";
 export const APP_HOST = "localhost";
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
-declare const RESULT_BUILD_KEY: JsonWebKey;
-declare const APP_BUILD_SECRET_KEY: string;
-declare const APP_BUILD_KID: string;
-
-function getAppBuildSecretJwk(): JsonWebKey & { alg: "ES256"; kid: string } {
-  return {
-    ...(JSON.parse(APP_BUILD_SECRET_KEY.trim()) as JsonWebKey),
-    alg: "ES256",
-    kid: APP_BUILD_KID,
-  };
+function getAppBuildSecretJwk():
+  (JsonWebKey & { alg: "ES256"; kid: string }) | null {
+  if (process.env.APP_BUILD_SECRET_KEY && process.env.APP_BUILD_KID) {
+    return {
+      ...(JSON.parse(process.env.APP_BUILD_SECRET_KEY.trim()) as JsonWebKey),
+      alg: "ES256",
+      kid: process.env.APP_BUILD_KID,
+    };
+  } else {
+    return null;
+  }
 }
 
 export function getSystemLang() {
@@ -122,15 +123,21 @@ export function registerAppProtocol(): void {
       const q = new URLSearchParams(new URL(c.req.url).search);
       q.set("cid", c.req.param("cid")!);
       return c.redirect(
-        new URL(`/${(c as any).get("language")}/main/shareInternal?${q}`, backendOrigin(c))
+        new URL(
+          `/${(c as any).get("language")}/main/shareInternal?${q}`,
+          backendOrigin(c)
+        )
       );
     })
     .post("/api/resultSigning/init", async (c) => {
       const appBuildSecretJwk = getAppBuildSecretJwk();
+      if (!process.env.RESULT_BUILD_KEY || !appBuildSecretJwk) {
+        throw new HTTPException(401);
+      }
       const token = await c.req.text();
       let payload: Record<string, unknown>;
       try {
-        payload = await verify(token, RESULT_BUILD_KEY, "ES256");
+        payload = await verify(token, process.env.RESULT_BUILD_KEY!, "ES256");
       } catch (e) {
         throw new HTTPException(401, {
           message: "unauthorizedResultBuildKey",

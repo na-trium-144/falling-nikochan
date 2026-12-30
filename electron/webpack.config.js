@@ -96,9 +96,9 @@ const config = {
   plugins: [
     new webpack.DefinePlugin({
       "import.meta.dirname": "__dirname",
-      RESULT_BUILD_KEY: JSON.stringify(resultBuildKey),
-      APP_BUILD_SECRET_KEY: JSON.stringify(appBuildSecretKey),
-      APP_BUILD_KID: JSON.stringify(appBuildKid),
+      "process.env.RESULT_BUILD_KEY": JSON.stringify(resultBuildKey),
+      "process.env.APP_BUILD_SECRET_KEY": JSON.stringify(appBuildSecretKey),
+      "process.env.APP_BUILD_KID": JSON.stringify(appBuildKid),
       "process.env.BACKEND_PREFIX": JSON.stringify(
         process.env.BACKEND_PREFIX || "https://nikochan.utcode.net"
       ),
