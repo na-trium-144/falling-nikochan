@@ -11,6 +11,7 @@ import { registerChartFileHandlers } from "./chartFile.js";
 import { APP_SCHEME, getSystemLang, registerAppProtocol } from "./protocol.js";
 import { closeWebView, createBaseWindow } from "./window.js";
 import { registerWebRequestHandlers } from "./webRequest.js";
+import { registerDialogHandlers } from "./dialog.js";
 
 const WINDOWS_PIPE_NAME =
   "\\\\.\\pipe\\io.github.na_trium_144.falling-nikochan";
@@ -168,7 +169,7 @@ async function start(): Promise<void> {
 
     registerFocusHandlers();
     registerChartFileHandlers();
-
+    registerDialogHandlers();
     registerWebRequestHandlers();
 
     ipcMain.handle("close", (event) => {

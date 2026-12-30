@@ -4,6 +4,7 @@ import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import path from "node:path";
 import { getWindowForWebContents } from "./window.js";
+import { sanitizeFileName } from "./dialog.js";
 
 interface WatchState {
   filePath: string;
@@ -20,11 +21,6 @@ const pendingFileMap = new Map<WebContents, string>();
 
 function hashBytes(data: Uint8Array): string {
   return crypto.createHash("sha256").update(data).digest("hex");
-}
-
-function sanitizeFileName(name: string): string {
-  // eslint-disable-next-line no-control-regex
-  return name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
 }
 
 async function readFileHash(filePath: string): Promise<string | null> {

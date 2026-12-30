@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
       ipcRenderer.removeListener("focus:last-focused-window-changed", listener);
     };
   },
+  openFile: (args) => ipcRenderer.invoke("dialog:open", args),
+  saveFileAs: (args) => ipcRenderer.invoke("dialog:save-as", args),
   openChartFile: () => ipcRenderer.invoke("chart-file:open"),
   dropChartFile: (file) =>
     ipcRenderer.invoke("chart-file:drop", webUtils.getPathForFile(file)),

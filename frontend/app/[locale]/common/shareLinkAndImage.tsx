@@ -299,7 +299,18 @@ export function ShareImageModalButton(props: { ogPath: string; cid: string }) {
                     <Button
                       className="mx-0.5"
                       text={t("download")}
-                      onClick={() => saveAs(imageBlob, `${props.cid}.png`)}
+                      onClick={async () =>
+                        isElectron()
+                          ? window.electronAPI!.saveFileAs({
+                              defaultFileName: `${props.cid}.png`,
+                              data: new Uint8Array(
+                                await imageBlob.arrayBuffer()
+                              ),
+                              typeName: "PNG Image",
+                              extensions: ["png"],
+                            })
+                          : saveAs(imageBlob, `${props.cid}.png`)
+                      }
                     />
                     <>
                       <Button
