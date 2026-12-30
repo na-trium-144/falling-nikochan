@@ -22,11 +22,7 @@ function parseDeepLink(rawUrl: string): string | null {
     if (parsed.protocol !== `${DEEP_LINK_SCHEME}:`) {
       return null;
     }
-    const cid =
-      parsed.hostname || parsed.pathname.replace(/^\/+/, "").split("/")[0];
-    if (!cid || !/^[0-9]+$/.test(cid)) {
-      return null;
-    }
+    const cid = parsed.hostname || parsed.pathname.replace(/^\/+/, "").split("/")[0];
     return `/share/${cid}${parsed.search}${parsed.hash}`;
   } catch {
     return null;

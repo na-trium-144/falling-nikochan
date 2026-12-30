@@ -6,9 +6,9 @@ import {
   requestServeStatic,
   rewriteRequestPath,
   onError,
-  shareApp,
   ogApp,
   fetchError,
+  backendOrigin,
 } from "@falling-nikochan/route";
 import { app, net, protocol } from "electron";
 import { Context, Hono } from "hono";
@@ -110,14 +110,21 @@ export function registerAppProtocol(): void {
         onResponse: () => undefined,
       })
     )
-    .route(
-      "/share",
-      shareApp({
-        fetchBrief,
-        fetchStatic,
-        languageDetector,
-      })
-    )
+    // .route(
+    //   "/share",
+    //   shareApp({
+    //     fetchBrief,
+    //     fetchStatic,
+    //     languageDetector,
+    //   })
+    // )
+    .get("/share/:cid", languageDetector, (c) => {
+      const q = new URLSearchParams(new URL(c.req.url).search);
+      q.set("cid", c.req.param("cid")!);
+      return c.redirect(
+        new URL(`/${(c as any).get("language")}/main/shareInternal?${q}`, backendOrigin(c))
+      );
+    })
     .post("/api/resultSigning/init", async (c) => {
       const appBuildSecretJwk = getAppBuildSecretJwk();
       const token = await c.req.text();

@@ -166,7 +166,7 @@ export function ShareBoxFromSSR(props: { locale: string }) {
       detectOS() !== "android"
     ) {
       // open electron app if installed on Windows or Linux
-      location.href = `nikochan://${cid}`;
+      location.href = `nikochan://${cid}${window.location.search}`;
     }
     return () => clearInterval(titleUpdate);
   }, [t, te]);
