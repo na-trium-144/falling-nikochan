@@ -5,7 +5,7 @@ import { unwatchChartFile } from "./chartFile.js";
 import { clearFocusIfMatch, updateFocus } from "./focus.js";
 import { APP_ORIGIN, frontendRootPath, getSystemLang } from "./protocol.js";
 
-const MIN_WIDTH = 800; // フロントエンドがPC表示になる最小サイズ 50rem
+const MIN_WIDTH = 768; // フロントエンドがPC表示になる最小サイズ 48rem
 const MIN_HEIGHT = MIN_WIDTH / 2;
 
 const webViewMap = new Map<
