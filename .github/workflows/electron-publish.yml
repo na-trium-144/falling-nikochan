@@ -52,19 +52,24 @@ jobs:
           SENTRY_URL: ${{ secrets.SENTRY_URL }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          FRONTEND_PREFIX: https://nikochan.utcode.net
+          BACKEND_PREFIX: https://nikochan.utcode.net
+          BACKEND_ALT_PREFIX: https://nikochan-v.utcode.net
 
       - if: matrix.os == 'windows'
         run: pnpm run --filter electron build-main
         env:
           APP_BUILD_SECRET_KEY: ${{ secrets.ELECTRON_APP_BUILD_SECRET_KEY_WIN }}
           APP_BUILD_KID: ${{ secrets.ELECTRON_APP_BUILD_KID_WIN }}
+          BACKEND_PREFIX: https://nikochan.utcode.net
+          BACKEND_ALT_PREFIX: https://nikochan-v.utcode.net
 
       - if: matrix.os == 'linux'
         run: pnpm run --filter electron build-main
         env:
           APP_BUILD_SECRET_KEY: ${{ secrets.ELECTRON_APP_BUILD_SECRET_KEY_LINUX }}
           APP_BUILD_KID: ${{ secrets.ELECTRON_APP_BUILD_KID_LINUX }}
+          BACKEND_PREFIX: https://nikochan.utcode.net
+          BACKEND_ALT_PREFIX: https://nikochan-v.utcode.net
 
       - run: pnpm exec --filter electron electron-builder --publish always
         env:
