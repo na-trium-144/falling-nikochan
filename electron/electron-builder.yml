@@ -72,5 +72,5 @@ linux:
   artifactName: ${productName}-${version}-${os}-${arch}.${ext}
   category: Game
 toolsets:
-  appimage: 1.0.3
-  winCodeSign: 1.1.0
+  appimage: 1.2.1
+  winCodeSign: 1.3.3
