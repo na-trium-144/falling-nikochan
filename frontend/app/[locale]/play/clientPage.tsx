@@ -278,6 +278,7 @@ function Play(props: Props) {
         (e) => {
           if (!canceled) {
             if (
+              !isElectron() &&
               process.env.BACKEND_PREFIX &&
               process.env.BACKEND_PREFIX !== window.location.origin
             ) {

@@ -9,11 +9,11 @@ import Button from "./button";
 import { SlimeSVG } from "./slime";
 import saveAs from "file-saver";
 import { useDelayedDisplayState } from "./delayedDisplayState";
-import { useOSDetector } from "./pwaInstall";
+import { isElectron, useOSDetector } from "./pwaInstall";
 import Pic from "@icon-park/react/lib/icons/Pic";
 import Select from "./select";
 import { XLogo } from "./x";
-import { fetchBackend } from "./fetch";
+import { fetchBackend, fetchBackendPrefix } from "./fetch";
 import { createPortal } from "react-dom";
 
 export function useShareLink(
@@ -97,7 +97,7 @@ export function useShareLink(
     navigator.share(shareData!);
   }, [shareData, ogPath]);
   useEffect(() => {
-    setOrigin(process.env.FRONTEND_PREFIX || window.location.origin);
+    setOrigin(process.env.BACKEND_PREFIX || window.location.origin);
     setHasClipboard(!!navigator?.clipboard);
   }, []);
   useEffect(() => {
@@ -281,7 +281,7 @@ export function ShareImageModalButton(props: { ogPath: string; cid: string }) {
                   }}
                 >
                   <img
-                    src={process.env.BACKEND_PREFIX + props.ogPath}
+                    src={fetchBackendPrefix() + props.ogPath}
                     className="absolute inset-0 "
                   />
                   <div

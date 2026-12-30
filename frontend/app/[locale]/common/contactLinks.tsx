@@ -146,11 +146,7 @@ export function APIDocsLink({ small }: { small?: boolean }) {
   return (
     <>
       <Code className="inline-block align-middle mr-1" />
-      <ExternalLink
-        href={
-          (process.env.BACKEND_PREFIX || process.env.FRONTEND_PREFIX) + "/api"
-        }
-      >
+      <ExternalLink href={process.env.BACKEND_PREFIX + "/api"}>
         {small ? (
           <span>{t("links.apiReferenceShort")}</span>
         ) : (

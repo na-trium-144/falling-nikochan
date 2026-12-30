@@ -9,12 +9,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     h2: "h4",
     a: (props) =>
       props.href.startsWith("/api") ? (
-        <ExternalLink
-          href={
-            (process.env.BACKEND_PREFIX || process.env.FRONTEND_PREFIX) +
-            props.href
-          }
-        >
+        <ExternalLink href={process.env.BACKEND_PREFIX + props.href}>
           {props.children}
         </ExternalLink>
       ) : !props.href.startsWith("/") ? (

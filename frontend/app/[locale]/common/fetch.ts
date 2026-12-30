@@ -4,9 +4,21 @@ import { dedupe, retry } from "wretch/middlewares";
 import * as Sentry from "@sentry/nextjs";
 import { APIError, FETCH_ERROR_STATUS } from "./apiError";
 import { rateLimit } from "@falling-nikochan/chart";
+import { isElectron } from "./pwaInstall";
 
 const dedupeMiddleware = dedupe();
 
+/**
+ * 通常時はBACKEND_PREFIXを使用し、
+ * electronアプリではBACKEND_PREFIXを無視してelectron/src/protocol.tsがハンドルしているmainに送る
+ *
+ * (electronアプリでもBACKEND_PREFIXは https://nikochan.utcode.net にしておき、 /api や /share, /rss などで使用する)
+ */
+export function fetchBackendPrefix(){
+  return isElectron()
+      ? "nikochan-electron://localhost"
+      : process.env.BACKEND_PREFIX || window.location.origin
+}
 /**
  * wretchのwrapper
  *
@@ -30,7 +42,7 @@ const dedupeMiddleware = dedupe();
  */
 export function fetchBackend() {
   const referenceError = new Error();
-  return wretch(process.env.BACKEND_PREFIX || window.location.origin)
+  return wretch(fetchBackendPrefix())
     .addon(QueryStringAddon)
     .middlewares([
       dedupeMiddleware,
