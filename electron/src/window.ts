@@ -60,7 +60,7 @@ function activateTopWebView(win: BaseWindow): void {
 function createWebView(win: BaseWindow, targetPath: string): WebContentsView {
   const appOrigin = getAppOrigin();
   if (!app.isPackaged && targetPath === "/") {
-    targetPath = `/${getSystemLang()}`;
+    targetPath = `/${getSystemLang()}/standalone`;
   }
   console.log(`opening: ${targetPath}`);
 
