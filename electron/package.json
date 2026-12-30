@@ -18,7 +18,7 @@
     "lint": "tsc --noEmit && eslint src/",
     "t": "tsc",
     "build-main": "tsc && webpack && bytenode -c dist/main.bundle.cjs -e -l main.bundle.loader.cjs",
-    "dev": "pnpm run build-main && electron .",
+    "dev": "tsc && sed -i 's#\"dist/main.bundle.loader.cjs\"#\"dist/main.js\"#' package.json && electron .",
     "build": "pnpm run build-main && electron-builder"
   },
   "dependencies": {

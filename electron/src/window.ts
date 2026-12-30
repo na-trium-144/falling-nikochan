@@ -105,6 +105,10 @@ function createWebView(win: BaseWindow, targetPath: string): WebContentsView {
 
   void wc.loadURL(new URL(targetPath, appOrigin).toString());
 
+  if(!app.isPackaged){
+    wc.openDevTools();
+  }
+
   return view;
 }
 
