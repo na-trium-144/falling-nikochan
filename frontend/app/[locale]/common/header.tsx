@@ -5,7 +5,12 @@ import { ReactNode, useEffect, useState } from "react";
 import ArrowLeft from "@icon-park/react/lib/icons/ArrowLeft";
 import HamburgerButton from "@icon-park/react/lib/icons/HamburgerButton";
 import Comment from "@icon-park/react/lib/icons/Comment";
-import { historyBackWithReview, LinkWithReview } from "./pwaInstall.jsx";
+import {
+  historyBackWithReview,
+  LinkWithReview,
+  useElectronDetector,
+  useStandaloneDetector,
+} from "./pwaInstall.jsx";
 import { ButtonHighlight } from "./button.jsx";
 import Title from "./titleLogo.js";
 import { useTranslations } from "next-intl";
@@ -71,10 +76,16 @@ interface Props {
 }
 export function PCHeader(props: Props) {
   const t = useTranslations("main");
+  const standalone = useStandaloneDetector();
+  const isElectron = useElectronDetector();
   return (
     <header className={clsx("no-mobile fn-pc-header", props.className)}>
       <LinkWithReview
-        href={`/${props.locale}`}
+        href={
+          standalone || isElectron
+            ? `/${props.locale}/standalone`
+            : `/${props.locale}`
+        }
         className="fn-link-1 w-72 h-full overflow-visible"
       >
         <Title className="relative h-22 scale-75 origin-top-left" />

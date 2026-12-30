@@ -102,6 +102,14 @@ describe("redirectApp", () => {
     expect(location.searchParams.get("cid")).to.equal("100000");
   });
 
+  test("should redirect to /:lang/standalone from /?utm_source=homescreen", async () => {
+    const res = await app.request("http://example.com/?utm_source=homescreen");
+    expect(res.status).to.equal(307);
+    const location = new URL(res.headers.get("Location")!);
+    expect(location.pathname).to.equal("/ja/standalone");
+    expect(location.searchParams.get("utm_source")).to.equal("homescreen");
+  });
+
   test("should return static response for bot requests when fetchStatic succeeds", async () => {
     const botApp = redirectApp({
       languageDetector: async (c, next) => {

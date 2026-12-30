@@ -15,6 +15,7 @@ import { env } from "hono/adapter";
 const redirectApp = (config: {
   languageDetector?: (c: Context, next: () => Promise<void>) => Promise<void>;
   fetchStatic: (e: Bindings, url: URL) => Promise<ResponseOK>;
+  isStandaloneApp?: boolean;
 }) =>
   new Hono<{ Bindings: Bindings }>({ strict: false })
     .get("/edit/:cid", (c) => {
@@ -75,12 +76,20 @@ const redirectApp = (config: {
     })
     .on(
       "get",
-      ["/", "/edit", "/main/*", "/play"],
+      ["/", "/edit", "/main/*", "/play", "/standalone"],
       config?.languageDetector || languageDetector(),
       async (c) => {
         const search = new URL(c.req.url).search;
-        const path = c.req.path === "/" ? "" : c.req.path;
+        let path = c.req.path === "/" ? "" : c.req.path;
         const lang = c.get("language");
+        if (
+          path === "" &&
+          (config.isStandaloneApp || // electron app
+            new URLSearchParams(search).get("utm_source") === "homescreen" ||
+            new URLSearchParams(search).get("utm_source") === "nikochan.twa")
+        ) {
+          path = "/standalone";
+        }
         const redirected = new URL(
           `/${lang}${path}${search}`,
           backendOrigin(c)

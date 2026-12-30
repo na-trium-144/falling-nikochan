@@ -26,8 +26,12 @@ import { YouTubeLogo } from "./common/youtubeLogo.js";
 import { SmallDomainShare } from "./common/small.js";
 import { ExternalLink } from "./common/extLink.js";
 import { importChangeLogMDX } from "@falling-nikochan/i18n/mdx.js";
+import { Fragment } from "react/jsx-runtime";
 
-export default async function Page({ params }: MetadataProps) {
+export default async function Page({
+  params,
+  isStandalonePage,
+}: MetadataProps & { isStandalonePage?: boolean }) {
   const locale = (await params).locale;
   const t = await getTranslations(locale, "main");
   const ChangeLog = await importChangeLogMDX(locale);
@@ -48,26 +52,54 @@ export default async function Page({ params }: MetadataProps) {
           <p className="text-xl min-[64rem]:text-2xl min-[82rem]:text-3xl">
             {t("description")}
           </p>
-          <Link
-            href={`/${locale}/main/play`}
-            className="fn-button fn-cta2 demo-wide:hidden"
-            prefetch={process.env.PREFETCH as "auto"}
-          >
-            <span className="fn-glass-1" />
-            <span className="fn-glass-2" />
-            <ButtonHighlight />
-            {t("playNow")}
-          </Link>
-          <Link
-            href={`/${locale}/main/play`}
-            className="fn-button fn-cta hidden demo-wide:inline-flex"
-            prefetch={process.env.PREFETCH as "auto"}
-          >
-            <span className="fn-glass-1" />
-            <span className="fn-glass-2" />
-            <ButtonHighlight />
-            {t("playNow")}
-          </Link>
+          {isStandalonePage ? (
+            <div className="flex flex-wrap gap-3 min-[64rem]:gap-4 min-[82rem]:gap-6">
+              {[
+                "fn-button fn-cta2 min-[64rem]:hidden",
+                "fn-button fn-cta hidden min-[64rem]:inline-flex",
+              ].map((ctaClassName, i) => (
+                <Fragment key={i}>
+                  <Link
+                    href={`/${locale}/main/play`}
+                    className={ctaClassName}
+                    prefetch={process.env.PREFETCH as "auto"}
+                  >
+                    <span className="fn-glass-1" />
+                    <span className="fn-glass-2" />
+                    <ButtonHighlight />
+                    {t("play.titleHeader")}
+                  </Link>
+                  <Link
+                    href={`/${locale}/main/edit`}
+                    className={ctaClassName}
+                    prefetch={process.env.PREFETCH as "auto"}
+                  >
+                    <span className="fn-glass-1" />
+                    <span className="fn-glass-2" />
+                    <ButtonHighlight />
+                    {t("edit.titleHeader")}
+                  </Link>
+                </Fragment>
+              ))}
+            </div>
+          ) : (
+            [
+              "fn-button fn-cta2 demo-wide:hidden",
+              "fn-button fn-cta hidden demo-wide:inline-flex",
+            ].map((ctaClassName, i) => (
+              <Link
+                key={i}
+                href={`/${locale}/main/play`}
+                className={ctaClassName}
+                prefetch={process.env.PREFETCH as "auto"}
+              >
+                <span className="fn-glass-1" />
+                <span className="fn-glass-2" />
+                <ButtonHighlight />
+                {t("playNow")}
+              </Link>
+            ))
+          )}
           <TopSearchBox locale={locale} />
           {/*<RedirectedWarning />*/}
           <PWAInstallMain />
@@ -130,11 +162,15 @@ export default async function Page({ params }: MetadataProps) {
         </div>
       </SharePageModalProvider>
 
-      <Features locale={locale} />
-      <SocialLinks />
-      <div className="w-full px-sai">
-        <hr className="fn-hr" />
-      </div>
+      {!isStandalonePage && (
+        <>
+          <Features locale={locale} />
+          <SocialLinks />
+          <div className="w-full px-sai">
+            <hr className="fn-hr" />
+          </div>
+        </>
+      )}
       <PoliciesAndLinks locale={locale} />
 
       <div className="flex-none basis-mobile-footer no-pc" />

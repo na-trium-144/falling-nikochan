@@ -176,7 +176,10 @@ export function registerAppProtocol(): void {
         }
       }
     )
-    .route("/", redirectApp({ fetchStatic, languageDetector }))
+    .route(
+      "/",
+      redirectApp({ fetchStatic, languageDetector, isStandaloneApp: true })
+    )
     .use("/*", serveStatic)
     .use(languageDetector)
     .notFound(notFound({ fetchStatic }))
