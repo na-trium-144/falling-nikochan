@@ -170,7 +170,6 @@ export function registerAppProtocol(): void {
       [
         "/oss-licenses/frontend.json",
         "/oss-licenses/electron.json",
-        "/LICENSE",
         "/LICENSE.electron.txt",
         "/LICENSES.chromium.html",
       ],

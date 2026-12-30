@@ -139,6 +139,7 @@ export default {
         closeDetail: "Close",
         // "Source: https://github.com/username/repo↗︎"
         source: "Source",
+        electronAndChromium: "The licenses for Electron / Chromium and their third-party libraries are as follows:",
       },
       content1: "Falling Nikochan is open source.",
       content2:
