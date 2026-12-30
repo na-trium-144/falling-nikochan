@@ -18,6 +18,8 @@ import { createPrivateKey, type JsonWebKey } from "node:crypto";
 import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
+import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 
 export const APP_SCHEME = "nikochan-electron";
 export const APP_HOST = "localhost";
@@ -28,14 +30,8 @@ declare const APP_BUILD_SECRET_KEY: string;
 declare const APP_BUILD_KID: string;
 
 function getAppBuildSecretJwk(): JsonWebKey & { alg: "ES256"; kid: string } {
-  const trimmed = APP_BUILD_SECRET_KEY.trim();
-  const jwk = trimmed.startsWith("{")
-    ? (JSON.parse(trimmed) as JsonWebKey)
-    : createPrivateKey(trimmed.replaceAll("\\n", "\n")).export({
-        format: "jwk",
-      });
   return {
-    ...jwk,
+    ...(JSON.parse(APP_BUILD_SECRET_KEY.trim()) as JsonWebKey),
     alg: "ES256",
     kid: APP_BUILD_KID,
   };
@@ -67,7 +63,18 @@ async function fetchBrief(_e: unknown, cid: string) {
 }
 
 export function frontendRootPath() {
-  return join(dirname(import.meta.dirname), "renderer");
+  if (app.isPackaged) {
+    return join(dirname(import.meta.dirname), "renderer");
+  } else {
+    return join(dirname(dirname(import.meta.dirname)), "frontend", "out");
+  }
+}
+export function extraFilesPath() {
+  if (app.isPackaged) {
+    return dirname(process.resourcesPath);
+  } else {
+    return import.meta.dirname;
+  }
 }
 export function registerAppProtocol(): void {
   const serveStatic = honoServeStatic({
@@ -150,6 +157,24 @@ export function registerAppProtocol(): void {
         sharp: async () => (await import("sharp")).default,
         noResultVerify: true,
       })
+    )
+    .on(
+      "GET",
+      [
+        "/oss-licenses/frontend.json",
+        "/oss-licenses/electron.json",
+        "/LICENSE",
+        "/LICENSE.electron.txt",
+        "/LICENSES.chromium.html",
+      ],
+      async (c) => {
+        const path = join(extraFilesPath(), c.req.path);
+        if (existsSync(path)) {
+          return c.text(await readFile(path, "utf-8"));
+        } else {
+          return c.notFound();
+        }
+      }
     )
     .route("/", redirectApp({ fetchStatic, languageDetector }))
     .use("/*", serveStatic)

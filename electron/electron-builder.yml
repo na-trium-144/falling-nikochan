@@ -11,11 +11,11 @@ fileOptions:
     - ./preload.cjs
     - from: ../frontend/out
       to: renderer
-    - from: dist/oss-licenses
-      to: renderer/oss-licenses
   extraFiles:
     - from: ../LICENSE
       to: LICENSE
+    - from: dist/oss-licenses
+      to: oss-licenses
     - from: appBuildKey.json
       to: appBuildKey.json
 electronLanguages:

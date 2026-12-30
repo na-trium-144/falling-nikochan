@@ -34,6 +34,7 @@
     "electron": "45.8.0",
     "electron-builder": "27.0.0-alpha.18",
     "hono": "catalog:",
+    "next-license-list": "catalog:",
     "webpack-obfuscator": "3.7.0"
   }
 }

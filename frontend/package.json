@@ -44,7 +44,7 @@
     "mathjs": "15.2.0",
     "next": "catalog:next",
     "next-intl": "catalog:",
-    "next-license-list": "1.0.1",
+    "next-license-list": "catalog:",
     "pretty-checkbox": "3.0.3",
     "pretty-checkbox-react": "3.2.0",
     "react": "catalog:react",
