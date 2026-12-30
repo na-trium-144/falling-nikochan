@@ -99,10 +99,10 @@ const config = {
       RESULT_BUILD_KEY: JSON.stringify(resultBuildKey),
       APP_BUILD_SECRET_KEY: JSON.stringify(appBuildSecretKey),
       APP_BUILD_KID: JSON.stringify(appBuildKid),
-      BACKEND_PREFIX: JSON.stringify(
+      "process.env.BACKEND_PREFIX": JSON.stringify(
         process.env.BACKEND_PREFIX || "https://nikochan.utcode.net"
       ),
-      BACKEND_ALT_PREFIX: JSON.stringify(
+      "process.env.BACKEND_ALT_PREFIX": JSON.stringify(
         process.env.BACKEND_ALT_PREFIX || "https://nikochan-v.utcode.net"
       ),
     }),
