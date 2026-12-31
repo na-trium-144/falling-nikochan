@@ -754,10 +754,48 @@ export function useChartState(props: Props) {
   );
 
   const isConfirmingReloadRef = useRef(false);
+  const initialFileLoadingRef = useRef(false);
   const pendingReloadRef = useRef<{
     fileName: string;
     data: Uint8Array;
   } | null>(null);
+
+  const loadInitialElectronFile = useCallback(async () => {
+    setChartState({ state: "loading" });
+    try {
+      const res = await window.electronAPI!.openInitialChartFile();
+      if (!res.ok) {
+        router.push(`/${locale}/main/edit`);
+        return;
+      }
+      const buffer = new Uint8Array(res.data).buffer;
+      const result = await parseChartBuffer(buffer);
+      if (applyLoadedChart(result)) {
+        setLocalFileName(res.fileName);
+        setLocalFileFormat(result.format);
+        void window.electronAPI?.watchChartFile();
+        onLoadRef.current("file");
+      } else {
+        setChartState({
+          state: new Error(t("meta.loadFail")),
+        });
+      }
+    } catch (e) {
+      if (e instanceof LocalLoadError) {
+        setChartState({
+          state: new Error(
+            e.message
+              ? `${t("meta.loadFail")}: ${e.message}`
+              : t("meta.loadFail")
+          ),
+        });
+      } else {
+        setChartState({
+          state: e instanceof Error ? e : new Error(String(e)),
+        });
+      }
+    }
+  }, [applyLoadedChart, locale, parseChartBuffer, router, t]);
 
   useEffect(() => {
     if (!isElectron()) {
@@ -863,13 +901,26 @@ export function useChartState(props: Props) {
           state: "ok",
         });
         onLoadRef.current("new");
+      } else if (cid === "file" && isElectron()) {
+        if (!initialFileLoadingRef.current) {
+          initialFileLoadingRef.current = true;
+          void loadInitialElectronFile();
+        }
       } else if (cid && v.safeParse(CidSchema(), cid).success) {
         void fetchChart(cid, { isFirst: true, editPasswd: "", savePasswd });
       } else {
         router.push(`/${locale}/main/edit`);
       }
     }
-  }, [fetchChart, t, locale, router, chartState, savePasswd]);
+  }, [
+    fetchChart,
+    loadInitialElectronFile,
+    t,
+    locale,
+    router,
+    chartState,
+    savePasswd,
+  ]);
 
   // PWAでテストプレイを押した場合に編集中の譜面データをsessionStorageに退避
   const saveEditSession = useCallback(() => {

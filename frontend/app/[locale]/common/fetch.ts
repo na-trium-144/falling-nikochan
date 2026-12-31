@@ -14,10 +14,10 @@ const dedupeMiddleware = dedupe();
  *
  * (electronアプリでもBACKEND_PREFIXは https://nikochan.utcode.net にしておき、 /api や /share, /rss などで使用する)
  */
-export function fetchBackendPrefix(){
+export function fetchBackendPrefix() {
   return isElectron()
-      ? "nikochan-electron://localhost"
-      : process.env.BACKEND_PREFIX || window.location.origin
+    ? "nikochan-electron://localhost"
+    : process.env.BACKEND_PREFIX || window.location.origin;
 }
 /**
  * wretchのwrapper

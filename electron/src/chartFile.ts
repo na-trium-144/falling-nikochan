@@ -18,6 +18,7 @@ interface WatchState {
 const watchMap = new Map<WebContents, WatchState>();
 const activeFileMap = new Map<WebContents, string>();
 const pendingFileMap = new Map<WebContents, string>();
+const initialFileMap = new Map<WebContents, string>();
 
 function hashBytes(data: Uint8Array): string {
   return crypto.createHash("sha256").update(data).digest("hex");
@@ -44,10 +45,15 @@ function stopWatcher(wc: WebContents): void {
   watchMap.delete(wc);
 }
 
+export function setInitialChartFile(wc: WebContents, filePath: string): void {
+  initialFileMap.set(wc, path.resolve(filePath));
+}
+
 export function unwatchChartFile(wc: WebContents): void {
   stopWatcher(wc);
   activeFileMap.delete(wc);
   pendingFileMap.delete(wc);
+  initialFileMap.delete(wc);
 }
 
 async function startWatching(
@@ -149,6 +155,7 @@ export function registerChartFileHandlers(): void {
     }
     const resolvedPath = path.resolve(result.filePaths[0]);
     const data = await fsPromises.readFile(resolvedPath);
+    initialFileMap.delete(event.sender);
     pendingFileMap.set(event.sender, resolvedPath);
     return {
       canceled: false as const,
@@ -157,12 +164,31 @@ export function registerChartFileHandlers(): void {
     };
   });
 
+  ipcMain.handle("chart-file:open-initial", async (event) => {
+    const filePath = initialFileMap.get(event.sender);
+    if (!filePath) {
+      return { ok: false as const };
+    }
+    try {
+      const data = await fsPromises.readFile(filePath);
+      pendingFileMap.set(event.sender, filePath);
+      return {
+        ok: true as const,
+        fileName: path.basename(filePath),
+        data: new Uint8Array(data),
+      };
+    } catch {
+      return { ok: false as const };
+    }
+  });
+
   ipcMain.handle("chart-file:drop", async (event, filePath: string) => {
     if (!filePath) {
       return { ok: false as const };
     }
     const resolvedPath = path.resolve(filePath);
     const data = await fsPromises.readFile(resolvedPath);
+    initialFileMap.delete(event.sender);
     pendingFileMap.set(event.sender, resolvedPath);
     return {
       ok: true as const,
@@ -190,6 +216,7 @@ export function registerChartFileHandlers(): void {
       }
       const bytes = Buffer.from(args.data);
       const resolvedPath = path.resolve(result.filePath);
+      initialFileMap.delete(event.sender);
       pendingFileMap.delete(event.sender);
       const existing = watchMap.get(event.sender);
       if (existing && existing.filePath === resolvedPath) {

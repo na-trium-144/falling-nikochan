@@ -1,7 +1,7 @@
 import { app, BaseWindow, shell, WebContents, WebContentsView } from "electron";
 import path, { join } from "node:path";
 import { removeActivity } from "./discord.js";
-import { unwatchChartFile } from "./chartFile.js";
+import { setInitialChartFile, unwatchChartFile } from "./chartFile.js";
 import { clearFocusIfMatch, updateFocus } from "./focus.js";
 import { APP_ORIGIN, frontendRootPath, getSystemLang } from "./protocol.js";
 
@@ -57,7 +57,11 @@ function activateTopWebView(win: BaseWindow): void {
   }
 }
 
-function createWebView(win: BaseWindow, targetPath: string): WebContentsView {
+function createWebView(
+  win: BaseWindow,
+  targetPath: string,
+  initialChartFilePath?: string
+): WebContentsView {
   const appOrigin = getAppOrigin();
   if (!app.isPackaged && targetPath === "/") {
     targetPath = `/${getSystemLang()}/standalone`;
@@ -76,6 +80,9 @@ function createWebView(win: BaseWindow, targetPath: string): WebContentsView {
 
   const wc = view.webContents;
   webViewMap.set(wc, { win, view });
+  if (initialChartFilePath) {
+    setInitialChartFile(wc, initialChartFilePath);
+  }
 
   wc.setWindowOpenHandler(({ url }) => {
     try {
@@ -105,20 +112,24 @@ function createWebView(win: BaseWindow, targetPath: string): WebContentsView {
 
   void wc.loadURL(new URL(targetPath, appOrigin).toString());
 
-  if(!app.isPackaged){
+  if (!app.isPackaged) {
     wc.openDevTools();
   }
 
   return view;
 }
 
-function addWebView(win: BaseWindow, targetPath: string): WebContentsView {
+function addWebView(
+  win: BaseWindow,
+  targetPath: string,
+  initialChartFilePath?: string
+): WebContentsView {
   const prevTop = getTopWebView(win);
   if (prevTop) {
     prevTop.setVisible(false);
   }
 
-  const view = createWebView(win, targetPath);
+  const view = createWebView(win, targetPath, initialChartFilePath);
   win.contentView.addChildView(view);
   updateWebViewBounds(win);
   view.setVisible(true);
@@ -157,6 +168,7 @@ export function createBaseWindow(
     maximized?: boolean;
     width?: number;
     height?: number;
+    initialChartFilePath?: string;
   } = {}
 ): BaseWindow {
   const win = new BaseWindow({
@@ -201,7 +213,7 @@ export function createBaseWindow(
     }
   });
 
-  addWebView(win, targetPath);
+  addWebView(win, targetPath, options.initialChartFilePath);
 
   return win;
 }

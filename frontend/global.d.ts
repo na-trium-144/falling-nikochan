@@ -39,6 +39,14 @@ interface Window {
           data: Uint8Array;
         }
     >;
+    openInitialChartFile: () => Promise<
+      | { ok: false }
+      | {
+          ok: true;
+          fileName: string;
+          data: Uint8Array;
+        }
+    >;
     dropChartFile: (file: File) => Promise<
       | { ok: false }
       | {

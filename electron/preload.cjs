@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
   openFile: (args) => ipcRenderer.invoke("dialog:open", args),
   saveFileAs: (args) => ipcRenderer.invoke("dialog:save-as", args),
   openChartFile: () => ipcRenderer.invoke("chart-file:open"),
+  openInitialChartFile: () => ipcRenderer.invoke("chart-file:open-initial"),
   dropChartFile: (file) =>
     ipcRenderer.invoke("chart-file:drop", webUtils.getPathForFile(file)),
   saveChartFileAs: (args) => ipcRenderer.invoke("chart-file:save-as", args),

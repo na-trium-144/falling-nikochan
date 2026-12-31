@@ -1,4 +1,5 @@
 import { app, BaseWindow, dialog, ipcMain, Menu, protocol } from "electron";
+import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import {
@@ -23,7 +24,8 @@ function parseDeepLink(rawUrl: string): string | null {
     if (parsed.protocol !== `${DEEP_LINK_SCHEME}:`) {
       return null;
     }
-    const cid = parsed.hostname || parsed.pathname.replace(/^\/+/, "").split("/")[0];
+    const cid =
+      parsed.hostname || parsed.pathname.replace(/^\/+/, "").split("/")[0];
     return `/share/${cid}${parsed.search}${parsed.hash}`;
   } catch {
     return null;
@@ -35,6 +37,30 @@ function findDeepLinkInArgv(argv: string[]): string | null {
     const targetPath = parseDeepLink(arg);
     if (targetPath !== null) {
       return targetPath;
+    }
+  }
+  return null;
+}
+
+function findFilePathInArgv(
+  argv: string[],
+  workingDir?: string
+): string | null {
+  const startIndex = process.defaultApp ? 2 : 1;
+  for (let i = startIndex; i < argv.length; i++) {
+    const arg = argv[i];
+    if (!arg || arg.startsWith("-") || parseDeepLink(arg) !== null) {
+      continue;
+    }
+    const resolved = workingDir
+      ? path.resolve(workingDir, arg)
+      : path.resolve(arg);
+    try {
+      if (fs.statSync(resolved).isFile()) {
+        return resolved;
+      }
+    } catch {
+      // ignore non-existent paths
     }
   }
   return null;
@@ -120,10 +146,23 @@ async function start(): Promise<void> {
   }
 
   let pendingDeepLinkPath = findDeepLinkInArgv(process.argv);
+  let pendingFilePath = pendingDeepLinkPath
+    ? null
+    : findFilePathInArgv(process.argv);
 
-  const openTargetInNewWindow = (targetPath: string) => {
-    const win = createBaseWindow(targetPath, { maximized: true });
+  const openTargetInNewWindow = (
+    targetPath: string,
+    initialChartFilePath?: string
+  ) => {
+    const win = createBaseWindow(targetPath, {
+      maximized: true,
+      initialChartFilePath,
+    });
     win.focus();
+  };
+
+  const openFileInNewWindow = (filePath: string) => {
+    openTargetInNewWindow(`/${getSystemLang()}/edit?cid=file`, filePath);
   };
 
   app.on("open-url", (event, url) => {
@@ -136,16 +175,45 @@ async function start(): Promise<void> {
       openTargetInNewWindow(targetPath);
     } else {
       pendingDeepLinkPath = targetPath;
+      pendingFilePath = null;
     }
   });
 
-  app.on("second-instance", (_event, commandLine) => {
-    // 2回起動された場合、ディープリンクがあればそのページ、なければトップを新しいウィンドウで開く
-    const targetPath = findDeepLinkInArgv(commandLine) ?? "/";
+  app.on("open-file", (event, filePath) => {
+    event.preventDefault();
+    const resolved = path.resolve(filePath);
     if (app.isReady()) {
-      openTargetInNewWindow(targetPath);
-    } else if (targetPath !== "/") {
-      pendingDeepLinkPath = targetPath;
+      openFileInNewWindow(resolved);
+    } else {
+      pendingFilePath = resolved;
+      pendingDeepLinkPath = null;
+    }
+  });
+
+  app.on("second-instance", (_event, commandLine, workingDirectory) => {
+    // 2回起動された場合、ディープリンクやファイルパスがあればそのページ、なければトップを新しいウィンドウで開く
+    const deepLinkPath = findDeepLinkInArgv(commandLine);
+    if (deepLinkPath) {
+      if (app.isReady()) {
+        openTargetInNewWindow(deepLinkPath);
+      } else {
+        pendingDeepLinkPath = deepLinkPath;
+        pendingFilePath = null;
+      }
+      return;
+    }
+    const filePath = findFilePathInArgv(commandLine, workingDirectory);
+    if (filePath) {
+      if (app.isReady()) {
+        openFileInNewWindow(filePath);
+      } else {
+        pendingFilePath = filePath;
+        pendingDeepLinkPath = null;
+      }
+      return;
+    }
+    if (app.isReady()) {
+      openTargetInNewWindow("/");
     }
   });
 
@@ -176,9 +244,17 @@ async function start(): Promise<void> {
       closeWebView(event.sender);
     });
 
-    const initialPath = pendingDeepLinkPath ?? "/";
-    pendingDeepLinkPath = null;
-    createBaseWindow(initialPath, { maximized: true });
+    if (pendingDeepLinkPath) {
+      const initialPath = pendingDeepLinkPath;
+      pendingDeepLinkPath = null;
+      createBaseWindow(initialPath, { maximized: true });
+    } else if (pendingFilePath) {
+      const initialFilePath = pendingFilePath;
+      pendingFilePath = null;
+      openFileInNewWindow(initialFilePath);
+    } else {
+      createBaseWindow("/", { maximized: true });
+    }
 
     app.on("activate", () => {
       if (BaseWindow.getAllWindows().length === 0) {

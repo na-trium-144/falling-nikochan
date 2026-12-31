@@ -104,7 +104,7 @@ export default function Edit(props: {
     onLoad: (cid) => {
       if (cid === "new") {
         setGuidePage(1);
-      } else {
+      } else if (cid !== "file") {
         addRecent("edit", cid);
         history.replaceState(null, "", `/${locale}/edit?cid=${cid}`);
       }

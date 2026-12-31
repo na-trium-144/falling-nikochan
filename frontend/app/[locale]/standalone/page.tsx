@@ -6,5 +6,5 @@ export async function generateMetadata({ params }: MetadataProps) {
 }
 
 export default async function Page({ params }: MetadataProps) {
-  return <TopPage params={params} isStandalonePage />
+  return <TopPage params={params} isStandalonePage />;
 }
