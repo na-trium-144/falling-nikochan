@@ -18,7 +18,7 @@
     "@falling-nikochan/chart": "workspace:*",
     "@falling-nikochan/i18n": "workspace:*",
     "@hono/node-server": "2.1.7",
-    "@hono/standard-validator": "0.4.1",
+    "@hono/standard-validator": "0.4.3",
     "@hono/structured-logger": "catalog:",
     "@msgpack/msgpack": "catalog:",
     "@scalar/hono-api-reference": "0.12.19",
