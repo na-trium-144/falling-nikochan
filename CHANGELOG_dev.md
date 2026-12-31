@@ -1,3 +1,32 @@
+## ver. 19.6 - 2026/12/31
+
+- 検索で「-単語」による除外検索に対応 [#1571](https://github.com/na-trium-144/falling-nikochan/pull/1571)
+- Electronアプリ版実装3 [#1570](https://github.com/na-trium-144/falling-nikochan/pull/1570)
+    - ローカルファイルの読み込み・上書き保存機能
+    - 戻るボタンの動作を修正
+    - 譜面ファイル以外にも使用できるsaveFileダイアログのIPCを追加、プレイ記録画像保存をダイアログに変更
+    - sharp,discordのパッケージの読み込みを遅延させて起動を高速化
+    - web版のshareリンクページから nikochan://cid のURLでアプリ版を自動で起動 (アプリ側では/shareの代わりに/main/shareInternalを開く)
+    - ファイルを直接アプリで開いたとき編集画面でロードする
+    - electron devスクリプトを追加
+    - pwaとtwaとelectronアプリ専用のトップページを追加 (「プレイする」を「公開譜面で遊ぶ」「譜面編集」の2ボタンにする)
+    - 利用規約ページにライセンス全文、electronパッケージの依存ライブラリ、electron本体、chromiumの依存ライブラリのライセンス表示を追加
+    - pc版譜面編集の最小画面幅を50rem→48remに変更 (mainページの基準と合わせる)
+    - アプリ内のshareリンクの表示をbackend_prefixで変更可能にし、修正
+    - electron main側のbackend_prefixは環境変数で設定可能にする
+    - トップページのdemochartをクエリパラメータで変更可能にする
+    - パッケージのビルド関連
+      - electron-builder27にアップデート
+      - appimage toolsetをアップデート
+      - msixのパッケージ化を追加
+      - arm64のビルドを追加
+      - ビルドするwindows/linuxパッケージの名前にarchを追加
+    - linux用
+      - 512-transparentのアイコンを追加
+      - ライセンステキストをextraFilesにコピー
+      - .github/にトップページ、プレイ画面、譜面編集のver19のスクショを追加
+      - metainfo.xmlを追加
+
 ## ver. 19.5 - 2026/12/26 [#1565](https://github.com/na-trium-144/falling-nikochan/pull/1565)
 
 - Electronアプリ版実装2
