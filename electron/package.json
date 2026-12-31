@@ -32,7 +32,7 @@
     "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
     "@xhayper/discord-rpc": "1.5.1",
-    "electron": "45.8.0",
+    "electron": "45.8.3",
     "electron-builder": "27.0.0-alpha.18",
     "hono": "catalog:",
     "next-license-list": "catalog:",
