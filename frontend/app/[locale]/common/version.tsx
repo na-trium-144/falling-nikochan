@@ -5,7 +5,7 @@ import * as v from "valibot";
 
 const versionKey = "lastVisited";
 const latestChangelogMajor = 19;
-const latestChangelogMinor = 3;
+const latestChangelogMinor = 6;
 function lastVisitedOld(): boolean {
   try {
     if (localStorage.getItem(versionKey)) {
