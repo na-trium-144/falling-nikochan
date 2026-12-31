@@ -65,7 +65,10 @@ protocols:
   schemes: ["nikochan"]
 fileAssociations:
   - ext: lua
-    name: "Lua Source File"
+    name: Lua Source File
+    description: Lua Source File
+    role: Editor
+    mimeType: text/x-lua
 linux:
   target:
     - AppImage
