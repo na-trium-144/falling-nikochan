@@ -9,7 +9,7 @@ import RightOne from "@icon-park/react/lib/icons/RightOne.js";
 import Close from "@icon-park/react/lib/icons/Close";
 import { ExternalLink } from "@/common/extLink";
 import { LicenseEntry, normalizeRepositoryURL } from "next-license-list";
-import { fetchAsset } from "@/common/fetch";
+import { fetchBackend } from "@/common/fetch";
 import { useElectronDetector } from "@/common/pwaInstall";
 
 export function ShowSingleLicense({
@@ -22,7 +22,7 @@ export function ShowSingleLicense({
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     if (text === null) {
-      fetchAsset()
+      fetchBackend()
         .get(fetchPath)
         .text((data) => setText(data))
         .catch(() => setText(""));
@@ -59,7 +59,7 @@ export function OSSLicensesList({
   >(null);
   useEffect(() => {
     if (workerLicenses === null) {
-      fetchAsset()
+      fetchBackend()
         .get("/oss-licenses/worker.json")
         .json((data) =>
           setWorkerLicenses(
@@ -71,7 +71,7 @@ export function OSSLicensesList({
   }, [workerLicenses]);
   useEffect(() => {
     if (electronLicenses === null) {
-      fetchAsset()
+      fetchBackend()
         .get("/oss-licenses/electron.json")
         .json((data) =>
           setElectronLicenses(
@@ -83,7 +83,7 @@ export function OSSLicensesList({
   }, [electronLicenses]);
   useEffect(() => {
     if (electronLicenseText === null) {
-      fetchAsset()
+      fetchBackend()
         .get("/LICENSE.electron.txt")
         .text((data) => setElectronLicenseText(data))
         .catch(() => setElectronLicenseText(""));
@@ -91,7 +91,7 @@ export function OSSLicensesList({
   }, [electronLicenseText]);
   useEffect(() => {
     if (chromiumLicenses === null) {
-      fetchAsset()
+      fetchBackend()
         .get("/LICENSES.chromium.html")
         .text((data) => {
           const htmlDoc = new DOMParser().parseFromString(data, "text/html");
