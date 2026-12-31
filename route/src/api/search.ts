@@ -120,6 +120,7 @@ const searchApp = new Hono<{
           v.description(
             "If provided, searches by title, artist, tags, author name, or exact match of chart id. " +
               "Multiple entries separated by spaces will perform an AND search. " +
+              "Entries starting with a hyphen (e.g. `-word`) exclude charts that contain the word. " +
               "If not specified, returns all charts."
           )
         ),
@@ -188,6 +189,21 @@ const searchApp = new Hono<{
         ).slice(0, MAX_QUERY_TOKENS)
       : [];
 
+    // 先頭が - の単語は除外検索として扱う。 - のみの場合は通常の単語として扱う
+    const isExcluded = (s: string) => s.startsWith("-") && s.length > 1;
+    const includedWords = normalizedQueries.filter((s) => !isExcluded(s));
+    const excludedWords = normalizedQueries
+      .filter((s) => isExcluded(s))
+      .map((s) => s.slice(1));
+    const textConditions: Filter<ChartEntryCompressed>[] = [
+      ...includedWords.map((s) => ({
+        normalizedText: { $regex: escapeRegex(s) },
+      })),
+      ...excludedWords.map((s) => ({
+        normalizedText: { $not: { $regex: escapeRegex(s) } },
+      })),
+    ];
+
     const db = await c.get("db")();
 
     const baseMongoQuery: Filter<ChartEntryCompressed>[] = [
@@ -217,9 +233,7 @@ const searchApp = new Hono<{
               $or: [
                 { cid: q },
                 {
-                  $and: normalizedQueries.map((s) => ({
-                    normalizedText: { $regex: escapeRegex(s) },
-                  })),
+                  $and: textConditions,
                 },
               ],
             },
@@ -235,9 +249,7 @@ const searchApp = new Hono<{
                 { cid: q },
                 {
                   published: true,
-                  $and: normalizedQueries.map((s) => ({
-                    normalizedText: { $regex: escapeRegex(s) },
-                  })),
+                  $and: textConditions,
                 },
               ],
             },
@@ -312,7 +324,7 @@ const searchApp = new Hono<{
           sortedResults = results
             .sort(
               (a, b) =>
-                -normalizedQueries.reduce(
+                -includedWords.reduce(
                   (prev, token) =>
                     prev +
                     a.normalizedText.split(token).length -
