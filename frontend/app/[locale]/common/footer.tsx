@@ -7,19 +7,16 @@ import More from "@icon-park/react/lib/icons/More";
 import Search from "@icon-park/react/lib/icons/Search";
 import { useTheme } from "./theme.js";
 import { useTranslations } from "next-intl";
-import { LinkWithReview } from "./pwaInstall.jsx";
+import {
+  LinkWithReview,
+  useElectronDetector,
+  useStandaloneDetector,
+} from "./pwaInstall.jsx";
 import { ButtonHighlight } from "./button.jsx";
 import { LastVisitedIndicator } from "./version.js";
 
 export type TabKeys = "top" | "play" | "edit" | "policies" | "links" | null;
 const mobileTabTitleKeys = ["top", "play", "edit", "links"] as const;
-const tabURLs = {
-  play: "/main/play",
-  edit: "/main/edit",
-  policies: "/main/policies",
-  links: "/main/links",
-  top: "/",
-} as const;
 
 interface MobileProps {
   fixed?: boolean;
@@ -33,6 +30,16 @@ export function MobileFooter(props: MobileProps) {
   const iconFill = themeState.isDark
     ? ["#d6d3d1" /*stone-300*/, "#a6a09b" /*stone-400*/]
     : ["#1d293d" /*slate-800*/, "#62748e" /*slate-500*/];
+
+  const standalone = useStandaloneDetector();
+  const isElectron = useElectronDetector();
+  const tabURLs = {
+    play: "/main/play",
+    edit: "/main/edit",
+    policies: "/main/policies",
+    links: "/main/links",
+    top: standalone || isElectron ? "/standalone" : "/",
+  } as const;
 
   return (
     <>
