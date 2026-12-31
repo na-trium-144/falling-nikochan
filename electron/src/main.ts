@@ -13,6 +13,7 @@ import { APP_SCHEME, getSystemLang, registerAppProtocol } from "./protocol.js";
 import { closeWebView, createBaseWindow } from "./window.js";
 import { registerWebRequestHandlers } from "./webRequest.js";
 import { registerDialogHandlers } from "./dialog.js";
+import { fileURLToPath } from "node:url";
 
 const WINDOWS_PIPE_NAME =
   "\\\\.\\pipe\\io.github.na_trium_144.falling-nikochan";
@@ -48,9 +49,12 @@ function findFilePathInArgv(
 ): string | null {
   const startIndex = process.defaultApp ? 2 : 1;
   for (let i = startIndex; i < argv.length; i++) {
-    const arg = argv[i];
+    let arg = argv[i];
     if (!arg || arg.startsWith("-") || parseDeepLink(arg) !== null) {
       continue;
+    }
+    if (arg.startsWith("file:")) {
+      arg = fileURLToPath(arg);
     }
     const resolved = workingDir
       ? path.resolve(workingDir, arg)
