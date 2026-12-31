@@ -227,8 +227,8 @@ catalogs:
       specifier: ^0.34
       version: 0.34.5
     valibot:
-      specifier: 1.5.0
-      version: 1.5.0
+      specifier: 1.6.0
+      version: 1.6.0
     wasmoon:
       specifier: 1.16.0
       version: 1.16.0
@@ -412,10 +412,10 @@ importers:
         version: 5.0.4
       hono-openapi:
         specifier: 'catalog:'
-        version: 1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.5.0)(zod@4.6.7)
+        version: 1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.6.0)(zod@4.6.7)
       valibot:
         specifier: 'catalog:'
-        version: 1.5.0(typescript@5.9.3)
+        version: 1.6.0(typescript@5.9.3)
       wasmoon:
         specifier: 'catalog:'
         version: 1.16.0
@@ -477,7 +477,7 @@ importers:
         version: 1.0.1(webpack@5.112.2)
       valibot:
         specifier: 'catalog:'
-        version: 1.5.0(typescript@5.9.3)
+        version: 1.6.0(typescript@5.9.3)
       webpack-obfuscator:
         specifier: 3.7.0
         version: 3.7.0(javascript-obfuscator@5.12.2)(webpack@5.112.2)
@@ -588,7 +588,7 @@ importers:
         version: 12.3.0(react@19.3.0)
       valibot:
         specifier: 'catalog:'
-        version: 1.5.0(typescript@5.9.3)
+        version: 1.6.0(typescript@5.9.3)
       wasmoon:
         specifier: 'catalog:'
         version: 1.16.0
@@ -691,7 +691,7 @@ importers:
         version: 10.73.0
       '@valibot/to-json-schema':
         specifier: 1.7.1
-        version: 1.7.1(valibot@1.5.0)
+        version: 1.7.1(valibot@1.6.0)
       '@vercel/og':
         specifier: 'catalog:'
         version: 0.11.1
@@ -709,7 +709,7 @@ importers:
         version: 4.13.18
       hono-openapi:
         specifier: 'catalog:'
-        version: 1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.5.0)(zod@4.6.7)
+        version: 1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.6.0)(zod@4.6.7)
       isbot:
         specifier: 'catalog:'
         version: 5.2.3
@@ -736,7 +736,7 @@ importers:
         version: 3.1.0
       valibot:
         specifier: 'catalog:'
-        version: 1.5.0(typescript@5.9.3)
+        version: 1.6.0(typescript@5.9.3)
       xmlbuilder2:
         specifier: 4.0.3
         version: 4.0.3
@@ -4370,6 +4370,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@14.0.9:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
@@ -5519,6 +5520,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -6315,8 +6317,8 @@ packages:
   util@0.12.5:
     resolution: {integrity: sha512-kZf/K6hEIrWHI6XqOFUiiMa+79wE/D8Q+NCNAWclkyg3b4d2k7s0QGepNjiABc+aR3N1PAyHL7p6UcLY6LmrnA==}
 
-  valibot@1.5.0:
-    resolution: {integrity: sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ==}
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
     peerDependencies:
       typescript: '>=5'
     peerDependenciesMeta:
@@ -8550,23 +8552,23 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@standard-community/standard-json@0.3.7(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.7.1)(valibot@1.5.0)(zod@4.6.7)':
+  '@standard-community/standard-json@0.3.7(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.7.1)(valibot@1.6.0)(zod@4.6.7)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@types/json-schema': 7.0.15
       quansync: 0.2.11
     optionalDependencies:
-      '@valibot/to-json-schema': 1.7.1(valibot@1.5.0)
-      valibot: 1.5.0(typescript@5.9.3)
+      '@valibot/to-json-schema': 1.7.1(valibot@1.6.0)
+      valibot: 1.6.0(typescript@5.9.3)
       zod: 4.6.7
 
-  '@standard-community/standard-openapi@0.2.11(@standard-community/standard-json@0.3.7)(@standard-schema/spec@1.1.0)(openapi-types@12.1.3)(valibot@1.5.0)(zod@4.6.7)':
+  '@standard-community/standard-openapi@0.2.11(@standard-community/standard-json@0.3.7)(@standard-schema/spec@1.1.0)(openapi-types@12.1.3)(valibot@1.6.0)(zod@4.6.7)':
     dependencies:
-      '@standard-community/standard-json': 0.3.7(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.7.1)(valibot@1.5.0)(zod@4.6.7)
+      '@standard-community/standard-json': 0.3.7(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.7.1)(valibot@1.6.0)(zod@4.6.7)
       '@standard-schema/spec': 1.1.0
       openapi-types: 12.1.3
     optionalDependencies:
-      valibot: 1.5.0(typescript@5.9.3)
+      valibot: 1.6.0(typescript@5.9.3)
       zod: 4.6.7
 
   '@standard-schema/spec@1.1.0': {}
@@ -8948,9 +8950,9 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.11.1':
     optional: true
 
-  '@valibot/to-json-schema@1.7.1(valibot@1.5.0)':
+  '@valibot/to-json-schema@1.7.1(valibot@1.6.0)':
     dependencies:
-      valibot: 1.5.0(typescript@5.9.3)
+      valibot: 1.6.0(typescript@5.9.3)
 
   '@vercel/blob@3.0.1':
     dependencies:
@@ -10507,11 +10509,11 @@ snapshots:
 
   hex-rgb@4.3.0: {}
 
-  hono-openapi@1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.5.0)(zod@4.6.7):
+  hono-openapi@1.5.0(@valibot/to-json-schema@1.7.1)(hono@4.13.18)(valibot@1.6.0)(zod@4.6.7):
     dependencies:
       '@hono/standard-validator': 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.18)
-      '@standard-community/standard-json': 0.3.7(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.7.1)(valibot@1.5.0)(zod@4.6.7)
-      '@standard-community/standard-openapi': 0.2.11(@standard-community/standard-json@0.3.7)(@standard-schema/spec@1.1.0)(openapi-types@12.1.3)(valibot@1.5.0)(zod@4.6.7)
+      '@standard-community/standard-json': 0.3.7(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.7.1)(valibot@1.6.0)(zod@4.6.7)
+      '@standard-community/standard-openapi': 0.2.11(@standard-community/standard-json@0.3.7)(@standard-schema/spec@1.1.0)(openapi-types@12.1.3)(valibot@1.6.0)(zod@4.6.7)
       '@standard-schema/spec': 1.1.0
       '@types/json-schema': 7.0.15
       hono: 4.13.18
@@ -12712,7 +12714,7 @@ snapshots:
       is-typed-array: 1.1.15
       which-typed-array: 1.1.20
 
-  valibot@1.5.0(typescript@5.9.3):
+  valibot@1.6.0(typescript@5.9.3):
     optionalDependencies:
       typescript: 5.9.3
 
