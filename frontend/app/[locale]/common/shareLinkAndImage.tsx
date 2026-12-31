@@ -9,11 +9,11 @@ import Button from "./button";
 import { SlimeSVG } from "./slime";
 import saveAs from "file-saver";
 import { useDelayedDisplayState } from "./delayedDisplayState";
-import { useOSDetector } from "./pwaInstall";
+import { isElectron, useOSDetector } from "./pwaInstall";
 import Pic from "@icon-park/react/lib/icons/Pic";
 import Select from "./select";
 import { XLogo } from "./x";
-import { fetchBackend } from "./fetch";
+import { fetchBackend, fetchBackendPrefix } from "./fetch";
 import { createPortal } from "react-dom";
 
 export function useShareLink(
@@ -97,7 +97,7 @@ export function useShareLink(
     navigator.share(shareData!);
   }, [shareData, ogPath]);
   useEffect(() => {
-    setOrigin(window.location.origin);
+    setOrigin(process.env.BACKEND_PREFIX || window.location.origin);
     setHasClipboard(!!navigator?.clipboard);
   }, []);
   useEffect(() => {
@@ -132,6 +132,7 @@ export function useShareLink(
         <span className="text-dim">?{shareParams}</span>
       </>
     ),
+    origin,
     path: sharePath + "?" + shareParams,
     ogPath,
     buttons: (
@@ -280,7 +281,7 @@ export function ShareImageModalButton(props: { ogPath: string; cid: string }) {
                   }}
                 >
                   <img
-                    src={process.env.BACKEND_PREFIX + props.ogPath}
+                    src={fetchBackendPrefix() + props.ogPath}
                     className="absolute inset-0 "
                   />
                   <div
@@ -298,7 +299,18 @@ export function ShareImageModalButton(props: { ogPath: string; cid: string }) {
                     <Button
                       className="mx-0.5"
                       text={t("download")}
-                      onClick={() => saveAs(imageBlob, `${props.cid}.png`)}
+                      onClick={async () =>
+                        isElectron()
+                          ? window.electronAPI!.saveFileAs({
+                              defaultFileName: `${props.cid}.png`,
+                              data: new Uint8Array(
+                                await imageBlob.arrayBuffer()
+                              ),
+                              typeName: "PNG Image",
+                              extensions: ["png"],
+                            })
+                          : saveAs(imageBlob, `${props.cid}.png`)
+                      }
                     />
                     <>
                       <Button

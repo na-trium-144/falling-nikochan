@@ -35,6 +35,9 @@ export interface DemoChart {
   lvIndex: number;
   offset: number;
 }
+/*
+クエリパラメータで ?cid=123456&lvIndex=0&offset=0 などと指定すると、以下に指定されているものを無視してそれを再生する
+*/
 export const demoCharts: DemoChart[] = (
   process.env.NODE_ENV === "development" &&
   // 本番環境(ネットワーク越し)はTLDを含むはずという雑なチェック
@@ -162,9 +165,18 @@ export function WithTopDemo(props: { children: ReactNode }) {
           requestAnimationFrame(() =>
             requestAnimationFrame(() => {
               setInitAnim(true);
-              setDemoChart(
-                demoCharts[Math.floor(demoCharts.length * Math.random())]
-              );
+              const q = new URLSearchParams(window.location.search);
+              if (q.has("cid")) {
+                setDemoChart({
+                  cid: q.get("cid")!,
+                  lvIndex: Number(q.get("lvIndex") || "0"),
+                  offset: Number(q.get("offset") || "0"),
+                });
+              } else {
+                setDemoChart(
+                  demoCharts[Math.floor(demoCharts.length * Math.random())]
+                );
+              }
             })
           ),
         100

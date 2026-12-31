@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.na_trium_144.falling-nikochan</id>
+  
+  <name>Falling Nikochan</name>
+  <summary>Simple and cute rhythm game</summary>
+
+  <developer id="io.github.na_trium_144">
+    <name>na-trium-144</name>
+  </developer>
+  
+  <metadata_license>CC-BY-4.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+  
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  
+  <description>
+    <p>
+      Falling Nikochan is a simple and cute rhythm game, where anyone can create and share charts.
+    </p>
+    <p>
+      The rule is simple: when Nikochan (smiley faces) overlaps the line, you press a key or tap anywhere on the screen. You can hit big Nikochans just like normal Nikochans, but if you press two keys at the same time or tap with two fingers, you will get more score than usual.
+    </p>
+    <p>
+      In Falling Nikochan, anyone can create and publish charts. It plays sound sources by embedding YouTube, so you can use any music uploaded to YouTube. You can share the charts you create with other users by providing them with either the issued chart ID (a 6-digit number) or the URL.
+    </p>
+    <p>
+      In addition to all the features available in the web version, the app version includes the following desktop-integrated features:
+    </p>
+    <ul>
+      <li>Discord Rich Presence integration</li>
+      <li>Saving and loading chart files locally in the chart editor</li>
+    </ul>
+  </description>
+  
+  <launchable type="desktop-id">io.github.na_trium_144.falling-nikochan.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image type="source" width="1440" height="900">https://github.com/na-trium-144/falling-nikochan/blob/bb6e901b5484634cc6218fb05e6d18b22be96a52/.github/screenshot_19_top_standalone.jpg?raw=true</image>
+      <caption>Title Screen</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1440" height="900">https://github.com/na-trium-144/falling-nikochan/blob/bb6e901b5484634cc6218fb05e6d18b22be96a52/.github/screenshot_19.jpg?raw=true</image>
+      <caption>Gameplay</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1440" height="900">https://github.com/na-trium-144/falling-nikochan/blob/bb6e901b5484634cc6218fb05e6d18b22be96a52/.github/screenshot_19_edit.jpg?raw=true</image>
+      <caption>Chart Editor</caption>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#b8e6fe</color>
+    <color type="primary" scheme_preference="dark">#20100a</color>
+  </branding>
+  <content_rating type="oars-1.1" />
+
+  <url type="bugtracker">https://github.com/na-trium-144/falling-nikochan/issues</url>
+  <url type="homepage">https://nikochan.utcode.net</url>
+  <url type="contribute">https://github.com/na-trium-144/falling-nikochan/blob/main/CONTRIBUTING.md</url>
+  <url type="vcs-browser">https://github.com/na-trium-144/falling-nikochan</url>
+
+  <releases>
+    <release version="19.6" date="2026-12-31">
+      <url type="details">https://github.com/na-trium-144/falling-nikochan/blob/main/CHANGELOG_dev.md#ver-196---20261231</url>
+      <description>
+        <ul>
+          
+        </ul>
+      </description>
+    </release>
+    <release version="19.5" date="2026-12-26">
+      <url type="details">https://github.com/na-trium-144/falling-nikochan/blob/main/CHANGELOG_dev.md#ver-195---20261226-1565</url>
+      <description>
+        <ul>
+          <li>Prevented multiple instances of the application from running simultaneously on Windows.</li>
+          <li>Switched from opening new windows for "play" and "edit" screens to toggling between multiple `webview` instances within a single window.</li>
+          <li>Added a "Back" button to the top-left corner of the "edit" screen.</li>
+          <li>Added icon, category, and `desktopName` for Linux.</li>
+          <li>The shared result URL is now displayed even if `resultSigning` fails to initialize.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="19.3" date="2026-12-22">
+      <url type="details">https://github.com/na-trium-144/falling-nikochan/blob/main/CHANGELOG_dev.md#ver-193---20261222-1542</url>
+      <description>
+        <ul>
+          <li>Build native Windows / Linux application using Electron.</li>
+          <li>In the chart editor's test-play screen, edits are now automatically reflected without requiring a page reload.</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

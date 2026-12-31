@@ -2,6 +2,7 @@
 
 import clsx from "clsx/lite";
 import Link from "next/link.js";
+import { useElectronDetector, useStandaloneDetector } from "./pwaInstall";
 
 interface Props {
   className?: string;
@@ -77,9 +78,15 @@ export default function Title(props: Props) {
 }
 
 export function TitleAsLink(props: { className: string; locale: string }) {
+  const standalone = useStandaloneDetector();
+  const isElectron = useElectronDetector();
   return (
     <Link
-      href={`/${props.locale}`}
+      href={
+        standalone || isElectron
+          ? `/${props.locale}/standalone`
+          : `/${props.locale}`
+      }
       className={clsx("fn-title-main fn-link-1", props.className)}
       prefetch={process.env.PREFETCH as "auto"}
     >

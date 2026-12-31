@@ -36,6 +36,7 @@ catalog:
   isbot: ~5.2.3
   mongodb: 7.9.0
   next-intl: 4.15.1
+  next-license-list: 1.0.1
   "@noble/curves": 2.4.0
   postcss: 8.5.32
   sharp: ^0.34

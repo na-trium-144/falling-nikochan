@@ -15,6 +15,7 @@ export {
   rewriteRequestPath,
   sentryBeforeSend,
   type ResponseOK,
+  backendOrigin,
 } from "./env.js";
 export type { Bindings } from "./env.js";
 export { default as cronTestApp } from "./cron/app.js";

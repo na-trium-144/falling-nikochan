@@ -2,7 +2,7 @@
 @theme {
   --breakpoint-main-wide: 48rem; /* タイトルと各タブの内容が別ページ */
   --breakpoint-share-wide2: 35rem; /* sharedResultのrankとjudgeを横並びにする */
-  --breakpoint-edit-wide: 50rem; /* editのPC表示 */
+  --breakpoint-edit-wide: 48rem; /* editのPC表示 */
   --color-orange-975: #20100a; /* この色ってどうやって作ったの? 記憶にない */
   --color-amber-975: #20180a;
   --color-sky-975: #091823;

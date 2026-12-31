@@ -3,14 +3,41 @@
 import clsx from "clsx/lite";
 import { Box } from "@/common/box";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DownOne from "@icon-park/react/lib/icons/DownOne.js";
 import RightOne from "@icon-park/react/lib/icons/RightOne.js";
 import Close from "@icon-park/react/lib/icons/Close";
 import { ExternalLink } from "@/common/extLink";
 import { LicenseEntry, normalizeRepositoryURL } from "next-license-list";
-import { fetchAsset } from "@/common/fetch";
+import { fetchBackend } from "@/common/fetch";
+import { useElectronDetector } from "@/common/pwaInstall";
 
+export function ShowSingleLicense({
+  name,
+  fetchPath,
+}: {
+  name: string;
+  fetchPath: string;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    if (text === null) {
+      fetchBackend()
+        .get(fetchPath)
+        .text((data) => setText(data))
+        .catch(() => setText(""));
+    }
+  }, [fetchPath, text]);
+  return (
+    <LicenseDetail
+      license={{
+        name: name,
+        version: "",
+        licenseText: text ?? "",
+      }}
+    />
+  );
+}
 export function OSSLicensesList({
   frontendLicenses,
 }: {
@@ -21,30 +48,96 @@ export function OSSLicensesList({
   const [workerLicenses, setWorkerLicenses] = useState<LicenseEntry[] | null>(
     null
   );
+  const [electronLicenses, setElectronLicenses] = useState<
+    LicenseEntry[] | null
+  >(null);
+  const [electronLicenseText, setElectronLicenseText] = useState<string | null>(
+    null
+  );
+  const [chromiumLicenses, setChromiumLicenses] = useState<
+    Partial<LicenseEntry>[] | null
+  >(null);
   useEffect(() => {
     if (workerLicenses === null) {
-      fetchAsset()
+      fetchBackend()
         .get("/oss-licenses/worker.json")
         .json((data) =>
           setWorkerLicenses(
             (data as LicenseEntry[]).map((e) => normalizeRepositoryURL(e))
           )
-        );
+        )
+        .catch(() => setWorkerLicenses([]));
     }
   }, [workerLicenses]);
-  const licenses: LicenseEntry[] = Array.isArray(frontendLicenses)
-    ? frontendLicenses.slice()
-    : [];
-  if (workerLicenses) {
-    for (const wl of workerLicenses) {
-      if (
-        !licenses.some((fl) => fl.name === wl.name && fl.version === wl.version)
-      ) {
-        licenses.push(wl);
+  useEffect(() => {
+    if (electronLicenses === null) {
+      fetchBackend()
+        .get("/oss-licenses/electron.json")
+        .json((data) =>
+          setElectronLicenses(
+            (data as LicenseEntry[]).map((e) => normalizeRepositoryURL(e))
+          )
+        )
+        .catch(() => setElectronLicenses([]));
+    }
+  }, [electronLicenses]);
+  useEffect(() => {
+    if (electronLicenseText === null) {
+      fetchBackend()
+        .get("/LICENSE.electron.txt")
+        .text((data) => setElectronLicenseText(data))
+        .catch(() => setElectronLicenseText(""));
+    }
+  }, [electronLicenseText]);
+  useEffect(() => {
+    if (chromiumLicenses === null) {
+      fetchBackend()
+        .get("/LICENSES.chromium.html")
+        .text((data) => {
+          const htmlDoc = new DOMParser().parseFromString(data, "text/html");
+          setChromiumLicenses(
+            Array.from(htmlDoc.querySelectorAll(".product")).map((p) => ({
+              name: p.querySelector(".title")?.textContent,
+              repository:
+                p.querySelector(".homepage>a")?.getAttribute("href") ??
+                undefined,
+              licenseText: p.querySelector(".license>pre")?.textContent,
+            }))
+          );
+        })
+        .catch(() => setChromiumLicenses([]));
+    }
+  }, [chromiumLicenses]);
+  const licenses = useMemo(() => {
+    const licenses: LicenseEntry[] = Array.isArray(frontendLicenses)
+      ? frontendLicenses.slice()
+      : [];
+    if (workerLicenses) {
+      for (const wl of workerLicenses) {
+        if (
+          !licenses.some(
+            (fl) => fl.name === wl.name && fl.version === wl.version
+          )
+        ) {
+          licenses.push(wl);
+        }
       }
     }
-  }
-  licenses.sort((a, b) => a.name.localeCompare(b.name));
+    if (electronLicenses) {
+      for (const wl of electronLicenses) {
+        if (
+          !licenses.some(
+            (fl) => fl.name === wl.name && fl.version === wl.version
+          )
+        ) {
+          licenses.push(wl);
+        }
+      }
+    }
+    licenses.sort((a, b) => a.name.localeCompare(b.name));
+    return licenses;
+  }, [frontendLicenses, workerLicenses, electronLicenses]);
+  const isElectron = useElectronDetector();
 
   if (open) {
     return (
@@ -58,6 +151,25 @@ export function OSSLicensesList({
         {licenses?.map((lic, i) => (
           <LicenseDetail key={i} license={lic} />
         ))}
+        {isElectron && (
+          <>
+            <hr className="fn-hr my-4" />
+            <p className="text-sm">{t("electronAndChromium")}</p>
+            {electronLicenseText && (
+              <LicenseDetail
+                license={{
+                  name: "Electron",
+                  repository: "https://github.com/electron/electron",
+                  license: "MIT",
+                  licenseText: electronLicenseText,
+                }}
+              />
+            )}
+            {chromiumLicenses?.map((lic, i) => (
+              <LicenseDetail key={i} license={lic} />
+            ))}
+          </>
+        )}
       </Box>
     );
   } else {
@@ -76,7 +188,7 @@ export function OSSLicensesList({
   }
 }
 
-function LicenseDetail(props: { license: LicenseEntry }) {
+function LicenseDetail(props: { license: Partial<LicenseEntry> }) {
   const t = useTranslations("main.policies.license");
   const [open, setOpen] = useState<boolean>(false);
   let author: string = props.license.author ?? "";
@@ -86,7 +198,7 @@ function LicenseDetail(props: { license: LicenseEntry }) {
 
   return (
     <details
-      className="mb-2 text-sm"
+      className="my-2 text-sm"
       onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
     >
       <summary className={clsx("text-left break-all list-none", "fn-link-1")}>
@@ -94,9 +206,11 @@ function LicenseDetail(props: { license: LicenseEntry }) {
         <span className="inline-block font-bold text-sm ml-1">
           {props.license.version}
         </span>
-        <span className="inline-block font-bold ml-1">
-          ({props.license.license})
-        </span>
+        {props.license.license && (
+          <span className="inline-block font-bold ml-1">
+            ({props.license.license})
+          </span>
+        )}
         {author && <span className="inline-block ml-2">{author}</span>}
         {open ? (
           <DownOne theme="filled" className="inline-block align-middle ml-2" />
@@ -105,15 +219,17 @@ function LicenseDetail(props: { license: LicenseEntry }) {
         )}
       </summary>
       <div className="pl-4">
-        <p className="mt-1 text-left">
-          <span className="mr-1">{t("source")}:</span>
-          <ExternalLink
-            className="max-w-full break-all"
-            href={props.license.repository}
-          >
-            {props.license.repository}
-          </ExternalLink>
-        </p>
+        {props.license.repository && (
+          <p className="mt-1 text-left">
+            <span className="mr-1">{t("source")}:</span>
+            <ExternalLink
+              className="max-w-full break-all"
+              href={props.license.repository}
+            >
+              {props.license.repository}
+            </ExternalLink>
+          </p>
+        )}
         <LicenseTextBox>
           {(props.license.licenseText ?? "") +
             "\n\n" +
@@ -135,7 +251,7 @@ function LicenseTextBox(props: { children: string }) {
     >
       <span className="fn-glass-1" />
       <span className="fn-glass-2" />
-      {props.children.trim()}
+      {props.children.trimEnd()}
     </pre>
   );
 }

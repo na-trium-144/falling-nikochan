@@ -120,7 +120,13 @@ export default {
         "but it also supports loading old version files.<br></br>" +
         "The saved file is not password protected.",
       saveToLocal: "Save",
+      saveAsLocal: "Save as",
+      saveOverwriteLocal: "Save",
       loadFromLocal: "Open file",
+      openedFile: "Open file",
+      noOpenedFile: "(None)",
+      confirmExternalReload:
+        "The open file ({fileName}) has been modified externally. Reload it?",
       dragDropPossible: "You can also drag & drop the file to load.",
     },
     timing: {

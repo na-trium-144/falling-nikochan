@@ -6,42 +6,36 @@ import {
   requestServeStatic,
   rewriteRequestPath,
   onError,
-  shareApp,
   ogApp,
   fetchError,
+  backendOrigin,
 } from "@falling-nikochan/route";
 import { app, net, protocol } from "electron";
 import { Context, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { sign, verify } from "hono/jwt";
-import { createPrivateKey, type JsonWebKey } from "node:crypto";
+import { type JsonWebKey } from "node:crypto";
 import { dirname, join } from "node:path";
 import { locales } from "@falling-nikochan/i18n/staticMin.js";
 import { structuredLogger } from "@hono/structured-logger";
-import { BACKEND_ALT_PREFIX, BACKEND_PREFIX } from "./webRequest.js";
-import { ImageResponse } from "@vercel/og";
-import sharp from "sharp";
+import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 
 export const APP_SCHEME = "nikochan-electron";
 export const APP_HOST = "localhost";
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
-declare const RESULT_BUILD_KEY: JsonWebKey;
-declare const APP_BUILD_SECRET_KEY: string;
-declare const APP_BUILD_KID: string;
-
-function getAppBuildSecretJwk(): JsonWebKey & { alg: "ES256"; kid: string } {
-  const trimmed = APP_BUILD_SECRET_KEY.trim();
-  const jwk = trimmed.startsWith("{")
-    ? (JSON.parse(trimmed) as JsonWebKey)
-    : createPrivateKey(trimmed.replaceAll("\\n", "\n")).export({
-        format: "jwk",
-      });
-  return {
-    ...jwk,
-    alg: "ES256",
-    kid: APP_BUILD_KID,
-  };
+function getAppBuildSecretJwk():
+  (JsonWebKey & { alg: "ES256"; kid: string }) | null {
+  if (process.env.APP_BUILD_SECRET_KEY && process.env.APP_BUILD_KID) {
+    return {
+      ...(JSON.parse(process.env.APP_BUILD_SECRET_KEY.trim()) as JsonWebKey),
+      alg: "ES256",
+      kid: process.env.APP_BUILD_KID,
+    };
+  } else {
+    return null;
+  }
 }
 
 export function getSystemLang() {
@@ -70,7 +64,18 @@ async function fetchBrief(_e: unknown, cid: string) {
 }
 
 export function frontendRootPath() {
-  return join(dirname(import.meta.dirname), "renderer");
+  if (app.isPackaged) {
+    return join(dirname(import.meta.dirname), "renderer");
+  } else {
+    return join(dirname(dirname(import.meta.dirname)), "frontend", "out");
+  }
+}
+export function extraFilesPath() {
+  if (app.isPackaged) {
+    return dirname(process.resourcesPath);
+  } else {
+    return import.meta.dirname;
+  }
 }
 export function registerAppProtocol(): void {
   const serveStatic = honoServeStatic({
@@ -106,20 +111,33 @@ export function registerAppProtocol(): void {
         onResponse: () => undefined,
       })
     )
-    .route(
-      "/share",
-      shareApp({
-        fetchBrief,
-        fetchStatic,
-        languageDetector,
-      })
-    )
+    // .route(
+    //   "/share",
+    //   shareApp({
+    //     fetchBrief,
+    //     fetchStatic,
+    //     languageDetector,
+    //   })
+    // )
+    .get("/share/:cid", languageDetector, (c) => {
+      const q = new URLSearchParams(new URL(c.req.url).search);
+      q.set("cid", c.req.param("cid")!);
+      return c.redirect(
+        new URL(
+          `/${(c as any).get("language")}/main/shareInternal?${q}`,
+          backendOrigin(c)
+        )
+      );
+    })
     .post("/api/resultSigning/init", async (c) => {
       const appBuildSecretJwk = getAppBuildSecretJwk();
+      if (!process.env.RESULT_BUILD_KEY || !appBuildSecretJwk) {
+        throw new HTTPException(401);
+      }
       const token = await c.req.text();
       let payload: Record<string, unknown>;
       try {
-        payload = await verify(token, RESULT_BUILD_KEY, "ES256");
+        payload = await verify(token, process.env.RESULT_BUILD_KEY!, "ES256");
       } catch (e) {
         throw new HTTPException(401, {
           message: "unauthorizedResultBuildKey",
@@ -147,14 +165,34 @@ export function registerAppProtocol(): void {
     .route(
       "/og",
       ogApp({
-        ImageResponse,
+        ImageResponse: async () => (await import("@vercel/og")).ImageResponse,
         fetchBrief,
         fetchStatic,
-        sharp,
+        sharp: async () => (await import("sharp")).default,
         noResultVerify: true,
       })
     )
-    .route("/", redirectApp({ fetchStatic, languageDetector }))
+    .on(
+      "GET",
+      [
+        "/oss-licenses/frontend.json",
+        "/oss-licenses/electron.json",
+        "/LICENSE.electron.txt",
+        "/LICENSES.chromium.html",
+      ],
+      async (c) => {
+        const path = join(extraFilesPath(), c.req.path);
+        if (existsSync(path)) {
+          return c.text(await readFile(path, "utf-8"));
+        } else {
+          return c.notFound();
+        }
+      }
+    )
+    .route(
+      "/",
+      redirectApp({ fetchStatic, languageDetector, isStandaloneApp: true })
+    )
     .use("/*", serveStatic)
     .use(languageDetector)
     .notFound(notFound({ fetchStatic }))
@@ -174,7 +212,7 @@ async function fetchAPI(input: string | URL | Request, init?: RequestInit) {
   const inputUrl = new URL(inputReq.url);
   const e = { IS_SERVICE_WORKER: "1" } as Bindings;
   const res = await net
-    .fetch(BACKEND_PREFIX + inputUrl.pathname + inputUrl.search, {
+    .fetch(process.env.BACKEND_PREFIX + inputUrl.pathname + inputUrl.search, {
       body: inputReq.body ? await inputReq.clone().blob() : null,
       cache: inputReq.cache,
       credentials: inputReq.credentials,
@@ -198,7 +236,7 @@ async function fetchAPI(input: string | URL | Request, init?: RequestInit) {
     !inputUrl.pathname.startsWith("/api/hashPasswd")
   ) {
     const altReq = new Request(
-      BACKEND_ALT_PREFIX + inputUrl.pathname + inputUrl.search,
+      process.env.BACKEND_ALT_PREFIX + inputUrl.pathname + inputUrl.search,
       {
         body: inputReq.body ? await inputReq.blob() : null,
         cache: inputReq.cache,

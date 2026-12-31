@@ -131,6 +131,8 @@ export default {
         showDetail: "詳細を表示",
         closeDetail: "閉じる",
         source: "ソース",
+        electronAndChromium:
+          "Electron / Chromium とそのサードパーティーライブラリのライセンスは以下のとおりです。",
       },
       content1: "Falling Nikochan はオープンソースです。",
       content2:

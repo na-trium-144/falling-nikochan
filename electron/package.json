@@ -1,7 +1,7 @@
 {
   "name": "@falling-nikochan/electron",
   "productName": "Falling Nikochan",
-  "desktopName": "io.github.na-trium-144.falling-nikochan.electron.desktop",
+  "desktopName": "io.github.na_trium_144.falling-nikochan.desktop",
   "description": "Simple and cute rhythm game, where anyone can create and share charts.",
   "author": "na-trium-144",
   "homepage": "https://nikochan.utcode.net",
@@ -18,7 +18,7 @@
     "lint": "tsc --noEmit && eslint src/",
     "t": "tsc",
     "build-main": "tsc && webpack && bytenode -c dist/main.bundle.cjs -e -l main.bundle.loader.cjs",
-    "dev": "pnpm run build-main && electron .",
+    "dev": "tsc && sed -i 's#\"dist/main.bundle.loader.cjs\"#\"dist/main.js\"#' package.json && electron .",
     "build": "pnpm run build-main && electron-builder"
   },
   "dependencies": {
@@ -27,13 +27,16 @@
     "sharp": "catalog:"
   },
   "devDependencies": {
+    "@falling-nikochan/chart": "workspace:*",
     "@falling-nikochan/i18n": "workspace:*",
     "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
     "@xhayper/discord-rpc": "1.5.1",
     "electron": "45.8.0",
-    "electron-builder": "26.18.0",
+    "electron-builder": "27.0.0-alpha.18",
     "hono": "catalog:",
+    "next-license-list": "catalog:",
+    "valibot": "catalog:",
     "webpack-obfuscator": "3.7.0"
   }
 }

@@ -1,26 +1,31 @@
-appId: io.github.na-trium-144.falling-nikochan.electron
+appId: io.github.na_trium_144.falling-nikochan
 productName: Falling Nikochan
 copyright: Copyright © 2026 na-trium-144
 directories:
   output: release
-files:
-  - dist/main.bundle.jsc
-  - dist/main.bundle.loader.cjs
-  - ./preload.cjs
-  - from: ../frontend/out
-    to: renderer
-  - from: dist/oss-licenses
-    to: renderer/oss-licenses
-extraFiles:
-  - from: ../LICENSE
-    to: LICENSE
-  - from: appBuildKey.json
-    to: appBuildKey.json
+fileOptions:
+  files:
+    - dist/main.bundle.jsc
+    - dist/*.main.bundle.cjs
+    - dist/main.bundle.loader.cjs
+    - ./preload.cjs
+    - from: ../frontend/out
+      to: renderer
+  extraFiles:
+    - from: ../LICENSE
+      to: LICENSE
+    - from: ../frontend/public/assets/LICENSE
+      to: LICENSE-assets
+    - from: dist/oss-licenses
+      to: oss-licenses
+    - from: appBuildKey.json
+      to: appBuildKey.json
 electronLanguages:
   - en-US
   - ja
-asarUnpack:
-  - '**/sharp-libvips-*/**'
+asar:
+  unpack:
+    - "**/sharp-libvips-*/**"
 electronFuses:
   runAsNode: false
   enableCookieEncryption: true
@@ -33,13 +38,44 @@ electronFuses:
 win:
   target:
     - zip
-  icon: ../frontend/public/assets/app-icon-transparent.svg
+    - msix
+  icon: ../frontend/out/assets/app-icon-transparent.svg
   executableName: nikochan
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+msix:
+  identityName: na-trium-144.FallingNikochan
+  publisher: CN=E7E832D8-8094-4B21-9087-2063FEDD09C4
+  publisherDisplayName: na-trium-144
+  displayName: Falling Nikochan
+  applicationId: nikochan
+  capabilities:
+    - runFullTrust
+    - internetClient
+  backgroundColor: "#b8e6fe"
+  languages:
+    - en-US
+    - ja-JP
+  minVersion: 10.0.17763.0
+  maxVersionTested: 10.0.22621.0
+  enforcePackageIntegrity: true
+  createMsixbundle: false
+  createMsixupload: false
+protocols:
+  name: "Falling Nikochan"
+  schemes: ["nikochan"]
+fileAssociations:
+  - ext: lua
+    name: Lua Source File
+    description: Lua Source File
+    role: Editor
+    mimeType: text/x-lua
 linux:
   target:
     - AppImage
-  icon: ../frontend/public/assets/app-icon-transparent.svg
+  icon: ../frontend/out/assets/app-icon-transparent.svg
   executableName: nikochan
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
   category: Game
 toolsets:
-  appimage: 1.0.3
+  appimage: 1.2.1
+  winCodeSign: 1.3.3

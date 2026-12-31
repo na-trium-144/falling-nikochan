@@ -3,8 +3,12 @@
 import { IndexMain } from "../main.js";
 import {
   ChartBrief,
+  deserializeResultParams,
+  isVerificationRequired,
+  parseResultParams,
   RecordGetSummary,
   RecordGetSummarySchema,
+  ResultParams,
 } from "@falling-nikochan/chart";
 import { useTranslations } from "next-intl";
 import { ReactNode, useEffect, useRef, useState } from "react";
@@ -13,6 +17,7 @@ import { ShareBox } from "@/share/placeholder/shareBox.jsx";
 import { fetchBrief } from "@/common/briefCache.js";
 import { captureAndWrap, fetchBackend } from "@/common/fetch.js";
 import * as v from "valibot";
+import { markAsExpected } from "@/common/apiError.js";
 
 export default function ShareInternal({
   locale,
@@ -30,6 +35,12 @@ export default function ShareInternal({
   const [fromPlay, setFromPlay] = useState<boolean | null>(null);
   const [record, setRecord] = useState<RecordGetSummary[] | Error | null>(null);
   const [sessionError, setSessionError] = useState<boolean>(false);
+  const [sharedResult, setSharedResult] = useState<
+    ResultParams | string | null
+  >(null);
+  const [sharedResultVerified, setSharedResultVerified] = useState<
+    true | Error | null
+  >(null);
   useEffect(() => {
     const param = new URLSearchParams(window.location.search);
     const cid = param.get("cid");
@@ -51,10 +62,35 @@ export default function ShareInternal({
         .json((record) => v.parse(v.array(RecordGetSummarySchema()), record))
         .catch((e: unknown) => captureAndWrap(e, { cid }))
         .then((record) => setRecord(record));
+      if (param.get("result")) {
+        (async () => {
+          try {
+            const qResult = param.get("result")!;
+            const { result } = await parseResultParams(qResult);
+            const resultParams = deserializeResultParams(result);
+            setSharedResult(resultParams);
+            setSharedResultVerified(null);
+            if (isVerificationRequired(resultParams)) {
+              fetchBackend()
+                .url(`/api/resultSigning/verify/${cid}`)
+                .query({ result: qResult })
+                .get()
+                .error(422, markAsExpected)
+                .res(() => setSharedResultVerified(true))
+                .catch((e: unknown) => {
+                  setSharedResultVerified(captureAndWrap(e));
+                });
+            }
+          } catch (e) {
+            console.error(e);
+            setSharedResult(te("api.invalidResultParam"));
+          }
+        })();
+      }
     } else {
       setSessionError(true);
     }
-  }, [t]);
+  }, [t, te]);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -76,6 +112,8 @@ export default function ShareInternal({
           cid={cid || ""}
           brief={brief}
           record={record}
+          sharedResult={sharedResult}
+          sharedResultVerified={sharedResultVerified}
           locale={locale}
           containerRef={containerRef}
         />

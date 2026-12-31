@@ -3,16 +3,16 @@ import { ExternalLink /*, isExternalLink*/ } from "@/common/extLink";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 
-function isExternalLink(href: string) {
-  return !href.startsWith("/") || href.startsWith("/api");
-}
-
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h1: "h3",
     h2: "h4",
     a: (props) =>
-      isExternalLink(props.href) ? (
+      props.href.startsWith("/api") ? (
+        <ExternalLink href={process.env.BACKEND_PREFIX + props.href}>
+          {props.children}
+        </ExternalLink>
+      ) : !props.href.startsWith("/") ? (
         <ExternalLink href={props.href}>{props.children}</ExternalLink>
       ) : (
         <Link

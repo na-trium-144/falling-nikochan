@@ -1,6 +1,12 @@
-import { Client, type SetActivity } from "@xhayper/discord-rpc";
 import { ipcMain, WebContents } from "electron";
-import { BACKEND_PREFIX } from "./webRequest.js";
+import * as v from "valibot";
+import {
+  SetDiscordPresenceArgs,
+  SetDiscordPresenceArgsSchema,
+} from "@falling-nikochan/chart";
+
+// discord-rpcはなぜか大きいのでconnectDRPCClient()内で遅延読み込みする
+import type { Client, SetActivity } from "@xhayper/discord-rpc";
 
 const CLIENT_ID = "1581006850273444003";
 
@@ -9,17 +15,11 @@ let connected = false;
 let connecting = false;
 let activities = new Map<WebContents, SetActivity>();
 
-interface DiscordPresencePayload {
-  details: string;
-  isEditing: boolean;
-  publicCid: string | null;
-  ytid?: string | null;
-}
-
 export function registerDiscordHandlers() {
   ipcMain.handle(
     "discord:set-discord-presence",
-    (event, payload: DiscordPresencePayload) => {
+    (event, rawPayload: unknown) => {
+      const payload = v.parse(SetDiscordPresenceArgsSchema(), rawPayload);
       updateActivity(event.sender, payload);
     }
   );
@@ -31,18 +31,18 @@ export function registerDiscordHandlers() {
 
 function initialActivity(): SetActivity {
   return {
-    largeImageKey: `${BACKEND_PREFIX}/assets/app-icon-1024-apple.png`,
-    largeImageUrl: BACKEND_PREFIX,
+    largeImageKey: `${process.env.BACKEND_PREFIX}/assets/app-icon-1024-apple.png`,
+    largeImageUrl: process.env.BACKEND_PREFIX,
     buttons: [
       {
         label: "Open in browser",
-        url: BACKEND_PREFIX,
+        url: process.env.BACKEND_PREFIX!,
       },
     ],
   };
 }
 
-function formatActivity(payload: DiscordPresencePayload): SetActivity {
+function formatActivity(payload: SetDiscordPresenceArgs): SetActivity {
   const activity: SetActivity = {
     ...initialActivity(),
     details: payload.details,
@@ -51,14 +51,14 @@ function formatActivity(payload: DiscordPresencePayload): SetActivity {
     activity.state = "Editing";
   }
   if (payload.ytid) {
-    activity.smallImageKey = `${BACKEND_PREFIX}/og/drpThumbnail/${payload.ytid}`;
+    activity.smallImageKey = `${process.env.BACKEND_PREFIX}/og/drpThumbnail/${payload.ytid}`;
     activity.smallImageText = payload.details;
     if (payload.publicCid) {
-      activity.smallImageUrl = `${BACKEND_PREFIX}/share/${payload.publicCid}`;
+      activity.smallImageUrl = `${process.env.BACKEND_PREFIX}/share/${payload.publicCid}`;
       activity.buttons = [
         {
           label: `Play chart #${payload.publicCid}`,
-          url: `${BACKEND_PREFIX}/share/${payload.publicCid}`,
+          url: `${process.env.BACKEND_PREFIX}/share/${payload.publicCid}`,
         },
       ];
     }
@@ -72,6 +72,8 @@ export async function connectDRPCClient(): Promise<void> {
   }
   connecting = true;
   try {
+    const { Client } = await import("@xhayper/discord-rpc");
+
     const newClient = new Client({ clientId: CLIENT_ID });
     newClient.on("disconnected", () => {
       if (newClient === client) {
@@ -98,7 +100,7 @@ export async function connectDRPCClient(): Promise<void> {
 
 function updateActivity(
   wc: WebContents,
-  payload: DiscordPresencePayload
+  payload: SetDiscordPresenceArgs
 ): void {
   console.log(`Discord presence update for webview-${wc.id}`);
   activities.set(wc, formatActivity(payload));

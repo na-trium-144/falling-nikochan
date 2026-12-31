@@ -1,15 +1,36 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
+import {
+  copyFileSync,
+  globSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { join, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import webpack from "webpack";
 import LicensePlugin from "webpack-license-plugin";
 import WebpackObfuscator from "webpack-obfuscator";
 
-const resultBuildKeyPath = path.resolve(
+mkdirSync(resolve(import.meta.dirname, "dist", "oss-licenses"), {
+  recursive: true,
+});
+copyFileSync(
+  globSync(
+    join(
+      dirname(dirname(fileURLToPath(import.meta.resolve("next-license-list")))),
+      "generated",
+      "*.json"
+    )
+  )[0],
+  resolve(import.meta.dirname, "dist", "oss-licenses", "frontend.json")
+);
+
+const resultBuildKeyPath = resolve(
   import.meta.dirname,
   "../frontend/out/resultBuildKey.json"
 );
-const resultBuildKey = JSON.parse(fs.readFileSync(resultBuildKeyPath, "utf8"));
+const resultBuildKey = JSON.parse(readFileSync(resultBuildKeyPath, "utf8"));
 
 let appBuildSecretKey = process.env.APP_BUILD_SECRET_KEY;
 let appBuildKid = process.env.APP_BUILD_KID;
@@ -28,13 +49,13 @@ if (!appBuildSecretKey || !appBuildKid) {
     ...publicKey.export({ format: "jwk" }),
     kid: appBuildKid,
   };
-  fs.writeFileSync(
-    path.resolve(import.meta.dirname, ".appBuildPrivKey"),
+  writeFileSync(
+    resolve(import.meta.dirname, ".appBuildPrivKey"),
     appBuildSecretKey,
     "utf8"
   );
-  fs.writeFileSync(
-    path.resolve(import.meta.dirname, "appBuildKey.json"),
+  writeFileSync(
+    resolve(import.meta.dirname, "appBuildKey.json"),
     JSON.stringify(pubJwk),
     "utf8"
   );
@@ -75,9 +96,15 @@ const config = {
   plugins: [
     new webpack.DefinePlugin({
       "import.meta.dirname": "__dirname",
-      RESULT_BUILD_KEY: JSON.stringify(resultBuildKey),
-      APP_BUILD_SECRET_KEY: JSON.stringify(appBuildSecretKey),
-      APP_BUILD_KID: JSON.stringify(appBuildKid),
+      "process.env.RESULT_BUILD_KEY": JSON.stringify(resultBuildKey),
+      "process.env.APP_BUILD_SECRET_KEY": JSON.stringify(appBuildSecretKey),
+      "process.env.APP_BUILD_KID": JSON.stringify(appBuildKid),
+      "process.env.BACKEND_PREFIX": JSON.stringify(
+        process.env.BACKEND_PREFIX || "https://nikochan.utcode.net"
+      ),
+      "process.env.BACKEND_ALT_PREFIX": JSON.stringify(
+        process.env.BACKEND_ALT_PREFIX || "https://nikochan-v.utcode.net"
+      ),
     }),
     new LicensePlugin({
       outputFilename: "oss-licenses/electron.json",
@@ -109,7 +136,7 @@ const config = {
     "@vercel/og": "commonjs @vercel/og",
   },
   output: {
-    path: path.resolve(import.meta.dirname, "dist"),
+    path: resolve(import.meta.dirname, "dist"),
     filename: "main.bundle.cjs",
     library: {
       type: "commonjs2",

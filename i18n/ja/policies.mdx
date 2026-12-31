@@ -1,5 +1,5 @@
 import { Small, SmallDomainOnly } from "@/common/small.js";
-import { OSSLicensesList } from "@/main/policies/ossLicensesList.js";
+import { OSSLicensesList, ShowSingleLicense } from "@/main/policies/ossLicensesList.js";
 import { getLicenses } from "next-license-list";
 
 # ソフトウェアとして
@@ -8,16 +8,17 @@ import { getLicenses } from "next-license-list";
   <br />→
   [https://<wbr />github.com/<wbr />na-trium-144/<wbr />falling-nikochan](https://github.com/na-trium-144/falling-nikochan)
 - ソースコードは AGPL-3.0-or-later のもとで公開しています。
-  - Falling Nikochan のプログラムを改変や再配布する場合にはAGPLの規約が適用されます。<Small>([AGPL-3.0のライセンス本文はこちら](https://www.gnu.org/licenses/agpl-3.0.html))</Small>
+  - Falling Nikochan のプログラムを改変や再配布する場合にはAGPLの規約が適用されます。
   - ただし、Falling Nikochan
     のAPIの利用、およびiframeで埋め込む形での利用については、AGPLの適用外で自由に行うことができます。
+  <ShowSingleLicense name="GNU Affero General Public License v3.0" fetchPath="/LICENSE" />
 - OpenAPI仕様 ([API リファレンス](/api) ・ [OpenAPI Schema](/api/openapi.json))
     については MIT License のもとで自由に使用可能です。
-- 使用されている画像、音声等については、CC-BY-4.0 で公開しています。
-  - (具体的には、[assets ディレクトリ以下のファイル](https://github.com/na-trium-144/falling-nikochan/tree/main/frontend/public/assets)が対象です。)
+- 使用されている画像、音声等 ([assets ディレクトリ以下のファイル](https://github.com/na-trium-144/falling-nikochan/tree/main/frontend/public/assets)) については、CC-BY-4.0 で公開しています。
   - 著作権およびライセンスの表示を行う限り、これらの二次利用は自由に行うことができます。
     <Small>([CCライセンスとは?](https://creativecommons.jp/licenses/))</Small>
   - ただし、本サービスを使用したプレイ動画、配信、スクリーンショットをSNSや動画配信サイト等へ投稿する場合には、Falling Nikochan の画像や音声が含まれていたとしても開発者やライセンスの表示は不要です。
+  <ShowSingleLicense name="Creative Commons Attribution 4.0 International" fetchPath="/assets/LICENSE" />
 - Falling Nikochan が使用しているサードパーティーのOSSライブラリとそれぞれのライセンスについては、以下で確認できます。
   <OSSLicensesList frontendLicenses={await getLicenses()}/>
 
