@@ -448,6 +448,9 @@ importers:
         specifier: 'catalog:'
         version: 0.34.5
     devDependencies:
+      '@falling-nikochan/chart':
+        specifier: workspace:*
+        version: link:../chart
       '@falling-nikochan/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -472,6 +475,9 @@ importers:
       next-license-list:
         specifier: 'catalog:'
         version: 1.0.1(webpack@5.112.2)
+      valibot:
+        specifier: 'catalog:'
+        version: 1.5.0(typescript@5.9.3)
       webpack-obfuscator:
         specifier: 3.7.0
         version: 3.7.0(javascript-obfuscator@5.12.2)(webpack@5.112.2)

@@ -27,6 +27,7 @@
     "sharp": "catalog:"
   },
   "devDependencies": {
+    "@falling-nikochan/chart": "workspace:*",
     "@falling-nikochan/i18n": "workspace:*",
     "@falling-nikochan/route": "workspace:*",
     "@hono/node-server": "2.1.7",
@@ -35,6 +36,7 @@
     "electron-builder": "27.0.0-alpha.18",
     "hono": "catalog:",
     "next-license-list": "catalog:",
+    "valibot": "catalog:",
     "webpack-obfuscator": "3.7.0"
   }
 }

@@ -1,4 +1,10 @@
 import { dialog, ipcMain, WebContents } from "electron";
+import * as v from "valibot";
+import {
+  DropChartFileIpcArgsSchema,
+  SaveChartFileArgsSchema,
+  SaveChartFileAsArgsSchema,
+} from "@falling-nikochan/chart";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import fsPromises from "node:fs/promises";
@@ -182,7 +188,8 @@ export function registerChartFileHandlers(): void {
     }
   });
 
-  ipcMain.handle("chart-file:drop", async (event, filePath: string) => {
+  ipcMain.handle("chart-file:drop", async (event, rawFilePath: unknown) => {
+    const filePath = v.parse(DropChartFileIpcArgsSchema(), rawFilePath);
     if (!filePath) {
       return { ok: false as const };
     }
@@ -197,43 +204,42 @@ export function registerChartFileHandlers(): void {
     };
   });
 
-  ipcMain.handle(
-    "chart-file:save-as",
-    async (event, args: { defaultFileName: string; data: Uint8Array }) => {
-      const win = getWindowForWebContents(event.sender);
-      const options: Electron.SaveDialogOptions = {
-        defaultPath: sanitizeFileName(args.defaultFileName),
-        filters: [
-          { name: "Falling Nikochan Chart", extensions: ["fn.lua"] },
-          { name: "All Files", extensions: ["*"] },
-        ],
-      };
-      const result = await (win
-        ? dialog.showSaveDialog(win, options)
-        : dialog.showSaveDialog(options));
-      if (result.canceled || !result.filePath) {
-        return { canceled: true as const };
-      }
-      const bytes = Buffer.from(args.data);
-      const resolvedPath = path.resolve(result.filePath);
-      initialFileMap.delete(event.sender);
-      pendingFileMap.delete(event.sender);
-      const existing = watchMap.get(event.sender);
-      if (existing && existing.filePath === resolvedPath) {
-        existing.lastHash = hashBytes(bytes);
-      }
-      await fsPromises.writeFile(resolvedPath, bytes);
-      if (!existing || existing.filePath !== resolvedPath) {
-        await startWatching(event.sender, resolvedPath, bytes);
-      }
-      return {
-        canceled: false as const,
-        fileName: path.basename(resolvedPath),
-      };
+  ipcMain.handle("chart-file:save-as", async (event, rawArgs: unknown) => {
+    const args = v.parse(SaveChartFileAsArgsSchema(), rawArgs);
+    const win = getWindowForWebContents(event.sender);
+    const options: Electron.SaveDialogOptions = {
+      defaultPath: sanitizeFileName(args.defaultFileName),
+      filters: [
+        { name: "Falling Nikochan Chart", extensions: ["fn.lua"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+    };
+    const result = await (win
+      ? dialog.showSaveDialog(win, options)
+      : dialog.showSaveDialog(options));
+    if (result.canceled || !result.filePath) {
+      return { canceled: true as const };
     }
-  );
+    const bytes = Buffer.from(args.data);
+    const resolvedPath = path.resolve(result.filePath);
+    initialFileMap.delete(event.sender);
+    pendingFileMap.delete(event.sender);
+    const existing = watchMap.get(event.sender);
+    if (existing && existing.filePath === resolvedPath) {
+      existing.lastHash = hashBytes(bytes);
+    }
+    await fsPromises.writeFile(resolvedPath, bytes);
+    if (!existing || existing.filePath !== resolvedPath) {
+      await startWatching(event.sender, resolvedPath, bytes);
+    }
+    return {
+      canceled: false as const,
+      fileName: path.basename(resolvedPath),
+    };
+  });
 
-  ipcMain.handle("chart-file:save", async (event, data: Uint8Array) => {
+  ipcMain.handle("chart-file:save", async (event, rawData: unknown) => {
+    const data = v.parse(SaveChartFileArgsSchema(), rawData);
     const activePath = activeFileMap.get(event.sender);
     if (!activePath) {
       throw new Error("No chart file is currently open");

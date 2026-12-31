@@ -1,4 +1,9 @@
 import { ipcMain, WebContents } from "electron";
+import * as v from "valibot";
+import {
+  SetDiscordPresenceArgs,
+  SetDiscordPresenceArgsSchema,
+} from "@falling-nikochan/chart";
 
 // discord-rpcはなぜか大きいのでconnectDRPCClient()内で遅延読み込みする
 import type { Client, SetActivity } from "@xhayper/discord-rpc";
@@ -10,17 +15,11 @@ let connected = false;
 let connecting = false;
 let activities = new Map<WebContents, SetActivity>();
 
-interface DiscordPresencePayload {
-  details: string;
-  isEditing: boolean;
-  publicCid: string | null;
-  ytid?: string | null;
-}
-
 export function registerDiscordHandlers() {
   ipcMain.handle(
     "discord:set-discord-presence",
-    (event, payload: DiscordPresencePayload) => {
+    (event, rawPayload: unknown) => {
+      const payload = v.parse(SetDiscordPresenceArgsSchema(), rawPayload);
       updateActivity(event.sender, payload);
     }
   );
@@ -43,7 +42,7 @@ function initialActivity(): SetActivity {
   };
 }
 
-function formatActivity(payload: DiscordPresencePayload): SetActivity {
+function formatActivity(payload: SetDiscordPresenceArgs): SetActivity {
   const activity: SetActivity = {
     ...initialActivity(),
     details: payload.details,
@@ -101,7 +100,7 @@ export async function connectDRPCClient(): Promise<void> {
 
 function updateActivity(
   wc: WebContents,
-  payload: DiscordPresencePayload
+  payload: SetDiscordPresenceArgs
 ): void {
   console.log(`Discord presence update for webview-${wc.id}`);
   activities.set(wc, formatActivity(payload));
