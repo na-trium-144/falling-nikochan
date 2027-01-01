@@ -593,8 +593,8 @@ importers:
         specifier: 'catalog:'
         version: 1.16.0
       wretch:
-        specifier: 3.0.9
-        version: 3.0.9
+        specifier: 3.1.3
+        version: 3.1.3
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -6464,8 +6464,8 @@ packages:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
     engines: {node: '>=10'}
 
-  wretch@3.0.9:
-    resolution: {integrity: sha512-RXJQp5aOBfHQaDCLRyFXQooWDBOHrQxVgCH/6OFaFPBKjeUiXMQ3NV1b8qqI7CR+v4meVBWYs242P8n+rWRjzA==}
+  wretch@3.1.3:
+    resolution: {integrity: sha512-LrTsFZzqnQnhwMwMS0kgGAXidB/qCngDvYgRjSfqe3WluudDKrTDxtC3DDgpu/c/w3GSscrMAHfOCvGmz7emvg==}
     engines: {node: '>=22'}
 
   ws@7.5.11:
@@ -12921,7 +12921,7 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  wretch@3.0.9: {}
+  wretch@3.1.3: {}
 
   ws@7.5.11: {}
 
