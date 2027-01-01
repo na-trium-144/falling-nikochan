@@ -278,7 +278,6 @@ function Play(props: Props) {
         (e) => {
           if (!canceled) {
             if (
-              !(isElectron() && process.env.NODE_ENV !== "development") &&
               process.env.BACKEND_PREFIX &&
               process.env.BACKEND_PREFIX !== window.location.origin
             ) {
