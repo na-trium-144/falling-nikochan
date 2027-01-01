@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Falling Nikochan
+Exec=AppRun %U
+Terminal=false
+Type=Application
+Icon=nikochan
+StartupWMClass=io.github.na_trium_144.falling-nikochan
+Comment=Simple and cute rhythm game, where anyone can create and share charts.
+MimeType=text/x-lua;x-scheme-handler/nikochan;
+Categories=Game;
