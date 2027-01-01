@@ -464,8 +464,8 @@ importers:
         specifier: 1.5.1
         version: 1.5.1
       electron:
-        specifier: 45.8.0
-        version: 45.8.0(supports-color@8.1.1)
+        specifier: 45.8.3
+        version: 45.8.3(supports-color@8.1.1)
       electron-builder:
         specifier: 27.0.0-alpha.18
         version: 27.0.0-alpha.18(electron-builder-squirrel-windows@27.0.0-alpha.18)(supports-color@8.1.1)
@@ -3944,8 +3944,8 @@ packages:
   electron-to-chromium@1.5.430:
     resolution: {integrity: sha512-e1QEj72Y4zd8RlNZVmoTg+iCOSVwpk05IOiiQwdrkwCSVlZfPthevErhE+nckGd2YbsXfp1SkisznhGVIXP2NQ==}
 
-  electron@45.8.0:
-    resolution: {integrity: sha512-gbNQuhxd9nqOG43MJyKs2AXjFuPlDcD3mVQAz/k6/fKuwV0xvKl8J4bikC/+b483WCcH/uy+RXtgw6BJ0k/mTQ==}
+  electron@45.8.3:
+    resolution: {integrity: sha512-Vw6IddBVwV6xCBpdLPOl7aPUUhLI7ZWbA7733YU1TXKj16d2tJ+5/6IsRA9K37Y9JtHNDE7NRn6ufcHYH8KrtA==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -7449,7 +7449,7 @@ snapshots:
       env-paths: 3.0.0
       graceful-fs: 4.2.11
       progress: 2.0.3
-      semver: 7.8.5
+      semver: 7.8.6
       sumchecker: 3.0.1(supports-color@8.1.1)
     optionalDependencies:
       undici: 7.30.5
@@ -9796,7 +9796,7 @@ snapshots:
 
   electron-to-chromium@1.5.430: {}
 
-  electron@45.8.0(supports-color@8.1.1):
+  electron@45.8.3(supports-color@8.1.1):
     dependencies:
       '@electron-internal/extract-zip': 1.0.11
       '@electron/get': 5.1.1(supports-color@8.1.1)
