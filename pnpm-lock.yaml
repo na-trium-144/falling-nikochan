@@ -244,11 +244,11 @@ catalogs:
       version: 9.39.5
   fontsource:
     '@fontsource-variable/noto-sans':
-      specifier: ~5.3
-      version: 5.3.0
+      specifier: ~6.0
+      version: 6.0.2
     '@fontsource-variable/noto-sans-jp':
-      specifier: ~5.3
-      version: 5.3.0
+      specifier: ~6.0
+      version: 6.0.2
     '@fontsource/kaisei-opti':
       specifier: 5.2.5
       version: 5.2.5
@@ -495,10 +495,10 @@ importers:
         version: link:../route
       '@fontsource-variable/noto-sans':
         specifier: catalog:fontsource
-        version: 5.3.0
+        version: 6.0.2
       '@fontsource-variable/noto-sans-jp':
         specifier: catalog:fontsource
-        version: 5.3.0
+        version: 6.0.2
       '@fontsource/kaisei-opti':
         specifier: catalog:fontsource
         version: 5.2.5
@@ -1649,11 +1649,11 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fontsource-variable/noto-sans-jp@5.3.0':
-    resolution: {integrity: sha512-XVL9GfGBRjj523v9w3Bctu4mNq7E5rUa+AMZm8DK1EM3LAGlKC3DZMvuqkLn4DB4TwwoAjcsJUCiRpUTDzzOkw==}
+  '@fontsource-variable/noto-sans-jp@6.0.2':
+    resolution: {integrity: sha512-gj8BYxBwHW6qFS2d/by3GiGHrnPaC0W+gFGweLNqoFb/TBHnNPkhCr3n4W+I8rK+KyVx6JGrqMKSIZMw3pNA/w==}
 
-  '@fontsource-variable/noto-sans@5.3.0':
-    resolution: {integrity: sha512-e3ZuxzY9AL2psXPZlhwhnYrHUHv6PMoyK9MQ7croF0CUgURLqu9EMjW7q2FgVLwij1tjLsIHQrnwQ8aUcg4BiA==}
+  '@fontsource-variable/noto-sans@6.0.2':
+    resolution: {integrity: sha512-MLlo/LXKnlUVDOhN57LSoEbbNXLuiLaKSxmdTymy9tU1nWnD5l9T1jqvpcaY9NPzaerJdcOtoFCLbhKctEUKPw==}
 
   '@fontsource/kaisei-opti@5.2.5':
     resolution: {integrity: sha512-Ttd/KTtKEB1M+CAD52R5dQs/qlP4csMtJVwhydlza175rd+WBwT+EQiI6IrBPjFPVZjIruVG2bTMa8gluYkXNQ==}
@@ -4370,6 +4370,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@14.0.9:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
@@ -5519,6 +5520,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -7642,9 +7644,9 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fontsource-variable/noto-sans-jp@5.3.0': {}
+  '@fontsource-variable/noto-sans-jp@6.0.2': {}
 
-  '@fontsource-variable/noto-sans@5.3.0': {}
+  '@fontsource-variable/noto-sans@6.0.2': {}
 
   '@fontsource/kaisei-opti@5.2.5': {}
 
