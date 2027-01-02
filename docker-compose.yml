@@ -23,7 +23,7 @@ services:
     command: >
       sh -c "while true; do
         echo '[$(date)] Running cron job...';
-        node ./route/cronjob.ts;
+        node ./route/cronjob.js;
         echo '[$(date)] Cron job finished. Sleeping for 15 minutes.';
         sleep 900;
       done"
