@@ -152,7 +152,7 @@ See also [next-intl Usage guide](https://next-intl.dev/docs/usage/messages)
 The backend is built with Hono and can run on multiple runtimes.
 There are five backend entry points:
 - `route/serve-local.ts` for Node.js (local development)
-- `route/serve-bun-prod.ts` for Bun (production)
+- `route/serve-prod.js` for Node.js (production)
 - `route/serve-cf.js` for Cloudflare Worker
 - `api/index.js` for Vercel
 - (`worker/entry.ts` executed by the Service Worker)
@@ -241,7 +241,7 @@ The service worker ([`worker/entry.ts`](worker/entry.ts), bundled into `/sw.js`)
 | `SENTRY_DSN` | secrets.`SENTRY_DSN` | optional | optional | |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`, `SENTRY_URL` | secrets.`SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`, `SENTRY_URL` | optional | | |
 | `SENTRY_TUNNEL` | secrets.`SENTRY_TUNNEL` | optional | | |
-| `AXIOM_DATASET`, `AXIOM_TOKEN`, `AXIOM_EDGE` | | | required | used in `serve-bun-prod.ts` |
+| `AXIOM_DATASET`, `AXIOM_TOKEN`, `AXIOM_EDGE` | | | required | used in `serve-prod.js` |
 | `TWITTER_API_KEY`, `TWITTER_API_KEY_SECRET`, `TWITTER_ACCESS_TOKEN`, `TWITTER_ACCESS_TOKEN_SECRET`, `GEMINI_API_KEY`, `DISCORD_WEBHOOK_ID`, `DISCORD_WEBHOOK_TOKEN`, `DISCORD_ANNOUNCE_WEBHOOK_ID`, `DISCORD_ANNOUNCE_WEBHOOK_TOKEN` |  |   | optional | used by cronjob |
 | | secrets.`ACTION_FAILURE_DISCORD_WEBHOOK` | | | Notifies when action fails |
 | | secrets.`CF_ASSETS_ACCOUNT_ID`, `CF_ASSETS_API_TOKEN`, `CF_ASSETS_PROJECT_NAME` | | | cloudflare pages deploy |
@@ -262,7 +262,7 @@ The service worker ([`worker/entry.ts`](worker/entry.ts), bundled into `/sw.js`)
 
 ### Docker
 
-- To deploy with docker, see docker-compose.yml (uses bun)
+- To deploy with docker, see docker-compose.yml (uses node)
 
 ### Vercel
 

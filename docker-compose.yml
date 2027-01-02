@@ -10,7 +10,7 @@ services:
       - "8787:8787"
     env_file:
       - .env
-    command: bun ./route/serve-bun-prod.ts
+    command: node ./route/serve-prod.js
 
   cron:
     build: .
@@ -23,7 +23,7 @@ services:
     command: >
       sh -c "while true; do
         echo '[$(date)] Running cron job...';
-        bun ./route/cronjob.ts;
+        node ./route/cronjob.ts;
         echo '[$(date)] Cron job finished. Sleeping for 15 minutes.';
         sleep 900;
       done"

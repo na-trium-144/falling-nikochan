@@ -20,7 +20,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # @v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # @v6
         with:
-          node-version: 24.x
+          node-version: 26.x
           cache: 'pnpm'
       - run: pnpm config set node-linker hoisted --location=project
       - name: Pull Vercel Environment Information
@@ -130,7 +130,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # @v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # @v6
         with:
-          node-version: 24.x
+          node-version: 26.x
           cache: 'pnpm'
       - run: pnpm config set node-linker hoisted --location=project
       - run: pnpm install --frozen-lockfile
@@ -154,7 +154,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # @v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # @v6
         with:
-          node-version: 24.x
+          node-version: 26.x
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
       - run: pnpm run t

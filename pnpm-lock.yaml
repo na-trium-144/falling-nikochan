@@ -292,9 +292,6 @@ catalogs:
     '@sentry/browser':
       specifier: 10.73.0
       version: 10.73.0
-    '@sentry/bun':
-      specifier: 10.73.0
-      version: 10.73.0
     '@sentry/cloudflare':
       specifier: 10.73.0
       version: 10.73.0
@@ -302,6 +299,9 @@ catalogs:
       specifier: 10.73.0
       version: 10.73.0
     '@sentry/nextjs':
+      specifier: 10.73.0
+      version: 10.73.0
+    '@sentry/node':
       specifier: 10.73.0
       version: 10.73.0
   tailwindcss:
@@ -683,12 +683,12 @@ importers:
       '@scalar/hono-api-reference':
         specifier: 0.12.19
         version: 0.12.19(hono@4.13.18)
-      '@sentry/bun':
-        specifier: catalog:sentry
-        version: 10.73.0(@opentelemetry/core@2.9.0)(supports-color@8.1.1)
       '@sentry/cloudflare':
         specifier: catalog:sentry
         version: 10.73.0
+      '@sentry/node':
+        specifier: catalog:sentry
+        version: 10.73.0(@opentelemetry/core@2.9.0)(supports-color@8.1.1)
       '@valibot/to-json-schema':
         specifier: 1.7.1
         version: 1.7.1(valibot@1.5.0)
@@ -4370,6 +4370,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@14.0.9:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
@@ -5519,6 +5520,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -6568,6 +6570,7 @@ snapshots:
       es-module-lexer: 2.3.2
       magic-string: 0.30.21
       module-details-from-path: 1.0.4
+    optional: true
 
   '@apm-js-collab/code-transformer@0.18.1':
     dependencies:
@@ -6577,6 +6580,7 @@ snapshots:
       meriyah: 6.1.4
       semifies: 1.0.0
       source-map: 0.6.1
+    optional: true
 
   '@aws-sdk/core@3.982.2':
     dependencies:
@@ -8308,6 +8312,7 @@ snapshots:
       - '@opentelemetry/core'
       - '@opentelemetry/exporter-trace-otlp-http'
       - supports-color
+    optional: true
 
   '@sentry/bundler-plugin-core@5.3.0(supports-color@8.1.1)':
     dependencies:
@@ -11134,7 +11139,8 @@ snapshots:
 
   merge2@1.4.1: {}
 
-  meriyah@6.1.4: {}
+  meriyah@6.1.4:
+    optional: true
 
   micromark-core-commonmark@2.0.3:
     dependencies:
@@ -12116,7 +12122,8 @@ snapshots:
 
   seedrandom@3.0.5: {}
 
-  semifies@1.0.0: {}
+  semifies@1.0.0:
+    optional: true
 
   semver@6.3.1: {}
 
