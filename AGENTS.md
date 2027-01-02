@@ -31,7 +31,7 @@ AIエージェントは以下の特殊な構成に注意してください。
 - **注意**: Backendの本体コードは `/api/` ではなく **`/route/`** ディレクトリにあります。
 - `/api/` ディレクトリはVercelデプロイ用のエントリーポイントに過ぎません。
 - 入力のバリデーションやOpenAPIドキュメントの入出力型定義には Valibot を使用しています。
-- バックエンドのエントリーポイントは、Node.js用の route/serve-local.ts 、Bun用の route/serve-bun-prod.ts 、Cloudflare Worker用の route/serve-cf.js 、Vercel用の api/index.js 、Service Workerで実行される worker/entry.ts (リダイレクトなど一部のロジックのみ) の5箇所あります。変更する際はこれらすべてを更新してください。
+- バックエンドのエントリーポイントは、Node.js用の route/serve-local.ts 、本番Node.js用の route/serve-prod.js 、Cloudflare Worker用の route/serve-cf.js 、Vercel用の api/index.js 、Service Workerで実行される worker/entry.ts (リダイレクトなど一部のロジックのみ) の5箇所あります。変更する際はこれらすべてを更新してください。
 - バックエンドが処理するパスを追加した場合には vercel.json のrewritesの更新も必要な場合があります。
 - 異常時のレスポンスはjsonで `{message: "事前に定義されたメッセージ"}` の形式でなければなりません。メッセージは `i18n/{ja,en}/error.js` 内の`api`に定義されているもの、または空でなければなりません。
     - 想定外のエラーについてはthrowされたものをグローバルなエラーハンドラー(`src/error.ts`)がJSONに整形して返します。したがってそれぞれのAPIのハンドラーで想定外のエラーをcatchして500エラーレスポンスを返す必要はありません。

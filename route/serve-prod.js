@@ -1,4 +1,5 @@
-import { serveStatic as honoServeStatic } from "hono/bun";
+import { serve } from "@hono/node-server";
+import { serveStatic as honoServeStatic } from "@hono/node-server/serve-static";
 import {
   apiApp,
   ogApp,
@@ -6,7 +7,6 @@ import {
   sitemapApp,
   rssApp,
   shareApp,
-  Bindings,
   languageDetector,
   onError,
   notFound,
@@ -17,12 +17,12 @@ import {
   etag,
   requestServeStatic,
   rewriteRequestPath,
-} from "./src/index.js";
+} from "@falling-nikochan/route";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { ImageResponse } from "@vercel/og";
-import { getConnInfo } from "hono/bun";
-import * as Sentry from "@sentry/hono/bun";
+import { getConnInfo } from "@hono/node-server/conninfo";
+import * as Sentry from "@sentry/hono/node";
 import packageJson from "./package.json" with { type: "json" };
 import { MongoClient } from "mongodb";
 import { createMiddleware } from "hono/factory";
@@ -48,21 +48,21 @@ const rootLogger = pino(
   })
 );
 
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  release: `${packageJson.version}-node`,
+  sendDefaultPii: false,
+  normalizeDepth: 11,
+  integrations: [
+    Sentry.extraErrorDataIntegration({ depth: 10 }),
+    Sentry.pinoIntegration({ log: { levels: ["info", "warn", "error"] } }),
+  ],
+  beforeSend: sentryBeforeSend,
+});
 const sentryMiddleware = (app) =>
-  Sentry.sentry(app, {
-    dsn: process.env.SENTRY_DSN,
-    release: `${packageJson.version}-bun`,
-    sendDefaultPii: false,
-    normalizeDepth: 11,
-    integrations: [
-      Sentry.extraErrorDataIntegration({ depth: 10 }),
-      Sentry.pinoIntegration({ log: { levels: ["info", "warn", "error"] } }),
-    ],
-    shouldHandleError: () => false,
-    beforeSend: sentryBeforeSend,
-  });
+  Sentry.sentry(app, { shouldHandleError: () => false });
 
-const client = new MongoClient(process.env.MONGODB_URI!);
+const client = new MongoClient(process.env.MONGODB_URI);
 await client.connect();
 const db = client.db("nikochan");
 console.log(`connected to ${process.env.MONGODB_URI}`);
@@ -70,7 +70,7 @@ const dbMiddleware = createMiddleware(async (c, next) => {
   c.set("db", async () => db);
   await next();
 });
-const fetchBrief = (_e: Bindings, cid: string) => getBrief(db!, cid);
+const fetchBrief = (_e, cid) => getBrief(db, cid);
 
 const serveStatic = honoServeStatic({
   root: "./frontend/out",
@@ -79,7 +79,7 @@ const serveStatic = honoServeStatic({
 
 const fetchStatic = requestServeStatic(serveStatic);
 
-const app = new Hono<{ Bindings: Bindings }>({ strict: false });
+const app = new Hono({ strict: false });
 app.use(sentryMiddleware(app));
 app
   .use(requestId({ headerName: "" }))
@@ -132,8 +132,12 @@ app
   )
   .notFound(notFound({ fetchStatic }));
 
-export default {
-  port: port,
-  fetch: app.fetch,
-  idleTimeout: 255,
-};
+serve(
+  {
+    fetch: app.fetch,
+    port,
+  },
+  (info) => {
+    console.log(`Server is running on http://localhost:${info.port}`);
+  }
+);

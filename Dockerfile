@@ -1,4 +1,4 @@
-FROM node:24-slim AS builder
+FROM node:26-slim AS builder
 
 WORKDIR /app
 ENV CI=true
@@ -23,7 +23,7 @@ COPY . .
 
 RUN pnpm run t
 
-FROM node:22-slim AS prod-deps
+FROM node:26-slim AS prod-deps
 
 WORKDIR /app
 ENV CI=true
@@ -46,7 +46,7 @@ RUN pnpm install --prod --frozen-lockfile --ignore-scripts \
 
 COPY . .
 
-FROM oven/bun:1.4-slim AS production
+FROM node:26-slim AS production
 
 WORKDIR /app
 
@@ -64,4 +64,4 @@ COPY .vercel/output/static ./frontend/out
 ENV NODE_ENV=production
 
 # The server will be started by docker-compose, but we can define a default command.
-CMD ["bun", "./route/serve-bun-prod.ts"]
+CMD ["node", "./route/serve-prod.js"]

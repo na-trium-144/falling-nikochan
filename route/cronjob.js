@@ -5,18 +5,18 @@ import {
 } from "@falling-nikochan/route";
 
 try {
-  await reportPopularCharts(process.env as any);
+  await reportPopularCharts(process.env);
 } catch (e) {
   await reportToDiscord(
-    process.env as any,
+    process.env,
     "Uncaught exception in reportPopularCharts():\n" + String(e)
   );
 }
 try {
-  await checkNewCharts(process.env as any);
+  await checkNewCharts(process.env);
 } catch (e) {
   await reportToDiscord(
-    process.env as any,
+    process.env,
     "Uncaught exception in checkNewCharts():\n" + String(e)
   );
 }
