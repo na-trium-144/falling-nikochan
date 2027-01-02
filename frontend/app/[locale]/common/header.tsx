@@ -20,6 +20,7 @@ import { useDelayedDisplayState } from "./delayedDisplayState.js";
 import { Box } from "./box.js";
 import { MenuLangSwitcher } from "./langSwitcher.js";
 import { MenuThemeSwitcher } from "./theme.js";
+import { MenuDataBackup } from "./backupData.js";
 import {
   APIDocsLink,
   ContactFormLink,
@@ -197,6 +198,7 @@ export function PCMenuPopup(props: PopupProps) {
           >
             <MenuLangSwitcher locale={props.locale} />
             <MenuThemeSwitcher />
+            <MenuDataBackup />
             <hr className="fn-hr my-4" />
             <ul className="list-disc ml-4.5 space-y-1 text-left">
               <li>

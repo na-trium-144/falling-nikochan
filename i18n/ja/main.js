@@ -184,6 +184,27 @@ export default {
       apiReferenceShort: "API リファレンス",
       devPage: "デバッグ用ページ",
       aboutUTCode: "ut.code(); について",
+      backup: {
+        button: "データのバックアップ・移行",
+        title: "プレイ記録・設定のバックアップ",
+        description:
+          "このブラウザに保存されているプレイ記録や設定をファイルに保存したり、別の端末・アプリから読み込んだりできます。",
+        currentCount: "現在の保存データ: {count} 件",
+        export: "ファイルに保存 (エクスポート)",
+        import: "ファイルから読み込む (インポート)",
+        exportSuccess: "バックアップファイル ({fileName}) を保存しました。",
+        confirmTitle: "データを上書きして読み込みますか？",
+        confirmMessage:
+          "{fileName} には {count} 件のデータ（保存日時: {exportedAt}）が含まれています。インポートすると現在のブラウザ内のデータは上書きされます。",
+        confirmButton: "上書きしてインポート",
+        cancel: "キャンセル",
+        close: "閉じる",
+        importSuccess:
+          "{count} 件のデータを読み込みました。ページを再読み込みします...",
+        invalidFile:
+          "バックアップファイルの形式が正しくありません。Falling Nikochan でエクスポートした JSON ファイルを選択してください。",
+        ioError: "ファイルの読み書きに失敗しました。",
+      },
     },
     festival:
       "<utcode></utcode> 第{num}回{kind, select, mf {五月} kf {駒場} other {other}}祭トップに戻る",

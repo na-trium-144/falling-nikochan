@@ -194,6 +194,26 @@ export default {
       apiReferenceShort: "API Reference",
       devPage: "Debugging Page",
       aboutUTCode: "About ut.code();",
+      backup: {
+        button: "Backup / Transfer Data",
+        title: "Backup & Transfer Data",
+        description:
+          "Export your play records and settings saved in this browser to a file, or import a backup file from another device or app.",
+        currentCount: "Saved entries in this browser: {count}",
+        export: "Export to File",
+        import: "Import from File",
+        exportSuccess: "Saved backup file ({fileName}).",
+        confirmTitle: "Overwrite current data?",
+        confirmMessage:
+          "{fileName} contains {count} entries (exported at {exportedAt}). Importing will replace all data currently saved in this browser.",
+        confirmButton: "Overwrite & Import",
+        cancel: "Cancel",
+        close: "Close",
+        importSuccess: "Imported {count} entries. Reloading page...",
+        invalidFile:
+          "Invalid backup file format. Please select a JSON file exported from Falling Nikochan.",
+        ioError: "Failed to read or save the file.",
+      },
     },
     // previously used in a school festival in the university of tokyo
     festival:
