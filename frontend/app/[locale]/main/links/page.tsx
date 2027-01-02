@@ -2,6 +2,7 @@ import { initMetadata, MetadataProps } from "@/metadata.js";
 import { getTranslations } from "@falling-nikochan/i18n/dynamic";
 import { MenuLangSwitcher } from "@/common/langSwitcher.js";
 import { MenuThemeSwitcher } from "@/common/theme.js";
+import { MenuDataBackup } from "@/common/backupData.js";
 import { PWAInstallDesc } from "@/common/pwaInstall.js";
 import {
   APIDocsLink,
@@ -38,6 +39,7 @@ export default async function Page({ params }: MetadataProps) {
         <div className="space-y-2">
           <MenuLangSwitcher locale={locale} />
           <MenuThemeSwitcher />
+          <MenuDataBackup />
           <PWAInstallDesc block />
         </div>
       </section>
