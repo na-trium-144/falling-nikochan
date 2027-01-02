@@ -17,7 +17,7 @@ import {
   etag,
   requestServeStatic,
   rewriteRequestPath,
-} from "./dist/src/index.js";
+} from "@falling-nikochan/route";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { ImageResponse } from "@vercel/og";
